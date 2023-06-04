@@ -1,0 +1,839 @@
+'''
+Copyright 2023 gaoxuchao
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+'''
+
+from functools import reduce
+from typing import Iterable, Optional
+from pychip.comm.comm import GetUsrTmpCellName, GetUsrTmpModuleName, ValueWidth, clog2, remove_brackets, singleton, PRINT_TAG_NUM
+from pychip.comm.log import ADD_ERROR, WARNING, ERROR
+from pychip.backend.base_node import BaseNode, NodeType, IOType
+from pychip.backend.obj import Obj
+from pychip.backend.branch import BranchTree
+
+class WireNode(BaseNode):
+    __slots__ = (
+        "branch_driver",
+        "io_type",
+        "cell_name",
+        "parent_container",
+        "parent_module",
+        "full_path_in_module",
+        "independent_flag"
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._node_type: NodeType = NodeType.wire
+        # attributes
+        self.branch_driver: Optional[BranchTree] = None           # 可能存在分支driver
+        self.io_type: IOType = IOType.Null              # 默认不是IO
+        self.cell_name: Optional[str] = None               # 用户指定或者通过遍历得到
+        self.parent_container :Optional[ContainerNode] = None                    # Cell有可能在Container中
+        self.parent_module :Optional[Obj] = None                       # 父模块中的obj
+        # 在模块中的全路径（包含自身名称）
+        self.full_path_in_module: Optional[str] = None
+        # flag or value used during the process
+        self.independent_flag: bool = False             # container生成语句时使用
+
+    def as_independent_cell(self):
+        self.independent_flag = True
+
+    @property
+    def get_dependent_node(self):
+        if self.independent_flag:
+            return None
+        else:
+            return self
+    '''
+    设置IO属性
+    '''
+    def set_input(self):
+        self.io_type = IOType.Input
+        self.cell_init_completed = True
+
+    def set_output(self):
+        self.io_type = IOType.Output
+
+    def set_inout(self):
+        self.io_type = IOType.InOut
+
+    def is_inout(self):
+        return self.io_type == IOType.InOut
+
+    def is_input(self) -> bool:
+        return (self.io_type == IOType.Input)
+
+    def is_output(self) -> bool:
+        return (self.io_type == IOType.Output) 
+
+    def is_io(self) -> bool:
+        return self.is_input() or self.is_output() or self.is_inout()
+
+    # 层次相关
+    @property
+    def is_tmp_cell(self) -> bool:
+        if self.parent_container is None:
+            return self.cell_name is None
+        else:
+            return self.parent_container.is_tmp_cell
+
+    def get_parent_module(self) -> Obj:
+        '''
+        获取父模块的引用
+        '''
+        if self.parent_container is None:
+            return self.parent_module
+        else:
+            return self.parent_container.get_parent_module()
+
+    def have_same_parent_module(self, other_module:Obj) -> bool:
+        '''
+        判断node所在的module是否和其它module一致
+        '''
+        return (self.get_parent_module() is other_module)
+
+    def get_name_in_container(self, container:"ContainerNode") -> str:
+        if self.parent_container is None:
+            return ""
+        elif self.parent_container is container:
+            return self.cell_name
+        else:
+            return "_".join((self.parent_container.get_name_in_container(container), self.cell_name))
+
+    def get_full_name_in_module(self) -> str:
+        '''
+        获取Cell在模块中的名称, 包含容器的路径
+        '''
+        if self.full_path_in_module is None:
+            if self.parent_container is None:
+                self.full_path_in_module = self.cell_name
+            else:
+                self.full_path_in_module = "_".join(
+                    [self.parent_container.get_full_name_in_module(), self.cell_name])
+            return self.full_path_in_module
+        else:
+            return self.full_path_in_module
+
+    def get_name_in_upper_module(self) -> str:
+        return self.get_parent_module().obj_name + "_" + self.get_full_name_in_module()
+
+    def get_name_in_module(self, obj) -> str:
+        if obj is self.get_parent_module():
+            return self.get_full_name_in_module()
+        else:
+            return self.get_name_in_upper_module()
+
+    def set_user_tmp_node(self, obj:Obj):
+        '''
+        在cell遍历过程中初始化tmp_cell
+        如果是container中的cell，则需要递归到root_container中设置
+        '''
+        if self.parent_container is None:
+            tmp_cnt = obj.get_tmp_node_cnt()
+            self.cell_name = GetUsrTmpCellName() + str(tmp_cnt)
+            obj.cell_node_list_append(self)
+            self.parent_module = obj
+        else:
+            self.parent_container.set_user_tmp_node(obj)
+
+    def init_all_user_tmp_var(self, obj:Obj, input_scan_flag: bool = False):
+        if self.cell_init_completed == False:
+            # 可能存在循环，根据Flag终止递归
+            self.cell_init_completed = True
+            if self.is_tmp_cell == True:
+                # 用户定义的临时变量，设置该临时变量
+                self.set_user_tmp_node(obj)
+            if self.assign_list is not None:
+                for node in self.assign_list:
+                    # 递归的遍历所有Driver元素
+                    if node is self:
+                        continue
+                    # 寻找可能的子模块
+                    if (node.get_parent_module() is not None) and node.have_same_parent_module(obj) == False:
+                        # diver_node的父模块非本模块且不为空，则一定是子模块
+                        if node.is_output():
+                            # 此时driver_node的类型必须为Output
+                            if node.get_parent_module().obj_found_flag == False:
+                                # obj还没有被发现，说明是临时变量
+                                node.get_parent_module().obj_found_flag = True
+                                # 将该模块加入子模块列表中
+                                tmp_cnt = obj.get_tmp_obj_cnt()
+                                node.get_parent_module().set_obj_name(GetUsrTmpModuleName()+str(tmp_cnt) +
+                                                                      "_" + node.get_parent_module().module_name)
+                                obj.son_obj_list.append(
+                                    node.get_parent_module())
+                                if input_scan_flag:
+                                    # 子模块input检查
+                                    for input_node in node.get_parent_module().input_list:
+                                        input_node.cell_init_completed = False
+                                        input_node.init_all_user_tmp_var(
+                                            obj, input_scan_flag)
+                        else:
+                            ADD_ERROR(1, self, node, obj)
+                        # 子模块的Output一定完成了临时变量的遍历，无需重复
+                        # 子模块的Input遍历同样可以走这个分支
+                        continue
+                    # 遍历driver链，递归执行本函数
+                    node.init_all_user_tmp_var(obj, input_scan_flag)
+            if self.branch_driver is not None:
+                self.branch_driver.init_all_user_tmp_var(obj, input_scan_flag)
+    '''
+    位宽推断和检查
+    '''
+
+    def width_gen(self) -> int:
+
+        if  self.branch_driver is not None:
+            branch_width = max(
+                map(lambda x: x.width, self.branch_driver.leaf_node_list))
+        else:
+            branch_width = 0
+        # 只能有一个driver
+        if self.assign_list is not None:
+            assign_width = self.assign_list[0].width
+        else:
+            assign_width = 0
+        return max(branch_width, assign_width)
+
+    def width_check(self, obj):
+        if self.assign_list is not None:
+            if self.width < self.assign_list[0].width:
+                WARNING(4, f"{obj.file_path}: Width of '{self.get_name_in_module(obj)}' is {self.width}, "
+                        f"which is less than width: {self.assign_list[0].width} of "
+                        f"right expression: {self.assign_list[0].get_name_in_module(obj)}")
+            for node in self.assign_list:
+                node.width_check_start(obj)
+        if self.branch_driver is None:
+            return
+        for node in self.branch_driver.leaf_node_list:
+            if self.width < node.width:
+                WARNING(4, f"{obj.file_path}: Width of '{self.get_name_in_module(obj)}' is {self.width}, "
+                        f"which is less than width: {node.width} of "
+                        f"right expression: {node.get_name_in_module(obj)}")
+        for node in self.branch_driver.leaf_node_list:
+            # Branch condition 中的位宽单独检查
+            node.width_check_start(obj)
+
+    def width_check_start(self, obj):
+        if self.width_check_done:
+            return
+        if self.assign_list is None and self.branch_driver is None:
+            return
+        self.width_check_done = True
+        self.width_check(obj)
+
+
+class RegNode(WireNode):
+    __slots__ = (
+        "default_clk",
+        "default_rst",
+        "clk_posedge",
+        "reset_flag",
+        "reset_active_edge",
+        "reset_value"
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._node_type = NodeType.reg
+        # 时钟相关
+        self.default_clk = None  # 用户指定的时钟，Cell类型
+        self.default_rst = None  # 用户指定的复位
+        self.clk_posedge = True  # 默认上升沿触发
+        # 复位相关
+        self.reset_flag = False  # 异步复位标志
+        self.reset_active_edge = False  # 默认复位低有效
+        self.reset_value = None  # 复位值，NumCell类型
+
+    def have_same_reg_param(self,other:"RegNode") ->bool:
+        # 判断是否有共同的时钟复位
+        if self.reset_flag:
+            return  other.clk_posedge == self.clk_posedge and \
+                    other.default_clk is self.default_clk and \
+                    other.reset_active_edge == self.reset_active_edge and \
+                    other.default_rst is self.default_rst 
+        else:
+            return  other.clk_posedge == self.clk_posedge or \
+                    other.default_clk is self.default_clk
+
+    def copy_from_wire(self,other:WireNode) -> "RegNode":
+        self.branch_driver= other.branch_driver
+        self.io_type = other.io_type 
+        self.cell_name= other.cell_name
+        self.parent_container= other.parent_container
+        self.parent_module= other.parent_module
+        self.full_path_in_module= other.full_path_in_module
+        self.independent_flag= other.independent_flag
+        # self._node_type= other._node_type
+        self.assign_list= other.assign_list
+        self.signed= other.signed
+        self._width= other._width
+        self.cell_init_completed= other.cell_init_completed
+        self.width_check_done= other.width_check_done
+        self.width_gen_done= other.width_gen_done
+        return self
+    
+    def set_reset_value(self,reset_node):
+        self.reset_flag  = True
+        if reset_node is not None:
+            self.reset_value = reset_node
+            if reset_node._width is None:
+                reset_node._width = self._width
+        else:
+            self.reset_value  = NumNode()
+        self.reset_value.assign_list = (self,)
+
+def convert_to_wire(node:WireNode):
+    # new_wire = WireNode().convert_wire(reg_node)
+    if node.is_reg():
+        node._node_type = NodeType.wire
+    return node
+
+class ContainerNode(RegNode):
+
+    __slots__ = ("_node_list",
+                 "_is_io",
+                 "__flatten_list")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._node_type = NodeType.container
+        self._node_list: list[WireNode] = []
+        self._is_io = False
+        self.__flatten_list: list[WireNode] = None
+
+    def node_list_clear(self):
+        self._node_list.clear()
+        if self.__flatten_list is None:
+            return
+        self.__flatten_list.clear()
+        self.__flatten_list = None
+
+    def set_input(self):
+        super().set_input()
+        for node in self._node_list:
+            node.set_input()
+
+    def set_output(self):
+        super().set_output()
+        for node in self._node_list:
+            node.set_output()
+
+    def is_io(self) -> bool:
+        return super().is_io() or self._is_io
+
+    def get_io_unit(self,io_type:IOType) -> Iterable[WireNode]:
+        if self.io_type == io_type:
+            return (self,)
+        elif not self._is_io:
+            # 说明是其它类型的io
+            return ()
+        # 必定是interface
+        io_list = []
+        for member in self._node_list:
+            if member.io_type == io_type:
+                io_list.append(member)
+            elif member.is_container() and member._is_io and member.io_type == IOType.Null:
+                io_list.extend(member.get_io_unit(io_type))
+        return io_list
+
+    @property
+    def node_list(self) -> list[WireNode]:
+        if self.__flatten_list is None:
+            self.__flatten_list = []
+            for node in self._node_list:
+                if isinstance(node, ContainerNode):
+                    self.__flatten_list.extend(node.node_list)
+                else:
+                    self.__flatten_list.append(node)
+            return self.__flatten_list
+        else:
+            return self.__flatten_list
+
+    def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
+        super().init_all_user_tmp_var(obj, input_scan_flag)
+
+        for node in self.node_list:
+            node.init_all_user_tmp_var(obj, input_scan_flag)
+
+    @property
+    def get_dependent_node(self) -> list:
+        if self.independent_flag:
+            return None
+        else:
+            tmp_list = []
+            tmp_list.extend((node.get_dependent_node for node in self._node_list if node.independent_flag == False))
+            return filter(lambda x:x is not None,tmp_list)
+
+    @property
+    def get_dependent_list(self):
+        dependent_list = []
+        for node in self._node_list:
+            tmp_node = node.get_dependent_node
+            if isinstance(tmp_node,Iterable):
+                dependent_list.extend(tmp_node)
+            elif tmp_node is not None:
+                dependent_list.append(tmp_node)
+        return dependent_list
+
+    @property
+    def width(self) -> int:
+        tmp_width = sum([node.width for node in self.node_list])
+        WARNING(99, f"The width of a container: {self.get_full_name_in_module()} is calculated: {tmp_width}")
+        return tmp_width
+
+    def set_reset_value(self,reset_node):
+        self.reset_flag = True
+        self.reset_value = reset_node
+        if not reset_node.is_container():
+            ERROR(21,"Must set a list of num to the container")
+        for i in range(len(self._node_list)) :
+            if self._node_list[i].is_reg() or self._node_list[i].is_container():
+                self._node_list[i].set_reset_value(reset_node._node_list[i])
+            else:
+                ERROR(21,"Cannot set the reset value to a wire")
+
+    def io_check(self):
+        if not self.is_io():
+            for node in self.node_list:
+                if node.is_io():
+                    ERROR(99,"TypeError, cannot declare io in normal container")
+        else:
+            for node in self.node_list:
+                if not node.is_io():
+                    ERROR(99,"TypeError, cannot declare internal cell in interface file")
+
+class VectorNode(ContainerNode):
+    pass
+
+
+class OperatorNode(BaseNode):
+
+    __slots__ = ("op_type", "op_info")
+
+    def __init__(self, op_type: str) -> None:
+        super().__init__()
+        self._node_type = NodeType.operator
+        self.op_type = op_type
+        # necessary information for
+        self.op_info = None
+
+    '''
+    组合逻辑
+    '''
+    def get_name_in_module(self,obj):
+        '''
+            作为表达式中的右值，直接返回在模块中的名字;
+            生成RTL时使用
+        '''
+            
+        if self.op_type == "slice" :
+            return self.slice_op_gen(obj)
+        elif self.op_type == "slice_step":
+            return self.slice_step_gen(obj)
+        elif self.op_type == "mon_op":
+            return self.mon_op_gen(obj)
+        elif self.op_type == "bus_mux":
+            return self.bus_mux_gen(obj)
+        elif self.op_type == "bit_mux":
+            return self.bit_mux_gen(obj)
+        elif self.op_type == ",":
+            return self.concatenate(obj)
+        elif self.op_type == "reduce":
+            return self.Reduce(obj)
+        else:
+            # 二元运算
+            return f"({self.bin_op_gen(obj)})"
+
+    def bin_op_gen(self,obj) -> str:
+
+        tmp_list = []
+
+        for i in range(len(self.assign_list)):
+            tmp_list.append(self.assign_list[i].get_name_in_module(obj))
+            
+            if i < len(self.assign_list) -1 :
+                tmp_list.append(" ")
+                tmp_list.append(self.op_type)
+                tmp_list.append(" ")         
+
+        return "".join(tmp_list) 
+
+    def mon_op_gen(self,obj):
+        '''
+        单目运算生成, 
+        op_info[0] 标识cell和int的位置
+        op_info[1] 操作符字符串
+        op_info[2] 操作数, 应该为int
+        '''
+        if len(self.assign_list) == 1:
+            cell_name = self.assign_list[0].get_name_in_module(obj)
+
+            if self.op_info[0]:
+                return "({} {} {})".format(self.op_info[2],self.op_info[1],cell_name)
+            else:
+                return "({} {} {})".format(cell_name,self.op_info[1],self.op_info[2])
+
+        else:
+            ADD_ERROR(2,self.op_info[1],self,obj)
+            return ''
+
+    def slice_op_gen(self,obj)-> str:
+        '''
+        op_info[0] 字符串, start:end
+        op_info[1] max(start,end)
+        op_info[2] min(start,end)
+        '''
+        if len(self.assign_list) == 1:
+            return  self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
+        else:
+            ADD_ERROR(2,"[n]",self,obj)
+            return ""
+
+    def slice_step_gen(self,obj):
+
+        if len(self.assign_list) == 1:
+            tmp_list = ["{"]
+
+            cell_name = self.assign_list[0].get_name_in_module(obj)
+
+            range_list= self.op_info[0]
+            range_list.reverse()
+            for i in range_list:
+                tmp_list.append(f"\n                {cell_name}[{i}]")
+                tmp_list.append(",")
+            
+            if len(range_list) == 0:
+                ERROR(0,f"{obj.file_path}: Slice list should not be empty")
+                tmp_list.append("}")
+            else:
+                tmp_list[-1] = "}"
+
+            
+            return "".join(tmp_list)
+        else:
+            ADD_ERROR(2,"[n:m:step]",self,obj)
+            return ""
+
+    def bus_mux_gen(self,obj):
+        
+        start_expr = self.assign_list[1].get_name_in_module(obj)
+      
+        cell_name = self.assign_list[0].get_name_in_module(obj)    
+        
+        slice_str = "[{} {}:{}]".format(start_expr,self.op_info[0],self.width)
+
+        return cell_name + slice_str
+
+    def bit_mux_gen(self,obj):
+
+        sel_name = self.assign_list[1].get_name_in_module(obj)
+        cell_name = self.assign_list[0].get_name_in_module(obj)           
+        
+        return f"{cell_name}[{sel_name}]"
+
+    def concatenate(self,obj):
+
+        return f"{{{self.bin_op_gen(obj)}}}"
+
+    def Reduce(self,obj):
+        
+        if self.op_info in ("|","&","^","~","!"):
+            return f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
+
+        if self.width == 1:
+            return self.assign_list[0].get_name_in_module(obj)
+
+        if self.width > 0 :
+            tmp_list = ["("]
+            padding_width = self.width - 1
+            padding_str   = str(padding_width) + "'b0"
+            for i in range(self.assign_list[0].width):
+                tmp_list.append(f"\n                {{{padding_str},{self.assign_list[0].get_name_in_module(obj)}[{i}]}}")
+                tmp_list.append(f" {self.op_info}")
+            tmp_list[-1] = ")"
+
+            return "".join(tmp_list)
+        else:
+            ERROR(15,f"Operator[{self.op_info}] in [{self.get_name_in_module(obj)}] cannot get width")
+            return ""
+
+
+    '''
+    # 位宽推断和检查    
+    '''
+    def width_gen(self) -> int:
+        '''
+        位宽推断
+        '''
+        if self.op_type in ("+", "-", "&", "|", "^"):
+            # 加减法的位宽和driver中最大位宽相同
+            return max(self.assign_list[0].width, self.assign_list[1].width)
+        elif self.op_type == "*":
+            return self.assign_list[0].width + self.assign_list[1].width
+        elif self.op_type == "/" or self.op_type == ">>" or self.op_type == "<<" or self.op_type == ">>>" or self.op_type == "<<<":
+            return self.assign_list[0].width
+        elif self.op_type == "%":
+            return self.assign_list[1].width
+        elif self.op_type in ("<", ">", "<=", ">=", "==", "!=", "&&", "||"):
+            return 1
+        elif self.op_type == "slice":
+            return abs(self.op_info[1] - self.op_info[2]) + 1
+        elif self.op_type == "slice_step":
+            return len(self.op_info[0])
+        elif self.op_type == "bus_mux":
+            return self.op_info[1]
+        elif self.op_type == "bit_mux":  # 使用cell索引
+            return self.op_info[1]
+        elif self.op_type == "mon_op":
+            tmp_num = self.op_info[2]
+            if self.op_info[1] in ("+", "-"):
+                return max(self.assign_list[0].width, ValueWidth(tmp_num, tmp_num < 0))
+            elif self.op_info[1] == "*":
+                return self.assign_list[0].width + ValueWidth(tmp_num, tmp_num < 0)
+            elif self.op_info[1] in ("/", ">>", "<<", ">>>", "<<<"):
+                return self.assign_list[0].width
+            elif self.op_info[1] == "%":
+                return ValueWidth(tmp_num, tmp_num < 0)
+        elif self.op_type == ",":
+            return reduce(lambda x, y: x+y, [node.width for node in self.assign_list])
+        elif self.op_type == "reduce":
+            if self.op_info == "~":
+                return self.assign_list[0].width
+            elif self.op_info in ("|", "&", "^", "!"):
+                return 1
+            else:  # + -
+                tmp_width = self.assign_list[0].width
+                if tmp_width > 0:
+                    return clog2(tmp_width)
+                else:
+                    return 0
+        else:
+            raise TypeError("Illegal operator in width gen")
+
+    def width_check(self, obj):
+        '''
+        位宽检查
+        '''
+        if self.op_type in ("&", "|", "^"):
+            if self.assign_list[0].width != self.assign_list[1].width:
+                WARNING(
+                    5, f"Widths of operands in {self.get_name_in_module(obj)} don't match,Please Check!")
+        elif self.op_type in ("slice", "slice_step", "bus_mux"):
+            if self.op_info[1] >= self.assign_list[0].width:
+                ERROR(17, f"Slice bit position bit [{self.op_info[1]}] in expression '{self.get_name_in_module(obj)}'"
+                      f" is out of range of [{self.assign_list[0].get_name_in_module(obj)}]"
+                      f" which only have {self.assign_list[0].width} bits.")
+            if self.op_info[2] < 0:
+                ERROR(
+                    18, f"Slice bit position in expression [{self.get_name_in_module(obj)}] is negative.")
+        elif self.op_type == "bit_mux":
+            if 2 ** self.assign_list[1].width < self.assign_list[0].width:
+                WARNING(6, f"width of [{self.assign_list[1].get_name_in_module(obj)}] is {self.assign_list[1].width}, "
+                           f"cannot index all elements of [{self.assign_list[0].get_name_in_module(obj)}]")
+
+    def width_check_start(self, obj):
+        if self.width_check_done:
+            return
+        self.width_check_done = True
+        self.width_check(obj)
+        for node in self.assign_list:
+            if type(node) is OperatorNode:
+                node.width_check_start(obj)
+
+    def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
+        if self.cell_init_completed == False:
+            # 可能存在循环，根据Flag终止递归
+            self.cell_init_completed = True
+            for node in self.assign_list:
+                node.init_all_user_tmp_var(obj, input_scan_flag)
+
+
+class NumNode(BaseNode):
+    __slots__ = (
+        "value",
+        "base",
+        "name_cache",
+        "min_width"
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._node_type = NodeType.number
+        self.value: int = 0
+        self.name_cache : Optional[str] = None
+        self.min_width :int = 0
+        '''
+            进制，打印时使用的默认进制, 对应Verilog中的进制符号
+            'b' : Binary
+            'd' : Decimal
+            'h' : Hex
+        '''
+        self.base: str = "d"  # 默认十进制
+
+    def have_same_parent_module(self, other_module) -> bool:
+        '''
+        判断node所在的module是否和其它module一致
+        '''
+        return True
+
+    def width_gen(self) -> int:
+        if (self.assign_list is None) or (self.assign_list[0] is None):
+            return self.min_width
+        elif (tmp_width:=self.assign_list[0].width) > 0:
+            return tmp_width
+        else:
+            return self.min_width
+
+    def get_full_name_in_module(self) -> str:
+        if self.name_cache is not None:
+            return self.name_cache
+        if self.base == 'h':
+            tmp_base = 'X'
+        else:
+            tmp_base = self.base
+        tmp_str = format(self.value, tmp_base)
+        sign = ""
+        sign_flag = ""
+        # padding_str = "0"
+        # display_width = len(format(2**self.width-1,tmp_base))
+        if self.signed:
+            padding_str = tmp_str[0]
+            sign_flag = "s"
+            if self.value < 0:
+                sign = "-"
+        # padding_str = (display_width - len(tmp_str)) * padding_str
+        self.name_cache = f"{sign}{str(self.width)}'{sign_flag}{self.base}{tmp_str}"
+        return self.name_cache
+
+    def get_name_in_module(self, obj):
+        return self.get_full_name_in_module()
+
+    def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
+        # self.parent_module = obj
+        pass
+
+@singleton
+class PosRst(NumNode):
+    def __init__(self) -> None:
+        super().__init__()
+        self.base   = "b"
+        self._width = 1
+        self.value  = 1
+
+@singleton
+class NegRst(NumNode):
+    def __init__(self) -> None:
+        super().__init__()
+        self.base   = "b"
+        self._width = 1
+        self.value  = 0
+
+def RstEdge(pos:bool):
+    return PosRst() if pos else NegRst()
+
+def vector_equal_check(v1:VectorNode,v2:VectorNode) ->bool:
+    '''
+    vector 只需要保证每个层级中的cell数量和类型相同
+    '''
+    if len(v1._node_list) != len(v2._node_list):
+        return False
+
+    for i in range(len(v1._node_list)):
+        v1_node = v1._node_list[i]
+        v2_node = v2._node_list[i]
+        if isinstance(v1_node,VectorNode):
+            if isinstance(v2_node,VectorNode):
+                if not vector_equal_check(v1_node,v1_node):
+                    return  False
+            else:
+                return False
+        elif isinstance(v1_node,ContainerNode):
+            if isinstance(v2_node,ContainerNode):
+                v1_name_list = tuple(map(lambda x:x.get_name_in_container(v1_node),v1_node.node_list))
+                v2_name_list = tuple(map(lambda x:x.get_name_in_container(v2_node),v2_node.node_list))
+                if v1_name_list != v2_name_list:
+                    return False
+            else:
+                return False
+        else: # V1 是普通Cell，则V2不能是容器
+            if isinstance(v2_node,ContainerNode):
+                return False
+
+    return True
+
+def node_equal_check(n1,n2):
+    if isinstance(n1,VectorNode):
+        if isinstance(n2,VectorNode):
+            vector_equal_check(n1,n2)
+        else:
+            return False
+    elif isinstance(n1,ContainerNode):
+        if isinstance(n2,ContainerNode):
+            v1_name_list = tuple(map(lambda x:x.get_name_in_container(n1),n1.node_list))
+            v2_name_list = tuple(map(lambda x:x.get_name_in_container(n2),n2.node_list))
+            if v1_name_list != v2_name_list:
+                return False
+        else:
+            return False
+    else: # V1 是普通Cell，则V2不能是容器
+        if isinstance(n2,ContainerNode):
+            return False
+    return True
+
+class MemoryNode(WireNode):
+    
+    def __init__(self) -> None:
+        super().__init__()
+        self._node_type         = NodeType.memory
+        self.mem_depth          = 0
+        self.mem_width          = 0
+        self.wr_addr            = None
+        self.default_clk        = None
+        self.clk_posedge        = True
+        # memory要单独生成
+        self.as_independent_cell()
+
+    @property
+    def width(self) -> int:
+        return 0
+
+    def set_inout(self):
+        raise TypeError('Cannot set memory as io port')
+
+    def set_input(self):
+        raise TypeError('Cannot set memory as io port')
+
+    def set_output(self):
+        raise TypeError('Cannot set memory as io port')
+    
+    def set_inout(self):
+        raise TypeError('Cannot set memory as io port')
+    
+    @property
+    def reset_flag(self):
+        return False
+    
+    @property
+    def signal_declare(self):
+        cell_name = self.get_full_name_in_module()
+        if self.mem_width > 1:
+            width_str = f"[{self.mem_width-1}:0]"
+        else:
+            width_str = ""
+        return f"logic {width_str:<15}{cell_name} [{self.mem_depth}];\n"
+
+    def mem_addr_name(self,obj) -> str:
+        return f"{self.get_full_name_in_module()}[{remove_brackets(self.wr_addr.get_name_in_module(obj))}]"

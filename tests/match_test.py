@@ -1,0 +1,23 @@
+from pychip import *
+
+class Decoder(Module):
+    def __init__(self,width = 16):
+        self.i_ins    = Input(width)
+        self.i_curr_st= Input(2)
+        self.o_is_add = Output()
+        self.o_is_sub = Output()
+        self.o_is_r_op = Output()
+        self.o_is_i_op = Output()
+        self.o_is_m_st = Output()
+        self.o_priv_en = Output()
+
+        self.o_is_add @= self.i_ins.match('HxX_b1')
+        self.o_is_sub @= self.i_ins.match('hxx_A0')
+        self.o_is_r_op@= self.i_ins.match('Bx010')
+        self.o_is_i_op@= self.i_ins.match('b_x100')
+
+        self.o_is_m_st@= self.i_curr_st.match(Dec(3))
+        self.o_priv_en@= self.i_curr_st.match(Dec(3),Bin(2),Hex(1))
+
+if __name__ == "__main__":
+    top = Top().module_gen(Decoder())

@@ -1,0 +1,79 @@
+
+from pychip import *
+
+class VecIF(Container):
+    def __init__(self):
+        self.a = wire(1)
+        self.b = wire(2)
+        self.c = wire(3)
+
+
+class VecTest(Module):
+    def __init__(self,width):
+        self.i_0 = Input(width)
+        self.i_1 = Input(width)
+        self.i_2 = Input(width)
+        self.i_3 = Input(width*2)
+        self.o_1 = Output()
+
+
+        self.v_0 = vector(4,reg(2))
+        self.v_1 = vector(2,reg(2))
+        self.v_2 = vector(4,reg(2))
+        self.v_3 = vector(3,reg(3))
+
+        self.v_0[0] @= self.i_0
+        self.v_0[1] @= self.i_1
+        self.v_0[2] @= self.i_2
+        self.v_0[3] @= self.i_3
+
+        self.v_1        @= self.v_0[2:3]
+        self.v_2[2:1]   @= self.v_1
+        self.v_2[0]     @= self.i_2
+        self.v_2[3]     @= self.i_3
+        self.v_3        @= self.v_0[3:1]
+
+        self.nested_vector_test()
+        self.mixed_vector_test()
+        self.vector_container_test()
+        self.vector_error_test()
+
+        self.o_1 @= self.v_0[0] + self.v_1[1] + self.vv_1[0][1]
+
+    def nested_vector_test(self):
+        self.vv_1 = vector(2,vector(4,wire(4)))
+        self.vv_1[0] @= self.v_0
+        self.vv_1[1] @= self.v_2
+
+    def mixed_vector_test(self):
+        self.m_vec = mixed_vector((vector(i,reg(2)) for i in range(1,4)))
+        self.m_vec[0][0] @= self.v_0[0]
+        self.m_vec[1]    @= self.v_1
+        self.m_vec[2]    @= self.v_3
+
+    def vector_container_test(self):
+        self.v_c_0 = vector(2,VecIF())
+        self.v_c_0[0].a @= self.i_0
+        self.v_c_0[0].b @= self.v_0[self.i_0]
+        self.v_c_0[0].c @= self.v_2[self.i_1]
+        self.v_c_0[1].a @= self.v_1[self.i_2]
+        self.v_c_0[1].b @= self.vv_1[0][self.i_3]
+        self.v_c_0[1].c @= self.m_vec[2][self.i_3]
+
+    def vector_error_test(self):
+        self.v_err  = vector(8,vector(2,reg(3)))
+        self.v0_err = vector(2,reg(3))
+        self.v1_err = vector(2,vector(2,reg(3)))
+        self.v3_err = vector(2,reg(3))
+        self.w0_err = wire(3)
+        
+        self.v0_err @= self.v_err[2]  # pass
+        self.v1_err @= self.v_err[4:3] # pass
+        self.v3_err @= self.v_err[self.i_0] # pass
+        self.w0_err @= self.v_err[self.i_1]
+        
+
+if __name__ == "__main__":
+    top = Top(log_level=LogLevel.Debug).module_gen(VecTest(width = 4))
+    # top.print_all_module_hierarchy()
+    # top.print_all_expression()

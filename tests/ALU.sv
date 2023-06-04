@@ -1,0 +1,254 @@
+module ALU(
+    input  logic                clock,
+    input  logic                reset_n,
+    input  logic [31:0]         i_a,
+    input  logic [31:0]         i_b,
+    input  logic [9:0]          i_op,
+    output logic [31:0]         o_data,
+    input  logic [15:0]         iq_a_i_data_i,
+    input  logic [15:0]         iq_a_i_data_q,
+    input  logic [15:0]         iq_b_i_data_i,
+    input  logic [15:0]         iq_b_i_data_q,
+    output logic [15:0]         iq_comb0_o_data_i,
+    output logic [15:0]         iq_comb0_o_data_q,
+    output logic [15:0]         iq_comb1_o_data_data_i,
+    output logic [15:0]         iq_comb1_o_data_data_q,
+    output logic                iq_comb1_o_data_vld,
+    output logic [15:0]         iq_comb2_o_data_data_i,
+    output logic [15:0]         iq_comb2_o_data_data_q,
+    output logic                iq_comb2_o_data_vld
+);
+
+logic                adder_clock;
+logic                adder_reset_n;
+logic [31:0]         adder_i_a;
+logic [31:0]         adder_i_b;
+logic [31:0]         adder_i_c;
+logic [31:0]         adder_o_sum;
+logic                adder_2_clock;
+logic                adder_2_reset_n;
+logic [15:0]         adder_2_i_a;
+logic [15:0]         adder_2_i_b;
+logic [15:0]         adder_2_i_c;
+logic [15:0]         adder_2_o_sum;
+
+assign adder_clock = clock;
+assign adder_reset_n = reset_n;
+assign adder_i_a = i_a;
+assign adder_i_b = i_b;
+assign adder_i_c = i_op == 10'b1;
+Adder adder(
+    .clock                    (adder_clock),
+    .reset_n                  (adder_reset_n),
+    .i_a                      (adder_i_a),
+    .i_b                      (adder_i_b),
+    .i_c                      (adder_i_c),
+    .o_sum                    (adder_o_sum)
+);
+
+assign adder_2_clock = clock;
+assign adder_2_reset_n = reset_n;
+assign adder_2_i_a = i_a[15:0];
+assign adder_2_i_b = i_b[15:0];
+assign adder_2_i_c = i_op == 10'b1;
+Adder1 adder_2(
+    .clock                    (adder_2_clock),
+    .reset_n                  (adder_2_reset_n),
+    .i_a                      (adder_2_i_a),
+    .i_b                      (adder_2_i_b),
+    .i_c                      (adder_2_i_c),
+    .o_sum                    (adder_2_o_sum)
+);
+
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        o_data <= 32'd0;
+    end
+    else if (i_op <= 10'b1) begin
+        o_data <= adder_o_sum;
+    end
+    else if (i_op == 10'b10) begin
+        o_data <= i_a * i_b;
+    end
+    else if (i_op == 10'b11) begin
+        o_data <= |i_a;
+    end
+    else if (i_op == 10'h4) begin
+        o_data <= 
+                {5'b0,i_a[0]} +
+                {5'b0,i_a[1]} +
+                {5'b0,i_a[2]} +
+                {5'b0,i_a[3]} +
+                {5'b0,i_a[4]} +
+                {5'b0,i_a[5]} +
+                {5'b0,i_a[6]} +
+                {5'b0,i_a[7]} +
+                {5'b0,i_a[8]} +
+                {5'b0,i_a[9]} +
+                {5'b0,i_a[10]} +
+                {5'b0,i_a[11]} +
+                {5'b0,i_a[12]} +
+                {5'b0,i_a[13]} +
+                {5'b0,i_a[14]} +
+                {5'b0,i_a[15]} +
+                {5'b0,i_a[16]} +
+                {5'b0,i_a[17]} +
+                {5'b0,i_a[18]} +
+                {5'b0,i_a[19]} +
+                {5'b0,i_a[20]} +
+                {5'b0,i_a[21]} +
+                {5'b0,i_a[22]} +
+                {5'b0,i_a[23]} +
+                {5'b0,i_a[24]} +
+                {5'b0,i_a[25]} +
+                {5'b0,i_a[26]} +
+                {5'b0,i_a[27]} +
+                {5'b0,i_a[28]} +
+                {5'b0,i_a[29]} +
+                {5'b0,i_a[30]} +
+                {5'b0,i_a[31]};
+    end
+    else if (i_op == 10'b101) begin
+        o_data <= {
+                i_a[0],
+                i_a[2],
+                i_a[4],
+                i_a[6]};
+    end
+    else if (i_op == 10'd6) begin
+        o_data <= i_a[i_b];
+    end
+    else if (i_op == 10'b111) begin
+        o_data <= i_a[(i_b * 2) +:2];
+    end
+    else if (i_op == 10'b1000) begin
+        o_data <= adder_2_o_sum;
+    end
+    else begin
+        o_data <= 1'b0;
+    end
+end
+
+always_comb begin
+    iq_comb0_o_data_i = iq_a_i_data_i;
+    iq_comb0_o_data_q = iq_a_i_data_q;
+    if (i_op <= 10'b1) begin
+        iq_comb0_o_data_i = iq_a_i_data_i;
+        iq_comb0_o_data_q = iq_a_i_data_q;
+    end
+    else if (i_op == 10'b10) begin
+        iq_comb0_o_data_i = iq_b_i_data_i;
+        iq_comb0_o_data_q = iq_b_i_data_q;
+    end
+    else if (i_op == 10'b11) begin
+        iq_comb0_o_data_i = iq_a_i_data_i;
+        iq_comb0_o_data_q = iq_a_i_data_q;
+    end
+    else if (i_op == 10'h4) begin
+        iq_comb0_o_data_i = iq_b_i_data_i;
+        iq_comb0_o_data_q = iq_b_i_data_q;
+    end
+    else if (i_op == 10'b101) begin
+        iq_comb0_o_data_i = iq_a_i_data_i;
+        iq_comb0_o_data_q = iq_a_i_data_q;
+    end
+    else if (i_op == 10'd6) begin
+        iq_comb0_o_data_i = iq_b_i_data_i;
+        iq_comb0_o_data_q = iq_b_i_data_q;
+    end
+    else if (i_op == 10'b111) begin
+        iq_comb0_o_data_i = iq_a_i_data_i;
+        iq_comb0_o_data_q = iq_a_i_data_q;
+    end
+    else begin
+        iq_comb0_o_data_i = iq_b_i_data_i;
+        iq_comb0_o_data_q = iq_b_i_data_q;
+    end
+end
+always_ff @(posedge clock ) begin
+    iq_comb1_o_data_data_i <= iq_a_i_data_i;
+    iq_comb1_o_data_data_q <= iq_a_i_data_q;
+    if (i_op <= 10'b1) begin
+        iq_comb1_o_data_data_i <= iq_a_i_data_i;
+        iq_comb1_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'sb10) begin
+        iq_comb1_o_data_data_i <= iq_b_i_data_i;
+        iq_comb1_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b11) begin
+        iq_comb1_o_data_data_i <= iq_a_i_data_i;
+        iq_comb1_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'h4) begin
+        iq_comb1_o_data_data_i <= iq_b_i_data_i;
+        iq_comb1_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b101) begin
+        iq_comb1_o_data_data_i <= iq_a_i_data_i;
+        iq_comb1_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'd6) begin
+        iq_comb1_o_data_data_i <= iq_b_i_data_i;
+        iq_comb1_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b111) begin
+        iq_comb1_o_data_data_i <= iq_a_i_data_i;
+        iq_comb1_o_data_data_q <= iq_a_i_data_q;
+    end
+    else begin
+        iq_comb1_o_data_data_i <= iq_b_i_data_i;
+        iq_comb1_o_data_data_q <= iq_b_i_data_q;
+    end
+end
+assign iq_comb1_o_data_vld = i_op == 10'b1;
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        iq_comb2_o_data_data_i <= 16'd0;
+        iq_comb2_o_data_data_q <= 16'd0;
+    end
+    else if (i_op <= 10'b1) begin
+        iq_comb2_o_data_data_i <= iq_a_i_data_i;
+        iq_comb2_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'sb10) begin
+        iq_comb2_o_data_data_i <= iq_b_i_data_i;
+        iq_comb2_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b11) begin
+        iq_comb2_o_data_data_i <= iq_a_i_data_i;
+        iq_comb2_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'h4) begin
+        iq_comb2_o_data_data_i <= iq_b_i_data_i;
+        iq_comb2_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b101) begin
+        iq_comb2_o_data_data_i <= iq_a_i_data_i;
+        iq_comb2_o_data_data_q <= iq_a_i_data_q;
+    end
+    else if (i_op == 10'd6) begin
+        iq_comb2_o_data_data_i <= iq_b_i_data_i;
+        iq_comb2_o_data_data_q <= iq_b_i_data_q;
+    end
+    else if (i_op == 10'b111) begin
+        iq_comb2_o_data_data_i <= iq_a_i_data_i;
+        iq_comb2_o_data_data_q <= iq_a_i_data_q;
+    end
+    else begin
+        iq_comb2_o_data_data_i <= iq_b_i_data_i;
+        iq_comb2_o_data_data_q <= iq_b_i_data_q;
+    end
+end
+
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        iq_comb2_o_data_vld <= 1'd0;
+    end
+    else begin
+        iq_comb2_o_data_vld <= i_op == 10'b11;
+    end
+end
+
+endmodule
+//End ALU
