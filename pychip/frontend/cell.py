@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
-from typing import Literal, Union, Iterable, Optional
+from typing import Literal, Union, Iterable, Optional, List
 from pychip.backend.node import WireNode, OperatorNode, RegNode, ContainerNode, NumNode
 from pychip.comm.comm import verilog_range, width_type_check, ValueWidth
 from pychip.comm.log import ERROR, ADD_ERROR, ADD_WARNING
@@ -184,7 +184,7 @@ class Cell(BaseCell):
         tmp_op_cell.__node__.assign_list = (self.__node__,)
         return tmp_op_cell 
 
-    def __op_get_step(self,sel_list:list[int]):
+    def __op_get_step(self,sel_list:List[int]):
         '''
         带有step的切片操作，生成新的cell
         '''

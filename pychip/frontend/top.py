@@ -18,7 +18,7 @@ limitations under the License.
 
 
 from copy import copy
-from typing import Literal
+from typing import Literal, List
 from pychip.comm.comm import get_file_info, BB_FLIST_NAME, file_list_parse, get_curdir, get_tmp_dir_path, make_tmp_dir,FLIST_NAME
 from inspect import getfile
 from os import path, remove
@@ -128,11 +128,11 @@ class Top():
                 f.writelines(map(lambda x:x.strip()+"\n",self.__bb_file_list))
 
     @property
-    def file_list(self) ->list[str]:
+    def file_list(self) ->List[str]:
         return copy(self.__file_list)
 
     @property
-    def bb_file_list(self) ->list[str]:
+    def bb_file_list(self) ->List[str]:
         return copy(self.__bb_file_list)
 
     def __rtl_clr(self,dir_path):

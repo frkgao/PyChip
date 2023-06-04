@@ -15,7 +15,7 @@ limitations under the License.
 '''
 
 from functools import reduce
-from typing import Iterable, Optional
+from typing import Iterable, Optional, List
 from pychip.comm.comm import GetUsrTmpCellName, GetUsrTmpModuleName, ValueWidth, clog2, remove_brackets, singleton, PRINT_TAG_NUM
 from pychip.comm.log import ADD_ERROR, WARNING, ERROR
 from pychip.backend.base_node import BaseNode, NodeType, IOType
@@ -310,9 +310,9 @@ class ContainerNode(RegNode):
     def __init__(self) -> None:
         super().__init__()
         self._node_type = NodeType.container
-        self._node_list: list[WireNode] = []
+        self._node_list: List[WireNode] = []
         self._is_io = False
-        self.__flatten_list: list[WireNode] = None
+        self.__flatten_list: List[WireNode] = None
 
     def node_list_clear(self):
         self._node_list.clear()
@@ -350,7 +350,7 @@ class ContainerNode(RegNode):
         return io_list
 
     @property
-    def node_list(self) -> list[WireNode]:
+    def node_list(self) -> List[WireNode]:
         if self.__flatten_list is None:
             self.__flatten_list = []
             for node in self._node_list:

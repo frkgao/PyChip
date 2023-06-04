@@ -17,7 +17,7 @@ limitations under the License.
 
 
 from types import MethodType
-from typing import Iterable, Literal, Union
+from typing import Iterable, Literal, Union, List
 from collections import Iterable as iterable_type
 from pychip.backend.node import ContainerNode
 from pychip.backend.branch import Branch
@@ -60,7 +60,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         raise NotImplementedError("Container NOT implemented")
 
     def __scan_node(self):
-        self.__vec : list[BaseCell] = []
+        self.__vec : List[BaseCell] = []
         self.__node__.node_list_clear()
         for item in vars(self):
             tmp_var      = EvalMember(self,item,BaseCell)

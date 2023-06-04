@@ -14,7 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
-from typing import Iterable, Union
+from typing import Iterable, Union, List
 from pychip.backend.obj import Obj
 from pychip.comm.comm import get_file_info, remove_brackets, PRINT_TAG_NUM, ValueWidth
 from os import path
@@ -67,7 +67,7 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
         f.write(f'endmodule\n//End {obj.get_module_name()}\n')
 
 
-def node_list_expression_gen(obj: Obj, node_list: list[WireNode]):
+def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):
     tmp_list = []
     for node in node_list:
         tmp_list.extend(node_expression_gen(obj, node))
@@ -217,7 +217,7 @@ def branch_expression_gen(obj: Obj, load_node: WireNode, driver_node: WireNode, 
     l_value = load_node.get_name_in_module(obj)
     return f"{' ' * PRINT_TAG_NUM() * indent_idx}{l_value}{assign_type}{r_value};\n"
 
-def condition_branch_gen(obj: Obj, node: Union[WireNode,ContainerNode] , branch_node: BranchTree, assign_type: str,tree_level:int=0) -> list[str]:
+def condition_branch_gen(obj: Obj, node: Union[WireNode,ContainerNode] , branch_node: BranchTree, assign_type: str,tree_level:int=0) -> List[str]:
     '''
     shared between wire, reg, container
     '''
@@ -412,7 +412,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
             expression_list.extend(reg_init_group_gen(obj,node,reg_init_list))
     return expression_list
 
-def wire_group_gen(obj:Obj,container:ContainerNode,wire_list:list[WireNode]):
+def wire_group_gen(obj:Obj,container:ContainerNode,wire_list:List[WireNode]):
     if container.branch_driver is None:
         branch_expression = []
         for node in wire_list:
@@ -432,7 +432,7 @@ def wire_group_gen(obj:Obj,container:ContainerNode,wire_list:list[WireNode]):
         branch_expression.append("end\n")
         return branch_expression
 
-def reg_group_gen(obj:Obj,container:ContainerNode,reg_list:list[RegNode]):
+def reg_group_gen(obj:Obj,container:ContainerNode,reg_list:List[RegNode]):
     if container.branch_driver is None:
         branch_expression = []
         branch_expression.append(f"always_ff @{get_active_list(obj,container)} begin\n")
@@ -457,7 +457,7 @@ def reg_group_gen(obj:Obj,container:ContainerNode,reg_list:list[RegNode]):
         branch_expression.append("end\n")
         return branch_expression    
 
-def reg_init_group_gen(obj:Obj,container:ContainerNode,reg_list:list[RegNode]):
+def reg_init_group_gen(obj:Obj,container:ContainerNode,reg_list:List[RegNode]):
     for node in reg_list:
         node.width_check_start(obj)
     rst_branch = get_reset_branch(obj,container)
@@ -531,5 +531,5 @@ NODE_PROC_TABLE = (wire_expression_gen,
 '''
 对不同器件分别处理
 '''
-def node_expression_gen(obj: Obj, node: WireNode) -> list[str]:
+def node_expression_gen(obj: Obj, node: WireNode) -> List[str]:
     return NODE_PROC_TABLE[node.get_node_type_idx](obj, node)

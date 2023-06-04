@@ -20,7 +20,7 @@ log
 
 from enum import Enum
 from logging import Formatter, getLogger, FileHandler, StreamHandler
-
+from typing import List
 
 CHK_FAIL = True
 CHK_PASS = False
@@ -44,7 +44,7 @@ class Log():
 class PLogger():
     logger_level            = LogLevel.Info
     log_phase               = "Parse"
-    log_list:list[Log]      = []
+    log_list:List[Log]      = []
     log_err_flag            = False       # 是否存在Error
     log_list_capacity       = 2048   # log 最大存储数量
     pyc_logger              = getLogger("PyChip")

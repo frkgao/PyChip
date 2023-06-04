@@ -17,7 +17,7 @@ limitations under the License.
 
 from pychip.comm.log import INFO
 from pychip.backend.base_node import BaseNode, IOType
-from typing import Optional
+from typing import Optional, List
 
 class Obj(object):
     def __init__(self,module_name:str,file_path:str,default_clk = None,default_rst = None):
@@ -30,22 +30,22 @@ class Obj(object):
         self.file_path                          = file_path
         self.hierarchy_in_design                = None          # 使用列表来储存层次
         self.full_path_in_design                = []
-        self.son_obj_list       :list[Obj]      = []            # 子模块列表
-        self.internal_node_list :list[BaseNode] = []
-        self.io_list            :list[BaseNode] = []
+        self.son_obj_list       :List[Obj]      = []            # 子模块列表
+        self.internal_node_list :List[BaseNode] = []
+        self.io_list            :List[BaseNode] = []
         self.tmp_node_cnt                       = 0             # 记录本模块有多少个临时cell变量
         self.tmp_obj_cnt                        = 0             # 记录本模块有多少个临时module变量
         self.obj_found_flag                     = False         # 本模块是否被索引到
 
         self.args_no                            = 0             # 在args_list中的索引
-        self.module_no_list     :list[int]      = []          
+        self.module_no_list     :List[int]      = []          
         self.module_no                          = None          # 生成module的编号
 
         self.default_clk                        = default_clk
         self.default_rst                        = default_rst
-        self._input_list :Optional[list[BaseNode]] = None
-        self._output_list :Optional[list[BaseNode]] = None
-        self._inout_list :Optional[list[BaseNode]] = None
+        self._input_list :Optional[List[BaseNode]] = None
+        self._output_list :Optional[List[BaseNode]] = None
+        self._inout_list :Optional[List[BaseNode]] = None
 
         self.rtl_gen_enable                     = True 
         self.parameter_list :Optional[list]     = None

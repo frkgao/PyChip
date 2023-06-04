@@ -104,6 +104,7 @@ celerybeat.pid
 # Environments
 .env
 .venv
+py*_env
 env/
 venv/
 ENV/
