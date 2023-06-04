@@ -7,10 +7,11 @@ PyChip是基于Python开发的硬件描述语言(HDL)，目的是为ASIC/FPGA设
 ## PyChip特点
 
 1. 语法简单，易于学习；
-2. 基于Python标准库开发，不依赖第三方库，可以跨平台运行；
-3. 支持自动位宽推断；
-4. 没有FIRRTL等中间件，所见即所得；
-5. 开箱即用，不需要额外的构建工具；
+2. 完全基于Python标准库开发，不依赖第三方库；
+3. 支持跨平台运行；
+4. 支持自动位宽推断；
+5. 没有FIRRTL等中间件，所见即所得；
+6. 开箱即用，无需额外构建；
 
 ## 安装
 
@@ -18,10 +19,18 @@ PyChip是基于Python开发的硬件描述语言(HDL)，目的是为ASIC/FPGA设
 
 * python version > 3.8
 
-### 安装最新版本
+### 通过PyPI安装最新版本
 
 ```
 pip install pychip
+```
+
+### 通过wheel文件安装
+
+在无互联网连接的环境中，可通过 [releases](https://github.com/gaoxuchao/PyChip/releases) 中的 `.whl` 文件进行本地安装
+
+```
+pip install pychip_version.xxx_py3-none-any.whl
 ```
 
 ## 开始设计电路

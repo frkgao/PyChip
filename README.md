@@ -19,10 +19,18 @@ PyChip is a Python-based Hardware Description Language developed to provide ASIC
 
 * python version > 3.8
 
-### Install the lastest version
+### Install the lastest version through PyPI
 
 ```
 pip install pychip
+```
+
+### Install through Wheel file
+
+You may need the [released](https://github.com/gaoxuchao/PyChip/releases) `.whl` file to install in an environment without internet connection
+
+```
+pip install pychip_version.xxx_py3-none-any.whl
 ```
 
 ## Basic Usage
