@@ -240,12 +240,12 @@ class Cell(BaseCell):
         if isinstance(key,slice):
             if isinstance(key.start,(int,float)) and isinstance(key.stop,(int,float)):
                 # start和stop都是int
-                key_start = int(key.start) if isinstance(key.start,float) else key.start
-                key_stop  = int(key.stop) if isinstance(key.stop,float) else key.stop
+                key_start = key.start if isinstance(key.start,int) else int(key.start)
+                key_stop  = key.stop if isinstance(key.stop,int) else  int(key.stop)
                 if key.step is not None:
                     # 存在step
                     if isinstance(key.step,(int,float)): # stop,start,step必须全部是int
-                        key_step  = int(key.step) if isinstance(key.step,float) else key.step
+                        key_step  = key.step if isinstance(key.step,int) else int(key.step)
                         # 检查step是否合法
                         if key_step == 0 or (key_start <= key_stop and key_step < 0) or (key_start >= key_stop and key_step > 0):
                             raise ValueError("Illegal Step, please Check!")
@@ -265,7 +265,7 @@ class Cell(BaseCell):
             elif isinstance(key.start,Cell):
                 # start是cell
                 if isinstance(key.stop,(int,float)):
-                    key_stop  = int(key.stop) if isinstance(key.stop,float) else key.stop
+                    key_stop  = key.stop if isinstance(key.stop,int) else int(key.stop) 
                     if key.step is None:
                         return self.__op_slice_cell(key.start,key_stop)
                     else:
@@ -276,7 +276,7 @@ class Cell(BaseCell):
                 
         elif isinstance(key,(int,float)):
             # 位选择
-            key_ = int(key) if isinstance(key,float) else key
+            key_ = key if isinstance(key,int) else int(key)
             return self.__op_bit_sel(key_)
             
         elif isinstance(key,Cell):

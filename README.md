@@ -159,7 +159,7 @@ TODO
 
 ## Bugs and Requests
 
-Please feel free to send bug reports and feature requests through Issue. This project is currently under development now and it's open to any constructive suggestions.
+Please feel free to send bug reports and feature requests through Issue Tracker. This project is currently under development and it's open to any constructive suggestions.
 
 ## Similar Projects
 
