@@ -34,6 +34,7 @@ from .comm.log import LogLevel
 
 # class
 from .frontend.base_module import RawModule, Module, BlackBox, BBParameter
+from .frontend.base_module import m_replicate, m_group
 from .frontend.top import Top
 from .frontend.interface import Interface
 from .frontend.container import Container
@@ -64,8 +65,11 @@ __all__ = [
 "mixed_vector",
 "RawModule",
 "Module",
-"BlackBox", "BBParameter",
+"BlackBox", 
+"BBParameter",
 "Top",
+"m_replicate",
+"m_group",
 "Interface",
 "Container",
 "LogLevel",

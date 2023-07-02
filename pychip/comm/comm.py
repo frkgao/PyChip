@@ -98,11 +98,11 @@ def EvalMember(self:object,member_name:str,obj_type:type):
     否则返回None\n
     '''
     
-    tmp_var = getattr(self,member_name)      
-    if isinstance(tmp_var,obj_type):
-        return tmp_var
+    member = getattr(self,member_name)
+    if isinstance(member,obj_type):
+        return member
     else:
-        return None  
+        return None
 
 def GetUsrTmpCellName() -> str:
     '''

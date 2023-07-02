@@ -15,8 +15,10 @@ limitations under the License.
 '''
 
 
+from copy import deepcopy
 from inspect import getfile, signature
 from os import path
+from typing import List
 from pychip.backend.node import WireNode
 from pychip.frontend.cell import RealCell, Num
 from pychip.frontend.base_cell import BaseCell
@@ -106,7 +108,7 @@ class BaseModule(metaclass = ModuleMeta):
 
 
     def __init__(self):
-        raise NotImplementedError("Module NOT implemented")
+        raise NotImplementedError("Module Is NOT Implemented")
 
 
     def __pre__(self,filepath,clk=None,rst=None):
@@ -136,19 +138,23 @@ class BaseModule(metaclass = ModuleMeta):
         self.__obj__.default_rst = reset.__node__
 
         return self
+    
+    def __init_a_module(self,obj:Obj,name:str):
+        obj.set_obj_name(name) #只需要设置模块名，层次最后例化
+        obj.obj_found_flag = True  #该模块已经被索引到
+        self.__obj__.son_obj_list.append(obj)
 
     def __init_son_obj(self):
         '''
         获取当前对象中类型为BaseModule的成员，初始化并将其obj加入son_obj_list
         '''
 
-        for item in vars(self):               
-            tmp_var      = EvalMember(self,item,BaseModule)
-            if tmp_var is not None:
-                tmp_var.__obj__.set_obj_name(item) #只需要设置模块名，层次最后例化
-                tmp_var.__obj__.obj_found_flag = True  #该模块已经被索引到
-                self.__obj__.son_obj_list.append(tmp_var.__obj__)   
-                
+        for item in vars(self):
+            if (tmp_var := EvalMember(self,item,BaseModule)) is not None:
+                self.__init_a_module(tmp_var.__obj__,item)
+            elif (tmp_var := EvalMember(self,item,ModuleVector)) is not None:
+                for i in range(len(tmp_var)):
+                    self.__init_a_module(tmp_var[i].__obj__,item+"_"+str(i))
         
     def __init_all_cell(self):
         '''
@@ -176,11 +182,56 @@ class BaseModule(metaclass = ModuleMeta):
                 self.__obj__.cell_node_list_append(cell_node)    
         self.__obj__._scan_all_tmp_cell() 
 
+    def __mul__(self,other):
+        return m_replicate(self,other)
+    
+    def __rmul__(self,other):
+        return m_replicate(self,other)
 
 class RawModule(BaseModule):
     pass
 
+class ModuleVector():
+    def __init__(self,member_list:List[BaseModule]) -> None:
+        self._m_vec = member_list
+        self.__m_len = len(member_list)
+    
+    def __len__(self):
+        return self.__m_len
 
+    def __getitem__(self,key):
+        if type(key) is int:
+            return self._m_vec[key]            
+        elif type(key) is float:
+            return self._m_vec[int(key)]
+        else:
+            raise TypeError("can only index the ModuleVector with a number")
+        
+    def __iter__(self):
+        self.__iter_idx = -1
+        return self
+
+    def __next__(self):
+        self.__iter_idx +=1 
+        if self.__iter_idx < self.__m_len:
+            return self._m_vec[self.__iter_idx]
+        else:
+            raise StopIteration()
+
+def m_replicate(member:BaseModule,number:int) -> ModuleVector:
+    if type(number) is int:
+        if number <= 0:
+            raise ValueError("arg:number for func[m_replicate] must be positive")
+        return ModuleVector([deepcopy(member) for _ in range(number)])
+    elif type(number) is float:
+        if number <= 0:
+            raise ValueError("arg:number for func[m_replicate] must be positive")        
+        return ModuleVector([deepcopy(member) for _ in range(int(number))])
+    else:
+        raise TypeError("arg of number must be a Number")
+    
+def m_group(module_list:List[BaseModule]):
+    return ModuleVector(module_list)
 
 class Module(BaseModule):
 
