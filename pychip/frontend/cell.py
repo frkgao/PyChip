@@ -14,308 +14,20 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
-from typing import Literal, Union, Iterable, Optional, List
-from pychip.backend.node import WireNode, OperatorNode, RegNode, ContainerNode, NumNode
-from pychip.comm.comm import verilog_range, width_type_check, ValueWidth
-from pychip.comm.log import ERROR, ADD_ERROR, ADD_WARNING
-from pychip.backend.branch import Branch
-from pychip.frontend.base_cell import BaseCell
+from typing import  Optional
+from pychip.backend.node import WireNode, RegNode, NumNode
+from pychip.comm.comm import width_type_check, ValueWidth
+from pychip.comm.log import ADD_ERROR, ADD_WARNING
+from pychip.frontend.base_cell import RealCell, Cell
 from pychip.comm.log import ADD_ERROR
 
 
-def op_comm(self,other,op:str):
-    tmp_op_cell = Cell(OperatorNode(op))
-    if self.__node__.is_number():
-        self.__node__.assign_list = (other.__node__,)
-    elif other.__node__.is_number():
-        other.__node__.assign_list = (self.__node__,)
-    tmp_op_cell.__node__.assign_list = (self.__node__,other.__node__)
-    return tmp_op_cell  
-
-def mon_op_comm(self,op:str,op_num:int,pos:bool = True):
-    
-    tmp_op_cell = Cell(OperatorNode("mon_op"))
-    tmp_op_cell.__node__.op_info     = (pos,op,op_num)
-    tmp_op_cell.__node__.assign_list = (self.__node__,)
-    return tmp_op_cell 
-
-def comm_op_wrapper(self,other,op_str:str):
-    if type(other) == int:
-        return mon_op_comm(self,op_str,other,False)
-    elif isinstance(other,Cell):
-        return op_comm(self,other,op_str)  
-    else:
-        ADD_ERROR(6,self.__node__,other,op_str)   
-
-def right_op_wrapper(self,other,op_str:str):
-    if type(other) == int:
-        return mon_op_comm(self,op_str,other)
-    else:
-        ADD_ERROR(6,self.__node__,other,op_str)
-
-def reduce_op(cell,op_str):
-        tmp_op_cell = Cell(OperatorNode("reduce"))
-        tmp_op_cell.__node__.op_info = op_str
-        tmp_op_cell.__node__.assign_list = (cell.__node__,)
-        return tmp_op_cell      
-
-
-class Cell(BaseCell):
+class WireCell(RealCell):
     '''
-    器件类，数字和硬件器件的基类
+    wire 信号
     '''
-    def __init__(self,node):
-        super().__init__(node)
-
-    def reduce(self,operator:Literal["+","-","&","|","^"]):
-        '''
-        reduce operator, support operator [+, -, &, |, ^]
-        '''
-        if operator not in ("+","-","&","|","^"):
-            ADD_ERROR(11,self.__node__,operator)
-        else:
-            return reduce_op(self,operator)       
-
-
-    def andR(self):
-        return self.reduce('&')
-
-    def orR(self):
-        return self.reduce('|')
-
-    def xorR(self):
-        return self.reduce("^")
-
-    def __add__(self,other):
-        '''
-         "+" 操作符重载
-        '''
-        return comm_op_wrapper(self,other,"+")
-
-    def __sub__(self,other):
-        '''
-        "-" 操作符重载
-        '''
-        return comm_op_wrapper(self,other,"-")
-
-    def __mul__(self,other):
-        '''
-        "*" 操作符重载
-        '''
-        return comm_op_wrapper(self,other,"*")
-
-    def __truediv__(self,other):
-        '''
-        "/" 操作符重载
-        '''
-        return comm_op_wrapper(self,other,"/")
-
-    def __mod__(self,other):
-        return comm_op_wrapper(self,other,"%")
-
-    def __lt__(self,other):
-        return comm_op_wrapper(self,other,"<")
-
-    def __le__(self,other):
-        return comm_op_wrapper(self,other,"<=")
-
-    def __eq__(self,other):
-        return comm_op_wrapper(self,other,"==")
-
-    def __ne__(self,other):
-        return comm_op_wrapper(self,other,"!=")
-
-    def __gt__(self,other):
-        return comm_op_wrapper(self,other,">")
-
-    def __ge__(self,other):
-        return comm_op_wrapper(self,other,">=")
-
-    def __and__(self,other):
-        return comm_op_wrapper(self,other,"&")
-
-    def __or__(self,other):
-        return comm_op_wrapper(self,other,"|")
-
-    def __xor__(self,other):
-        return comm_op_wrapper(self,other,"^")
-
-    def __invert__(self):
-        return reduce_op(self,"~")    
-
-    def __rshift__(self,other):
-        return comm_op_wrapper(self,other,">>")
-
-    def __lshift__(self,other):
-        return comm_op_wrapper(self,other,"<<")
-    
-    def arith_rshift(self,other):
-        return comm_op_wrapper(self,other,">>>")
-
-    # right operator
-    def __rmul__(self,other):
-        '''
-        常数乘法，只能在切片中使用，如：
-        cell_c @= cell_a[n * cell_b]
-        '''
-        return right_op_wrapper(self,other,"*")
-
-    def __radd__(self,other):
-        '''
-        常数加法，只能在切片中使用，如：
-        cell_c @= cell_a[n + cell_b]
-        '''
-        return right_op_wrapper(self,other,"+")     
-
-    def __rsub__(self,other):
-        '''
-        常数加法，只能在切片中使用，如：
-        cell_c @= cell_a[n + cell_b]
-        '''
-        return right_op_wrapper(self,other,"-")
-
-    def __op_get_no_step(self,start:int,stop:int):
-        '''
-        连续切片, 只需要生成OP临时变量
-        '''
-        range_str = "[{}:{}]".format(start,stop)
-        tmp_op_cell = Cell(OperatorNode("slice"))
-        tmp_op_cell.__node__.op_info = (range_str,max(start,stop),min(start,stop))
-        tmp_op_cell.__node__.assign_list = (self.__node__,)
-        return tmp_op_cell 
-
-    def __op_get_step(self,sel_list:List[int]):
-        '''
-        带有step的切片操作，生成新的cell
-        '''
-
-        tmp_op_cell = Cell(OperatorNode("slice_step"))
-        tmp_op_cell.__node__.op_info    = (sel_list,max(sel_list),min(sel_list))
-        tmp_op_cell.__node__.assign_list= (self.__node__,)
-
-        return tmp_op_cell
-
-    def __op_slice_cell(self,start,width:int):
-        '''
-        生成多bit的Mux
-        cell[cell:width], width为任意整数
-        '''
-        tmp_op_cell = Cell(OperatorNode("bus_mux"))
-        sel_pos = "+" if width > 0 else "-"
-        tmp_op_cell.__node__.op_info = (sel_pos,abs(width),abs(width))
-        tmp_op_cell.__node__.assign_list = (self.__node__,start.__node__)
-        return tmp_op_cell     
-
-    def __op_bit_sel(self,bit_sel:int):
-        '''
-        位选择，输出单比特结果
-        cell[n], n >= 0
-        '''   
-        range_str = "[{}]".format(bit_sel)
-
-        tmp_op_cell = Cell(OperatorNode("slice"))
-        tmp_op_cell.__node__.op_info       = (range_str,bit_sel,bit_sel)
-        tmp_op_cell.__node__.assign_list   = (self.__node__,)
-        return tmp_op_cell 
-
-    def __op_bit_mux(self,sel):
-        '''
-        单比特MUX
-        bus[cell]
-        '''
-        tmp_op_cell = Cell(OperatorNode("bit_mux"))
-        tmp_op_cell.__node__.op_info = ("rsvd",1,1)
-        tmp_op_cell.__node__.assign_list= (self.__node__,sel.__node__)
-        return tmp_op_cell         
-
-
-    def __getitem__(self,key):
-        '''
-        重载 [] 操作符
-        '''
-        
-        if type(self.__node__) is OperatorNode:
-            raise TypeError("Cannot use [] on result of operator!")
-
-        if isinstance(key,slice):
-            if isinstance(key.start,(int,float)) and isinstance(key.stop,(int,float)):
-                # start和stop都是int
-                key_start = key.start if isinstance(key.start,int) else int(key.start)
-                key_stop  = key.stop if isinstance(key.stop,int) else  int(key.stop)
-                if key.step is not None:
-                    # 存在step
-                    if isinstance(key.step,(int,float)): # stop,start,step必须全部是int
-                        key_step  = key.step if isinstance(key.step,int) else int(key.step)
-                        # 检查step是否合法
-                        if key_step == 0 or (key_start <= key_stop and key_step < 0) or (key_start >= key_stop and key_step > 0):
-                            raise ValueError("Illegal Step, please Check!")
-
-                        if key_step == 1 or key_step == -1:
-                            # 相当于没有step
-                            return self.__op_get_no_step(key_start,key_stop)
-                        else:
-                            sel_list = verilog_range(key_start,key_stop,key_step)
-
-                            return self.__op_get_step(sel_list)
-                    else:
-                        raise TypeError("Error type found in step of Slice, step must be int")
-                else:
-                    # 没有step
-                    return self.__op_get_no_step(key_start,key_stop)
-            elif isinstance(key.start,Cell):
-                # start是cell
-                if isinstance(key.stop,(int,float)):
-                    key_stop  = key.stop if isinstance(key.stop,int) else int(key.stop) 
-                    if key.step is None:
-                        return self.__op_slice_cell(key.start,key_stop)
-                    else:
-                        raise TypeError("Step in Slice of Cell must be of num")
-                      
-            else:
-                raise TypeError("Error type found in slice of Cell")
-                
-        elif isinstance(key,(int,float)):
-            # 位选择
-            key_ = key if isinstance(key,int) else int(key)
-            return self.__op_bit_sel(key_)
-            
-        elif isinstance(key,Cell):
-            # MUX
-            return self.__op_bit_mux(key)
-        else:
-            raise TypeError("Error type found in []")
-
-
-class RealCell(Cell):
-    '''
-    RTL级的器件类型
-    '''
-    def __init__(self, node):
-        super().__init__(node)
-
-    def __imatmul__(self,other):
-        '''
-         @= 操作符重载
-        '''
-        if not isinstance(other,(Branch,Cell)):
-            ADD_ERROR(7,self.__node__,other)
-        elif isinstance(other,Branch):
-            if self.__node__.independent_flag == False:
-                self.__node__.assign_list = None
-                self.__node__.branch_driver = None
-            self.__branch__(other)
-            for node in other._tree_node.leaf_node_list:
-                if isinstance(node,ContainerNode):
-                    ADD_ERROR(7,self.__node__,node)
-            self.__node__.as_independent_cell()
-        else:
-            # 如果已存在直接赋值，则会覆盖之前的赋值
-            self.__node__.assign_list = (other.__node__,)
-            self.__node__.as_independent_cell()
-            if other.__node__.is_number():
-                other.__node__.assign_list = (self.__node__,)
-
-        return self
+    def __init__(self):
+        super().__init__(WireNode())
 
     def as_input(self):
         '''
@@ -332,114 +44,19 @@ class RealCell(Cell):
         self.__node__.set_output()
         return self
 
-    @property
-    def is_input(self)->bool :
-        return self.__node__.is_input()
 
-    @property
-    def is_output(self) ->bool :
-        return self.__node__.is_output()
-
-    def flipped(self):
-        if self.is_input :
-            return self.as_output()
-        elif self.is_output:
-            return self.as_input()
-        else:
-            return self
-        
-    def __match_cell(self,other:Cell):
-        if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():
-            return self == other
-        else:
-            raise TypeError("only can compare between cells of number/reg/wire")
-
-    def __match_pattern(self,pattern:str):
-        tmp_str = pattern.replace("_","").lower()
-        base_type = tmp_str[0]
-        if base_type != "b" and base_type != "h":
-            ERROR(99,f"Format error, the pattern must begin with the 'b' or 'h', But input Pattern is {pattern}")
-        base      = 2 if base_type == "b" else 16
-        tmp_str = tmp_str[1:]
-        cmp_step = 1  if base_type == "b" else 4
-        legal_char = "01" if base_type == "b" else ("0123456789abcd")
-        cmp_len = len(tmp_str) * cmp_step
-        cmp_sections = []
-        cmp_str_tmp = []
-        start_loc = cmp_len - 1
-        for char in tmp_str:
-            cmp_len -= cmp_step
-            if char == "x":
-                if len(cmp_str_tmp) != 0:
-                    cmp_sections.append((start_loc,cmp_len,"".join(cmp_str_tmp)))
-                    cmp_str_tmp.clear()
-                start_loc = cmp_len - 1
-            elif char in legal_char:
-                cmp_str_tmp.append(char)
-            else :
-                raise TypeError(f"Found illegal char: {char} in pattern '{pattern}'")
-
-        if len(cmp_str_tmp) != 0:
-            cmp_sections.append((start_loc,cmp_len,"".join(cmp_str_tmp)))
-            cmp_str_tmp.clear()
-
-        match_all_cell = Cell(OperatorNode("&&"))
-        match_all_cell.__node__.assign_list = []
-        for cmp_section in cmp_sections:
-            tmp_cell = self[cmp_section[0]:cmp_section[1]]
-            num_node = NumNode()
-            num_node.value = int(cmp_section[2],base)
-            num_node.base = base_type
-            num_node._width = cmp_section[0] - cmp_section[1] + 1
-            match_op = Cell(OperatorNode("=="))
-            match_op.__node__.assign_list = (tmp_cell.__node__,num_node)
-            match_all_cell.__node__.assign_list.append(match_op.__node__)
-        return match_all_cell
-
-    def match(self,*args:Union[Cell,str,Iterable[Cell],Iterable[str]]):
-        """Match the cell with number, pattern or other signals
-
-        1. Match with Number 
-            a.match(Bin(1)) -> a == 'b1
-        2. Match with signals
-            a.match(b) -> a == b
-        3. Match with pattern
-            a.match('b011X_0010') -> a[7:5] == 3'b001 && a[3:0] == 4'b0010
-            a.match('hx900_AbCd') -> a[27:16] == 12'h900 && a[15:0] == 16'habcd
-        4. Multiple matches
-            a.match(Bin(4), 'b011x_0010') ->
-            (a = 'b100) || (a[7:5] == 3'b001 && a[3:0] == 4'b0010)
-
-        Raises:
-            TypeError: If arguments are not Number/Signal or illegal pattern
-
-        """
-
-        tmp_op_cell = Cell(OperatorNode("||"))
-        tmp_op_cell.__node__.assign_list = []
-        for i in range(len(args)):
-            if isinstance(args[i],Cell):
-                tmp_cell = self.__match_cell(args[i])
-            elif isinstance(args[i],str):
-                tmp_cell = self.__match_pattern(args[i])
-            else:
-                raise TypeError("cannot match the cell or pattern{args[i]}")
-            tmp_op_cell.__node__.assign_list.append(tmp_cell.__node__)
-        return tmp_op_cell
-
-
-class RegCell(RealCell):
+class RegCell(WireCell):
     '''
     无复位（同步复位）寄存器
     '''
     def __init__(self):
-        super().__init__(RegNode())
+        super(WireCell,self).__init__(RegNode())
 
     def set_clock(self,clock:RealCell):
         if self.__node__.default_clk is not clock.__node__:
             self.__node__.default_clk = clock.__node__
             self.__node__.as_independent_cell()
-        
+
         return self
 
     def set_clock_edge(self,edge:bool):
@@ -479,7 +96,7 @@ class RegInitCell(RegCell):
 
 class Num(Cell):
     '''
-    Num 是一种Cell
+        硬件Number
     '''
     def __init__(self,value:int, width:int = None, signed:bool = None,base:str = "d"):
         self.__node           = NumNode()
@@ -509,7 +126,7 @@ class Num(Cell):
             ADD_ERROR(5,self.__node__,tmp_width,value,min_with)
             self.__node__._width = min_with
         self.__node__.value = value
-    
+
     def __imatmul__(self,other):
         # 禁止赋值
         raise TypeError("Error:assign(@=) something to a Num Cell")
@@ -562,11 +179,11 @@ class Num(Cell):
 def wire(width:Optional[int] = None):
     '''
     线网类型：
-        width: positive int;\n 
+        width: positive int;\n
         Width will be inferred automatically if it is not setted
     '''
-    
-    tmp_cell = RealCell(WireNode())
+
+    tmp_cell = WireCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)
 
     return tmp_cell
@@ -575,11 +192,11 @@ def wire(width:Optional[int] = None):
 def reg(width:Optional[int] = None):
     '''
     无复位寄存器：
-        width: positive int;\n 
-        Width will be inferred automatically if it is set to None 
+        width: positive int;\n
+        Width will be inferred automatically if it is set to None
     '''
 
-    
+
     tmp_cell = RegCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)
 

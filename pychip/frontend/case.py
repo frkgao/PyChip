@@ -15,8 +15,8 @@ limitations under the License.
 '''
 
 from pychip.backend.branch import Branch, BranchTree
-from pychip.frontend.cell import RealCell, Num
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.cell import Num
+from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.comm import PRINT_TAG_NUM
 
 
@@ -29,7 +29,7 @@ class Is(BranchTree):
             raise TypeError(f"Case list must be Num or RealCell")
         else:
             self.condition  = cond.__node__
-        
+
         self.expression = None
 
     def __eq__(self, __o: BaseCell) -> bool:
@@ -39,16 +39,16 @@ class Is(BranchTree):
 
     def __call__(self, expression):
         if isinstance(expression,Branch):
-            self.copy(expression._tree_node) 
+            self.copy(expression._tree_node)
             self.leaf_node_list.extend(expression._tree_node.leaf_node_list)
         elif isinstance(expression,BaseCell):
             self.expression = expression.__node__
             self.leaf_node_list.append(expression.__node__)
         else:
             raise ValueError("Wrong type of expression in Case statement")
-        
+
         return self
-    
+
     @property
     def is_default(self):
         return self.condition == None
@@ -84,7 +84,7 @@ class DefaultMeta(type):
         default.leaf_node_list.append(cell.__node__)
         return default
 
-class Default(Is,metaclass = DefaultMeta):    
+class Default(Is,metaclass = DefaultMeta):
     def __init__(self, expression: BaseCell) -> None:
         super().__init__(None)
         self.expression = expression.__node__
@@ -109,4 +109,4 @@ class CaseTree(BranchTree):
         case_end  = f"{tap_str}endcase\n"
         case_list.append(case_end)
         return case_list
-        
+

@@ -17,8 +17,8 @@ limitations under the License.
 
 from typing import Optional, NewType
 from pychip.backend.node import WireNode
-from pychip.frontend.cell import RealCell, Num, reg, reg_init
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.cell import  Num, reg, reg_init
+from pychip.frontend.base_cell import Cell, RealCell
 from pychip.comm.comm import width_type_check
 from pychip.comm.log import ERROR
 
@@ -41,7 +41,7 @@ class OutputCell(RealCell):
         tmp_cell.__node__.set_output()
         return tmp_cell
 
-class InOutCell(BaseCell):
+class InOutCell(Cell):
     def __init__(self):
         super().__init__(WireNode())
         self.__node__.set_inout()

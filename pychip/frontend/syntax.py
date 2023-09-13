@@ -22,11 +22,12 @@ limitations under the License.
 from typing import Iterable, Optional, Tuple, Union
 from pychip.backend.branch import Branch
 from pychip.backend.node import OperatorNode
-from pychip.frontend.base_cell import BaseCell
-from pychip.frontend.cell import Cell, comm_op_wrapper, reduce_op, Num
+from pychip.frontend.base_cell import BaseCell,Cell, RealCell, comm_op_wrapper, reduce_op
+from pychip.frontend.cell import Num
+from pychip.frontend.container import Container
 from pychip.frontend.interface import Interface
 from pychip.backend.branch import BranchTree
-from pychip.comm.log import ADD_DEBUG
+from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.case import CaseTree, Is
 
 class ElseBranch(Branch):
@@ -43,7 +44,7 @@ class ElifBranch(Branch):
                     F
                 )
         '''
-        
+
         '''
         1.接受Assign语句返回的值，assign返回一个元组,包含右值和左值
         2.也可能接受一个Branch实例，其中包含嵌套条件的结果 ，TODO
@@ -51,7 +52,7 @@ class ElifBranch(Branch):
         new_node = branch_expression(None,expression)
         new_node.branch_name = "else"
 
-        self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)       
+        self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
 
         self._tree_node.add_child(new_node)
 
@@ -66,7 +67,7 @@ class ElifBranch(Branch):
                     D+E
                 ).Elif(A < B)(
                     F
-                ) 
+                )
         '''
 
         def elif_expression(expression:Union[BaseCell,Branch]):
@@ -77,8 +78,8 @@ class ElifBranch(Branch):
 
             new_node = branch_expression(condition.__node__,expression)
             new_node.branch_name = "else if"
-            
-            self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)       
+
+            self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
             self._tree_node.add_child(new_node)
             return self
 
@@ -152,8 +153,8 @@ def branch_expression(condition,expression:Union[BaseCell,Branch]):
 
 def If(condition:Cell):
     '''
-    分支控制 
-    
+    分支控制
+
     example:
 
         C @= If(A == B)(
@@ -166,7 +167,7 @@ def If(condition:Cell):
                 )
             ).Else(
                 G
-            )         
+            )
     '''
 
     def if_expression(expression:Union[BaseCell,Branch]):
@@ -181,7 +182,7 @@ def If(condition:Cell):
         new_root = BranchRoot()
         new_root.add_child(new_node)
         new_root.leaf_node_list.extend(new_node.leaf_node_list)
-        
+
         return ElifBranch(new_root)
 
     return if_expression
@@ -205,7 +206,7 @@ def Case(C:Cell):
             top_branch._tree_node.leaf_node_list.extend(case_node.leaf_node_list)
         if default_case is not None:
             case_branch.add_child(default_case)
-        
+
         return top_branch
 
     return get_expression
@@ -228,48 +229,59 @@ def concat(*args:Tuple[Cell]) -> Cell:
             raise TypeError("Function concat(): args must be Cell")
 
 
-    return tmp_op_cell  
-    
+    return tmp_op_cell
+
 def Dec(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
     '''
     返回十进制数字
-    num     : 输入的十进制数字 
+    num     : 输入的十进制数字
     width   : 指定位宽
     signed  : 是否为有符号数
     '''
-    
+
     return Num(num,width,signed,'d')
 
 
 def Bin(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
     '''
     返回十进制数字
-    num     : 输入的十进制数字 
+    num     : 输入的十进制数字
     width   : 指定位宽
     signed  : 是否为有符号数
     '''
-    
+
     return Num(num,width,signed,'b')
 
 def Hex(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
     '''
     返回十进制数字
-    num     : 输入的十进制数字 
+    num     : 输入的十进制数字
     width   : 指定位宽
     signed  : 是否为有符号数
     '''
-    
+
     return Num(num,width,signed,'h')
 
-def Flipped(interface:Interface):
+def Flipped(intf:Container):
     '''
     翻转接口中所有Cell的方向
+    注意!!! container/interface 本身的io方向不需要修改
     '''
 
-    for cell in interface:
-        cell = cell.flipped()
-    return interface
-    
+    for cell in intf:
+        if isinstance(cell,RealCell):
+            if cell.is_input :
+                cell.as_output()
+            elif cell.is_output:
+                cell.as_input()
+            else:
+                #TODO
+                raise Exception("cannot flip a internal signal")
+        elif isinstance(cell,Container):
+            cell = Flipped(cell)
+
+    return intf
+
 
 def connect(if_1:Interface,if_2:Interface):
     '''
@@ -280,12 +292,12 @@ def connect(if_1:Interface,if_2:Interface):
     l2 = if_2.__node__.node_list.copy()
 
     for i in range(len(l1)):
-        if l1[i].is_input() and (l1[i].assign_list is not None or l1[i].branch_driver is not None) : 
+        if l1[i].is_input() and (l1[i].assign_list is not None or l1[i].branch_driver is not None) :
             # l1是input并且已经存在driver了，直接跳过
             ADD_DEBUG(2,if_1,if_2,l1[i],True)
             continue
 
-        n1_name = l1[i].get_name_in_container(if_1.__node__) 
+        n1_name = l1[i].get_name_in_container(if_1.__node__)
 
         for j in range(len(l2)):
             if n1_name == l2[j].get_name_in_container(if_2.__node__):

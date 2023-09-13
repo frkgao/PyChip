@@ -22,9 +22,9 @@ from collections import Iterable as iterable_type
 from pychip.backend.node import ContainerNode
 from pychip.backend.branch import Branch
 from pychip.comm.comm import EvalMember
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR, ERROR
-from pychip.frontend.cell import RealCell, Num, reg_init, reg
+from pychip.frontend.cell import Num, reg_init, reg
 
 class ContainerMeta(type):
     def __new__(cls,name,base,attrs):
@@ -36,9 +36,9 @@ class ContainerMeta(type):
             if "__pre__" in attrs:
                 raise Exception(f"Cannot overide the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
-                raise Exception(f"Cannot overide the func '__post__' in class '{name}' ")            
+                raise Exception(f"Cannot overide the func '__post__' in class '{name}' ")
 
-        return type.__new__(cls,name,base,attrs) 
+        return type.__new__(cls,name,base,attrs)
 
     def __call__(self, *args, **kwds) :
         '''
@@ -49,7 +49,7 @@ class ContainerMeta(type):
         self.__init__(new_container,*args, **kwds)
         new_container.__post__()
 
-        return new_container           
+        return new_container
 
 
 class Container(BaseCell,metaclass = ContainerMeta):
@@ -102,10 +102,10 @@ class Container(BaseCell,metaclass = ContainerMeta):
     def _assign_check(self,other):
         self_node_name_lst  = tuple(map(lambda x:x.get_name_in_container(self.__node__),self.__node__.node_list))
         other_node_name_lst = tuple(map(lambda x:x.get_name_in_container(other.__node__),other.__node__.node_list))
-        if self_node_name_lst != other_node_name_lst:                
+        if self_node_name_lst != other_node_name_lst:
             return False
         else:
-            return True        
+            return True
 
     def _branch_check(self,other_list):
         '''
@@ -158,7 +158,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
             else:
                 ADD_ERROR(14,self.__node__,other.__node__)
                 ADD_DEBUG(1,self.__node__,other.__node__)
-                return self 
+                return self
         else:
             ADD_ERROR(4,self,other)
         return self
@@ -181,31 +181,20 @@ class Container(BaseCell,metaclass = ContainerMeta):
     def as_output(self):
         self.__node__.set_output()
         self.__set_io("o")
-        return self    
+        return self
 
     def as_inout(self):
         self.__node__.set_inout()
         self.__set_io("io")
-        return self       
-
-    def flipped(self):
-        if self.__node__.is_input():
-            self.__node__.set_output()
-        elif self.__node__.is_output():
-            self.__node__.set_input()
-
-        for cell in self:
-            cell.flipped()
-        
         return self
 
     def __convert_to_reg(self,has_reset:bool):
         self.set_clock      = MethodType(set_clock,self)
         self.set_clock_edge = MethodType(set_clock_edge,self)
         if has_reset == True:
-            self.set_reset      = MethodType(set_reset,self) 
+            self.set_reset      = MethodType(set_reset,self)
             self.set_reset_edge = MethodType(set_reset_edge,self)
-            self.set_reset_value= MethodType(set_reset_value,self)             
+            self.set_reset_value= MethodType(set_reset_value,self)
         for tmp_var in self.__vec:
             if isinstance(tmp_var,Container):
                 tmp_var.__convert_to_reg(has_reset)
@@ -229,7 +218,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__convert_to_reg(True)
         self.set_reset_value(init_list)
         self.__node__.as_independent_cell()
-        return self 
+        return self
 
     def __iter__(self):
         self.__current_idx = 0
@@ -244,7 +233,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
 
     def __len__(self):
         return self.__vec_len
-    
+
 
 '''
     used when container is converted to register
@@ -278,7 +267,7 @@ def set_reset(self,reset:RealCell):
                 cell.set_reset(reset)
             else:
                 cell.__node__.default_rst = reset.__node__
-    
+
 def set_reset_edge(self,edge:bool):
     if self.__node__.reset_active_edge != edge:
         self.__node__.as_independent_cell()

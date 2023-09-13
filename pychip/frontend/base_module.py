@@ -20,8 +20,8 @@ from inspect import getfile, signature
 from os import path
 from typing import List
 from pychip.backend.node import WireNode
-from pychip.frontend.cell import RealCell, Num
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.cell import Num
+from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.comm import EvalMember
 from pychip.frontend.io_cell import Input
 from pychip.comm.log import ADD_ERROR
@@ -52,7 +52,7 @@ class ModuleMeta(type):
             if "__obj__" in attrs:
                 raise Exception(f"Cannot overide the func '__obj__' in class '{name}' ")
 
-        return type.__new__(cls,name,base,attrs)    
+        return type.__new__(cls,name,base,attrs)
 
     def __call__(self, *args, **kwds) :
         '''
@@ -93,7 +93,7 @@ class BaseModule(metaclass = ModuleMeta):
         else:
             cls.__args_dic[cls_name] = [filepath,kwargs]
             return 1
-    
+
     @classmethod
     def __get_module_no_list(cls) -> list:
         '''
@@ -103,7 +103,7 @@ class BaseModule(metaclass = ModuleMeta):
 
         if cls.__module_no_dic.__contains__(cls_name) == False:
             cls.__module_no_dic[cls_name] = []
-            
+
         return cls.__module_no_dic[cls_name]
 
 
@@ -138,7 +138,7 @@ class BaseModule(metaclass = ModuleMeta):
         self.__obj__.default_rst = reset.__node__
 
         return self
-    
+
     def __init_a_module(self,obj:Obj,name:str):
         obj.set_obj_name(name) #只需要设置模块名，层次最后例化
         obj.obj_found_flag = True  #该模块已经被索引到
@@ -155,12 +155,12 @@ class BaseModule(metaclass = ModuleMeta):
             elif (tmp_var := EvalMember(self,item,ModuleVector)) is not None:
                 for i in range(len(tmp_var)):
                     self.__init_a_module(tmp_var[i].__obj__,item+"_"+str(i))
-        
+
     def __init_all_cell(self):
         '''
         扫描Module中所有Cell类型的属性，对其进行初始化
         '''
-        for item in vars(self):           
+        for item in vars(self):
             tmp_var      = EvalMember(self,item,BaseCell)
             if (tmp_var is not None) and (not tmp_var.__node__.is_number()):
                 cell_node = tmp_var.__node__
@@ -171,20 +171,20 @@ class BaseModule(metaclass = ModuleMeta):
                     new_node = WireNode()
                     new_node.assign_list = (cell_node,)
                     new_node.cell_name = item
-                    new_node.parent_module = self.__obj__     
+                    new_node.parent_module = self.__obj__
                     self.__obj__.cell_node_list_append(new_node)
                     ADD_ERROR(13,new_node)
                     continue
                 elif cell_node.is_container():
                     cell_node.io_check()
-                cell_node.cell_name     = item             
+                cell_node.cell_name     = item
                 cell_node.parent_module = self.__obj__     # !实际是父模块中的OBJ
-                self.__obj__.cell_node_list_append(cell_node)    
-        self.__obj__._scan_all_tmp_cell() 
+                self.__obj__.cell_node_list_append(cell_node)
+        self.__obj__._scan_all_tmp_cell()
 
     def __mul__(self,other):
         return m_replicate(self,other)
-    
+
     def __rmul__(self,other):
         return m_replicate(self,other)
 
@@ -193,26 +193,30 @@ class RawModule(BaseModule):
 
 class ModuleVector():
     def __init__(self,member_list:List[BaseModule]) -> None:
+        for inst in member_list:
+            if not isinstance(inst,BaseModule):
+                # TODO
+                raise Exception("Illegal module instance")
         self._m_vec = member_list
         self.__m_len = len(member_list)
-    
+
     def __len__(self):
         return self.__m_len
 
     def __getitem__(self,key):
         if type(key) is int:
-            return self._m_vec[key]            
+            return self._m_vec[key]
         elif type(key) is float:
             return self._m_vec[int(key)]
         else:
             raise TypeError("can only index the ModuleVector with a number")
-        
+
     def __iter__(self):
         self.__iter_idx = -1
         return self
 
     def __next__(self):
-        self.__iter_idx +=1 
+        self.__iter_idx +=1
         if self.__iter_idx < self.__m_len:
             return self._m_vec[self.__iter_idx]
         else:
@@ -225,11 +229,11 @@ def m_replicate(member:BaseModule,number:int) -> ModuleVector:
         return ModuleVector([deepcopy(member) for _ in range(number)])
     elif type(number) is float:
         if number <= 0:
-            raise ValueError("arg:number for func[m_replicate] must be positive")        
+            raise ValueError("arg:number for func[m_replicate] must be positive")
         return ModuleVector([deepcopy(member) for _ in range(int(number))])
     else:
         raise TypeError("arg of number must be a Number")
-    
+
 def m_group(module_list:List[BaseModule]):
     return ModuleVector(module_list)
 
@@ -237,9 +241,9 @@ class Module(BaseModule):
 
     def __pre__(self,filepath):
         self.clock    = Input(1)
-        self.reset_n  = Input(1)            
+        self.reset_n  = Input(1)
         super().__pre__(filepath,self.clock.__node__,self.reset_n.__node__)
- 
+
 
     def __post__(self,kwargs,filepath):
         super().__post__(kwargs,filepath)
@@ -248,10 +252,10 @@ class Module(BaseModule):
                 给子模块设置默认clk
             '''
             if module.default_clk is not None and module.default_clk.assign_list is None:
-                module.default_clk.assign_list = (self.__obj__.default_clk,) 
+                module.default_clk.assign_list = (self.__obj__.default_clk,)
 
             if module.default_rst is not None and module.default_rst.assign_list is None:
-                module.default_rst.assign_list = (self.__obj__.default_rst,) 
+                module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 class BBParameter():
     def __init__(self,default_value:Num) -> None:
@@ -289,7 +293,7 @@ class BlackBox(BaseModule):
             self.__obj__.internal_node_list.clear()
             self.__obj__.rtl_gen_enable = False
             self.__obj__.module_no = 0
-        
+
         self.__init_all_parameter()
         for node in self.__obj__.input_list:
             node.width_check_done = True
@@ -297,7 +301,7 @@ class BlackBox(BaseModule):
     def set_bb_file_path(self,file_path:str,is_filelist:bool=False):
         '''
         file_path path  : abs path of the black box
-        is_filelist     : True if 'path' is the filelist path 
+        is_filelist     : True if 'path' is the filelist path
         '''
         if path.isfile(file_path) == False:
             raise ValueError("The input file_path[{}] of the Black Box[{}] is not file".format(file_path,self.__obj__.module_name))
@@ -311,10 +315,10 @@ class BlackBox(BaseModule):
         '''
         扫描Module中所有Parameter的属性，并对其进行初始化
         '''
-        for item in vars(self):           
+        for item in vars(self):
             tmp_var      = EvalMember(self,item,BBParameter)
             if (tmp_var is not None):
-                tmp_var._name = item      
+                tmp_var._name = item
 
                 if self.__obj__.parameter_list is None:
                     self.__obj__.parameter_list = []

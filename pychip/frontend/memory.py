@@ -14,18 +14,17 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
-from pychip.frontend.cell import Cell, RealCell
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.base_cell import BaseCell, Cell, RealCell
 from pychip.backend.branch import Branch
 from pychip.backend.node import MemoryNode, OperatorNode, ContainerNode
-from pychip.comm.log import ADD_CHECK, ADD_ERROR
+from pychip.comm.log import ADD_ERROR
 
 
 class MemCell(Cell):
 
     def __init__(self, node):
         super().__init__(node)
-    
+
     def __imatmul__(self, other):
         return self,other
 
@@ -58,7 +57,7 @@ class Memory(BaseCell):
         raise ValueError('Cannot assign value to mem directly!')
 
     def __getitem__(self, key):
-        
+
         if type(key) is int:
             raise IndexError("Cannot use int to index a memory")
         elif (type(key) is slice) :
@@ -68,7 +67,7 @@ class Memory(BaseCell):
             tmp_op_cell = MemCell(OperatorNode("bit_mux"))
             tmp_op_cell.__node__.op_info = ("rsvd",self.mem_width,self.mem_width)
             tmp_op_cell.__node__.assign_list= (self.__node__,key.__node__)
-            return tmp_op_cell    
+            return tmp_op_cell
         else:
             raise TypeError("Illegal Type found in getitem of Vector")
 

@@ -14,11 +14,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
-from types import MethodType
 from typing import Iterable, Literal
-from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper
 from copy import deepcopy
-from pychip.frontend.cell import comm_op_wrapper, Cell
 from pychip.comm.comm import verilog_pos_sel
 from pychip.frontend.container import Container, set_reset_value
 from pychip.backend.node import VectorNode, vector_equal_check, node_equal_check
