@@ -262,23 +262,22 @@ def Hex(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
 
     return Num(num,width,signed,'h')
 
-def Flipped(intf:Container):
+def Flipped(intf:Interface):
     '''
     翻转接口中所有Cell的方向
     注意!!! container/interface 本身的io方向不需要修改
+
     '''
+    intf._flip()
 
     for cell in intf:
-        if isinstance(cell,RealCell):
-            if cell.is_input :
-                cell.as_output()
-            elif cell.is_output:
-                cell.as_input()
-            else:
-                #TODO
-                raise Exception("cannot flip a internal signal")
-        elif isinstance(cell,Container):
-            cell = Flipped(cell)
+        if cell.is_input :
+            cell.as_output()
+        elif cell.is_output:
+            cell.as_input()
+        else:
+            #TODO
+            raise Exception("cannot flip a internal signal")
 
     return intf
 

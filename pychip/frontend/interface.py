@@ -16,6 +16,7 @@ limitations under the License.
 
 from pychip.frontend.container import Container
 from pychip.comm.log import ADD_ERROR
+from pychip.comm.comm import EvalMember
 
 
 class Interface(Container):
@@ -23,15 +24,20 @@ class Interface(Container):
         super().__pre__()
         self.__node__._is_io = True
 
-    # def __post__(self):
-    #     super().__post__()
-    #     # self.__io_check()
+    def __post__(self):
+        super().__post__()
+        self.__io_check()
+        self.__flipped = False
 
-    # def __io_check(self):
-    #     '''
-    #     执行IO检查
-    #     1. IO中不能存在非IO类型的Cell
-    #     '''
-    #     for node in self.__node__.node_list:
-    #         if node.is_io() == False:
-    #             ADD_ERROR(16,node,self.__node__)
+    def _flip(self):
+        self.__flipped = not self.__flipped
+
+    def __io_check(self):
+        '''
+        执行IO检查
+        Interface 不能相互嵌套，后续增加检查
+        '''
+        for item in vars(self):
+            tmp_var      = EvalMember(self,item,Interface)
+            if tmp_var is not None:
+                raise Exception("Cannot nest the Interface")
