@@ -180,7 +180,7 @@ These guarantees may have positive implications for ASIC project management (esp
 
 ### Mid-term version
 
-Mid-term version evolution will focus on feature updates, which may be due to our desire to maintain new features, or may come from the evolution of the Python language itself.
+Mid-term version evolution will focus on feature updates, which may be due to our desire to add new functions, or may come from the evolution of the Python language itself.
 
 We **guarantee** that:
 
@@ -195,7 +195,7 @@ But we **do not guarantee:**
 
 Long-term version evolution will focus on major language updates, either because we need to completely discard the outdated syntax or software architecture, or because of major updates to Python (Python 4?).
 
-No compatibility is guaranteed between different long-term versions, but a very long process can be expected for the long-term version evolution.
+We will try our best to maintain the backword compatibility between different long-term versions, but there is **no guarantee** for it.
 
 ## Bugs and Requests
 
