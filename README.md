@@ -195,7 +195,7 @@ But we **do not guarantee:**
 
 Long-term version evolution will focus on major language updates, either because we need to completely discard the outdated syntax or software architecture, or because of major updates to Python (Python 4?).
 
-No compatibility is guaranteed between the different long-term version, but a very long evolution process can be expected for long-term version.
+No compatibility is guaranteed between different long-term versions, but a very long process can be expected for the long-term version evolution.
 
 ## Bugs and Requests
 
