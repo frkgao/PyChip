@@ -154,7 +154,7 @@ TODO
 
 PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，即：
 
-    **主版本号.次版本号.修订号**
+    主版本号.次版本号.修订号
 
 版本号递增规则如下：
 
