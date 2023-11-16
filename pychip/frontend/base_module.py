@@ -247,14 +247,23 @@ class Module(BaseModule):
 
     def __post__(self,kwargs,filepath):
         super().__post__(kwargs,filepath)
+        self.__connect_clk_rst
+
+    def __connect_clk_rst(self):
+        '''
+            给子模块设置默认clk
+            优先给名为clock和reset_n的信号连接
+            如果没有,则找default clk和reset
+        '''
         for module in self.__obj__.son_obj_list:
-            '''
-                给子模块设置默认clk
-            '''
-            if module.default_clk is not None and module.default_clk.assign_list is None:
+            if module.io_list[0].cell_name == "clock" and module.io_list[0].is_input() and module.io_list[0].assign_list is None:
+                module.io_list[0].assign_list = (self.__obj__.default_clk,)
+            elif module.default_clk is not None and module.default_clk.assign_list is None:
                 module.default_clk.assign_list = (self.__obj__.default_clk,)
 
-            if module.default_rst is not None and module.default_rst.assign_list is None:
+            if module.io_list[1].cell_name == "reset_n" and module.io_list[1].is_input() and module.io_list[1].assign_list is None:
+                 module.io_list[1].assign_list = (self.__obj__.default_rst,)
+            elif module.default_rst is not None and module.default_rst.assign_list is None:
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 class BBParameter():

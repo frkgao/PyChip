@@ -1,6 +1,6 @@
-from pychip.frontend.base_module import BaseModule, Module
+from pychip.frontend.base_module import BaseModule
 from pychip.frontend.interface import Interface
 
 
-class Wrapper(Module):
+class Wrapper(BaseModule):
     pass
