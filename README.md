@@ -166,12 +166,6 @@ PyChip will follow the [SemVer](https://semver.org/) versioning scheme：
 > 2. MINOR version when you add functionality in a backward compatible manner
 > 3. PATCH version when you make backward compatible bug fixes
 
-### Long-term version
-
-Long-term version evolution will focus on major language updates, either because we need to completely discard the outdated syntax or software architecture, or because of major updates to Python (Python 4?).
-
-We will try our best to maintain the backword compatibility between different long-term versions, but there is **no guarantee** for it.
-
 ## Bugs and Requests
 
 Please feel free to send bug reports and feature requests through Issue Tracker. This project is currently under development and it's open to any constructive suggestions.
