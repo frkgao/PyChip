@@ -1,6 +1,6 @@
 # PyChip
 
-* [简体中文](README_cn.md) | English
+* [简体中文](README.cn.md) | English
 
 PyChip is a Python-based Hardware Description Language developed to provide ASIC/FPGA designers with an easy-to-use, portable, and highly parameterizable development tool that could reduce design iteration time and code maintenance workload.
 
