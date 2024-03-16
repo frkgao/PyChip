@@ -40,40 +40,40 @@ Take a simple FIR for example, you could generate a filter with the arbitary coe
 1. PyChip code
 
 ```python
+#######################
+# file name: fir.py
+#######################
 
-from pychip import*
-
+from pychip import *
 
 class FIR(Module):
-
-    def __init__(self,coef_table:list,dw= 16):
-
+    def __init__(self, coef_table:list, dw = 16):
         self.data_in     = Input(dw)
         self.data_out    = Output()
 
-        n  =len(coef_table)
+        n  = len(coef_table)
 
         self.z_vec = vector(n,reg_init())
         self.m_vec = vector(n,wire())
 
-        self.z_vec[0] @=self.data_in
+        self.z_vec[0] @= self.data_in
         for i in range(1,n):
-            self.z_vec[i] @=self.z_vec[i-1]
+            self.z_vec[i] @= self.z_vec[i-1]
 
         for i in range(n):
-            self.m_vec[i] @=self.z_vec[i] * coef_table[i]
+            self.m_vec[i] @= self.z_vec[i] * coef_table[i]
 
-        self.data_out @=self.m_vec.reduce("+")
+        self.data_out @= self.m_vec.reduce("+")
+
+
+if __name__ == "__main__":
+    top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))
 ```
 
-2. Run generate function
+2. Run Code
 
-```python
-
-if__name__=="__main__":
-
-    top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw =12))
-
+```
+python /path_to/fir.py
 ```
 
 3. RTL you got

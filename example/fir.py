@@ -1,6 +1,8 @@
+#######################
+# file name: fir.py
+#######################
 
 from pychip import *
-
 
 class FIR(Module):
     def __init__(self, coef_table:list, dw = 16):
@@ -20,7 +22,6 @@ class FIR(Module):
             self.m_vec[i] @= self.z_vec[i] * coef_table[i]
 
         self.data_out @= self.m_vec.reduce("+")
-        
 
 if __name__ == "__main__":
     top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))

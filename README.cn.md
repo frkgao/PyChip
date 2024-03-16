@@ -40,6 +40,10 @@ pip install pychip_version.xxx_py3-none-any.whl
 1. PyChip代码
 
 ```python
+#######################
+# file name: fir.py
+#######################
+
 from pychip import *
 
 class FIR(Module):
@@ -60,13 +64,16 @@ class FIR(Module):
             self.m_vec[i] @= self.z_vec[i] * coef_table[i]
 
         self.data_out @= self.m_vec.reduce("+")
-```
 
-2. 运行模块生成函数
 
-```python
 if __name__ == "__main__":
     top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))
+```
+
+2. 执行代码
+
+```
+python /path_to/fir.py
 ```
 
 3. 最终生成的RTL
