@@ -62,7 +62,7 @@ Adder1 adder_2(
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        o_data <= 32'd0;
+        o_data <= '0;
     end
     else if (i_op <= 10'b1) begin
         o_data <= adder_o_sum;
@@ -197,15 +197,15 @@ always_ff @(posedge clock ) begin
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
     end
     else begin
-        iq_comb1_o_data_data_i <= iq_b_i_data_i;
-        iq_comb1_o_data_data_q <= iq_b_i_data_q;
+        iq_comb1_o_data_data_i <= '0;
+        iq_comb1_o_data_data_q <= '0;
     end
 end
 assign iq_comb1_o_data_vld = i_op == 10'b1;
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        iq_comb2_o_data_data_i <= 16'd0;
-        iq_comb2_o_data_data_q <= 16'd0;
+        iq_comb2_o_data_data_i <= '0;
+        iq_comb2_o_data_data_q <= '0;
     end
     else if (i_op <= 10'b1) begin
         iq_comb2_o_data_data_i <= iq_a_i_data_i;
@@ -243,7 +243,7 @@ end
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        iq_comb2_o_data_vld <= 1'd0;
+        iq_comb2_o_data_vld <= '0;
     end
     else begin
         iq_comb2_o_data_vld <= i_op == 10'b11;

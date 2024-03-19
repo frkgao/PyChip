@@ -77,6 +77,11 @@ class RegInitCell(RegCell):
         self.__node__.reset_flag = True
 
     def set_reset(self,reset:RealCell):
+        '''
+        Connect the reset pin with a signal
+
+            reset: the reset pin defined by user
+        '''
         if  self.__node__.default_rst is not reset.__node__:
             self.__node__.default_rst = reset.__node__
             self.__node__.as_independent_cell()
@@ -84,14 +89,29 @@ class RegInitCell(RegCell):
 
 
     def set_reset_edge(self,edge:bool):
+        '''
+        Set the trigger edge for reset
+
+            edge:
+
+                True: positive edge
+
+                False: negative edge
+        '''
         if self.__node__.reset_active_edge != edge:
             self.__node__.as_independent_cell()
             self.__node__.reset_active_edge = edge
         return self
 
-    def set_reset_value(self,reset_value):
+    def set_reset_value(self,reset_value:"Num"):
+        '''
+        Change the reset value
+
+            reset: the reset value set by user
+        '''
         self.__node__.reset_value = reset_value.__node__
         self.__node__.reset_flag = True
+        self.__node__.as_independent_cell()
         return self
 
 class Num(Cell):
@@ -178,9 +198,13 @@ class Num(Cell):
 
 def wire(width:Optional[int] = None):
     '''
-    线网类型：
-        width: positive int;\n
-        Width will be inferred automatically if it is not setted
+    The wire:
+
+        width:
+
+            the width of the wire, must be a positive integer if it is set,
+
+            it will be inferred automatically if unsetted.
     '''
 
     tmp_cell = WireCell()
@@ -191,9 +215,13 @@ def wire(width:Optional[int] = None):
 
 def reg(width:Optional[int] = None):
     '''
-    无复位寄存器：
-        width: positive int;\n
-        Width will be inferred automatically if it is set to None
+    The register without reset pin:
+
+        width:
+
+            the width of the register array, must be a positive integer if it is set,
+
+            it will be inferred automatically if unsetted.
     '''
 
 
@@ -204,15 +232,24 @@ def reg(width:Optional[int] = None):
 
 def reg_init(width:Optional[int] = None,init:Num = None):
     '''
-    异步复位寄存器
-        width: 位宽, 必须为正整数
-        init : 复位值, 默认为0\n
+    The register with the reset pin:
+
+        width:
+
+            the width of the register array, must be a positive integer if it is set,
+
+            it will be inferred automatically if unsetted.
+
+        init:
+
+            the reset value of the register, if it is unsetted, the default vaule (0) will be used.
     '''
 
     tmp_cell = RegInitCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)
-    if not init is None:
-        tmp_cell.__node__.set_reset_value(init.__node__)
-    else:
+    if init is None:
+        # take的概率大很多，因此将其放到前面
         tmp_cell.__node__.set_reset_value(init)
+    else:
+        tmp_cell.__node__.set_reset_value(init.__node__)
     return tmp_cell

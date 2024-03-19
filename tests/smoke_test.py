@@ -14,7 +14,7 @@ class Adder(Module):
 class IQ(Container):
     def __init__(self,width:int = 8):
         self.data_i = wire(width)
-        self.data_q = wire(width) 
+        self.data_q = wire(width)
 
 class IQPath(Container):
     def __init__(self, width: int = 8):
@@ -34,7 +34,7 @@ class ALU(Module):
         '''
         单独对某个成员进行类型转换
         '''
-        self.iq_comb1_o.data.as_reg() 
+        self.iq_comb1_o.data.as_reg()
         self.iq_comb2_o= IQPath(16).as_output().as_reg_init()
 
         self.adder      = Adder(width)
@@ -46,7 +46,7 @@ class ALU(Module):
         self.adder_2.i_a  @= self.i_a[width/2-1:0]
         self.adder_2.i_b  @= self.i_b[width/2-1:0]
         self.adder_2.i_c  @= (self.i_op == Bin(1))
-        
+
         self.o_data @=  If(self.i_op <= Bin(1))(
                             self.adder.o_sum
                         ).Elif(self.i_op == Bin(2))(
@@ -66,7 +66,7 @@ class ALU(Module):
                         ).Else(
                             Bin(0)
                         )
-        
+
         self.iq_comb0_o @= self.iq_a_i
         self.iq_comb0_o @= If(self.i_op <= Bin(1))(
                             self.iq_a_i
@@ -85,7 +85,7 @@ class ALU(Module):
                         ).Else(
                             self.iq_b_i
                         )
-        
+
         self.iq_comb1_o.data_vld @= self.i_op == Bin(1)
         self.iq_comb1_o.data @= self.iq_a_i
         self.iq_comb1_o.data @= If(self.i_op <= Bin(1))(
@@ -103,7 +103,7 @@ class ALU(Module):
                         ).Elif(self.i_op == Bin(7))(
                             self.iq_a_i
                         ).Else(
-                            self.iq_b_i
+                            DefaultZero()
                         )
 
         self.iq_comb2_o.data_vld @= self.i_op == Bin(3)
@@ -127,7 +127,7 @@ class ALU(Module):
                         )
 
 class TestTop():
-    
+
     top = Adder()
 
     def test_adder_inst(self):

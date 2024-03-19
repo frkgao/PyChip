@@ -18,7 +18,7 @@ from typing import Iterable, Literal
 from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper
 from copy import deepcopy
 from pychip.comm.comm import verilog_pos_sel
-from pychip.frontend.container import Container, set_reset_value
+from pychip.frontend.container import Container, DefaultZero
 from pychip.backend.node import VectorNode, vector_equal_check, node_equal_check
 from pychip.frontend.syntax import Case, Is, Dec, If
 from pychip.frontend.case import Default
@@ -68,6 +68,10 @@ class Vector(Container):
         self.__setvec__(self.__vec)
 
     def _assign_check(self, other) -> bool:
+
+        if id(other) == id(DefaultZero()):
+            return True
+
         if not isinstance(other, Vector):
             return False
 

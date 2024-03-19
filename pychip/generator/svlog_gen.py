@@ -280,7 +280,7 @@ def get_active_list(obj: Obj, node: WireNode) ->str:
         rst_edge += rst_name
     else: # 无复位或者同步复位寄存器
         rst_edge = ""
-    return "({} {} {})".format(clk_edge,clk_name,rst_edge) 
+    return "({} {} {})".format(clk_edge,clk_name,rst_edge)
 
 def get_reset_branch(obj: Obj, node: WireNode):
     '''
@@ -292,11 +292,11 @@ def get_reset_branch(obj: Obj, node: WireNode):
     # 存在复位，需要额外添加复位分支
     if node.default_rst is None:
         raise ValueError("Error, Cannot find reset for Register: {}".format(node.get_full_name_in_module()))
-    if not node.is_container(): 
+    if not node.is_container():
         width = node.width
         if width < ValueWidth(node.reset_value.value,node.reset_value.signed):
             raise ValueError("Reset value of [{}] is larger than num range!".format(node.get_full_name_in_module()))
-        
+
     rst_branch = BranchTree()
     rst_branch.branch_name = "if"
     rst_branch.condition   = OperatorNode("==")
@@ -322,7 +322,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             raise ValueError("Error! Cannot append new default value to a branch which already has an Else branch")
     if node.reset_flag:
         rst_branch = get_reset_branch(obj,node)
-        if node.branch_driver is None: 
+        if node.branch_driver is None:
             # 没有分支但有复位的寄存器，需要生成新的branch
             # 此时一定有赋值表达式，将该值作为else分支表达式
             node.branch_driver = BranchTree()
@@ -350,7 +350,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             tmp_list = (f"always_ff @{get_active_list(obj,node)} begin\n",
                         f"    {node.get_name_in_module(obj)} <= {remove_brackets(node.assign_list[0].get_name_in_module(obj))};\n",
                         "end\n\n")
-            return tmp_list    
+            return tmp_list
         else:
             # 存在分支, 直接赋值已经被处理
             branch_expression = []
@@ -358,7 +358,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             branch_expression.extend(
                 condition_branch_gen(obj,node,node.branch_driver," <= "))
             branch_expression.append("\n")
-            return branch_expression     
+            return branch_expression
 
 def container_expression_gen(obj: Obj, node: ContainerNode):
     wire_list       = []
@@ -455,13 +455,13 @@ def reg_group_gen(obj:Obj,container:ContainerNode,reg_list:List[RegNode]):
             condition_branch_gen(obj,container,container.branch_driver.first_child," <= ",1)
         )
         branch_expression.append("end\n")
-        return branch_expression    
+        return branch_expression
 
 def reg_init_group_gen(obj:Obj,container:ContainerNode,reg_list:List[RegNode]):
     for node in reg_list:
         node.width_check_start(obj)
     rst_branch = get_reset_branch(obj,container)
-    if container.branch_driver is None: 
+    if container.branch_driver is None:
         # 没有分支但有复位的寄存器，需要生成新的branch
         # 此时一定有赋值表达式，将该值作为else分支表达式
         container.branch_driver = BranchTree()
@@ -496,7 +496,7 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
     if node.wr_addr is None:
         WARNING(7,f"Memory[{node.get_name_in_module(obj)}] in '{obj.get_module_name()}' don't have driver")
         return ()
-    
+
     branch_expression = []
     node.branch_driver.branch_name = f"always_ff @{get_active_list(obj,node)}"
     # branch_expression.extend(
@@ -517,7 +517,7 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
         else:
             raise TypeError("Get a wrong Branch node")
     branch_expression.append("\n")
-    return branch_expression  
+    return branch_expression
 
 
 NODE_PROC_TABLE = (wire_expression_gen,

@@ -76,7 +76,7 @@ class WireNode(BaseNode):
         return (self.io_type == IOType.Input)
 
     def is_output(self) -> bool:
-        return (self.io_type == IOType.Output) 
+        return (self.io_type == IOType.Output)
 
     def is_io(self) -> bool:
         return self.is_input() or self.is_output() or self.is_inout()
@@ -263,14 +263,14 @@ class RegNode(WireNode):
             return  other.clk_posedge == self.clk_posedge and \
                     other.default_clk is self.default_clk and \
                     other.reset_active_edge == self.reset_active_edge and \
-                    other.default_rst is self.default_rst 
+                    other.default_rst is self.default_rst
         else:
             return  other.clk_posedge == self.clk_posedge or \
                     other.default_clk is self.default_clk
 
     def copy_from_wire(self,other:WireNode) -> "RegNode":
         self.branch_driver= other.branch_driver
-        self.io_type = other.io_type 
+        self.io_type = other.io_type
         self.cell_name= other.cell_name
         self.parent_container= other.parent_container
         self.parent_module= other.parent_module
@@ -284,15 +284,15 @@ class RegNode(WireNode):
         self.width_check_done= other.width_check_done
         self.width_gen_done= other.width_gen_done
         return self
-    
+
     def set_reset_value(self,reset_node):
         self.reset_flag  = True
-        if reset_node is not None:
+        if reset_node is None:
+            self.reset_value  = ResetZero()
+        else:
             self.reset_value = reset_node
             if reset_node._width is None:
                 reset_node._width = self._width
-        else:
-            self.reset_value  = NumNode()
         self.reset_value.assign_list = (self,)
 
 def convert_to_wire(node:WireNode):
@@ -418,6 +418,9 @@ class ContainerNode(RegNode):
 class VectorNode(ContainerNode):
     pass
 
+@singleton
+class ZeroContainerNode(ContainerNode):
+    pass
 
 class OperatorNode(BaseNode):
 
@@ -438,7 +441,7 @@ class OperatorNode(BaseNode):
             作为表达式中的右值，直接返回在模块中的名字;
             生成RTL时使用
         '''
-            
+
         if self.op_type == "slice" :
             return self.slice_op_gen(obj)
         elif self.op_type == "slice_step":
@@ -463,17 +466,17 @@ class OperatorNode(BaseNode):
 
         for i in range(len(self.assign_list)):
             tmp_list.append(self.assign_list[i].get_name_in_module(obj))
-            
+
             if i < len(self.assign_list) -1 :
                 tmp_list.append(" ")
                 tmp_list.append(self.op_type)
-                tmp_list.append(" ")         
+                tmp_list.append(" ")
 
-        return "".join(tmp_list) 
+        return "".join(tmp_list)
 
     def mon_op_gen(self,obj):
         '''
-        单目运算生成, 
+        单目运算生成,
         op_info[0] 标识cell和int的位置
         op_info[1] 操作符字符串
         op_info[2] 操作数, 应该为int
@@ -514,25 +517,25 @@ class OperatorNode(BaseNode):
             for i in range_list:
                 tmp_list.append(f"\n                {cell_name}[{i}]")
                 tmp_list.append(",")
-            
+
             if len(range_list) == 0:
                 ERROR(0,f"{obj.file_path}: Slice list should not be empty")
                 tmp_list.append("}")
             else:
                 tmp_list[-1] = "}"
 
-            
+
             return "".join(tmp_list)
         else:
             ADD_ERROR(2,"[n:m:step]",self,obj)
             return ""
 
     def bus_mux_gen(self,obj):
-        
+
         start_expr = self.assign_list[1].get_name_in_module(obj)
-      
-        cell_name = self.assign_list[0].get_name_in_module(obj)    
-        
+
+        cell_name = self.assign_list[0].get_name_in_module(obj)
+
         slice_str = "[{} {}:{}]".format(start_expr,self.op_info[0],self.width)
 
         return cell_name + slice_str
@@ -540,8 +543,8 @@ class OperatorNode(BaseNode):
     def bit_mux_gen(self,obj):
 
         sel_name = self.assign_list[1].get_name_in_module(obj)
-        cell_name = self.assign_list[0].get_name_in_module(obj)           
-        
+        cell_name = self.assign_list[0].get_name_in_module(obj)
+
         return f"{cell_name}[{sel_name}]"
 
     def concatenate(self,obj):
@@ -549,7 +552,7 @@ class OperatorNode(BaseNode):
         return f"{{{self.bin_op_gen(obj)}}}"
 
     def Reduce(self,obj):
-        
+
         if self.op_info in ("|","&","^","~","!"):
             return f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
 
@@ -572,7 +575,7 @@ class OperatorNode(BaseNode):
 
 
     '''
-    # 位宽推断和检查    
+    # 位宽推断和检查
     '''
     def width_gen(self) -> int:
         '''
@@ -726,6 +729,17 @@ class NumNode(BaseNode):
         pass
 
 @singleton
+class ResetZero(NumNode):
+    def __init__(self) -> None:
+        super().__init__()
+        self.base   = ""
+        self._width = 1
+        self.value  = 0
+
+    def get_full_name_in_module(self) -> str:
+        return "'0"
+
+@singleton
 class PosRst(NumNode):
     def __init__(self) -> None:
         super().__init__()
@@ -794,7 +808,7 @@ def node_equal_check(n1,n2):
     return True
 
 class MemoryNode(WireNode):
-    
+
     def __init__(self) -> None:
         super().__init__()
         self._node_type         = NodeType.memory
@@ -818,14 +832,14 @@ class MemoryNode(WireNode):
 
     def set_output(self):
         raise TypeError('Cannot set memory as io port')
-    
+
     def set_inout(self):
         raise TypeError('Cannot set memory as io port')
-    
+
     @property
     def reset_flag(self):
         return False
-    
+
     @property
     def signal_declare(self):
         cell_name = self.get_full_name_in_module()

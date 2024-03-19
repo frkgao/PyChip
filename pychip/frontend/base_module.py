@@ -247,7 +247,7 @@ class Module(BaseModule):
 
     def __post__(self,kwargs,filepath):
         super().__post__(kwargs,filepath)
-        self.__connect_clk_rst
+        self.__connect_clk_rst()
 
     def __connect_clk_rst(self):
         '''

@@ -17,11 +17,12 @@ limitations under the License.
 
 
 from types import MethodType
-from typing import Iterable, Literal, Union, List
+from typing import Iterable, Literal, List
 from collections import Iterable as iterable_type
-from pychip.backend.node import ContainerNode
+
+from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroContainerNode
 from pychip.backend.branch import Branch
-from pychip.comm.comm import EvalMember
+from pychip.comm.comm import EvalMember, singleton
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR, ERROR
 from pychip.frontend.cell import Num, reg_init, reg
@@ -100,6 +101,8 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__vec_len  = len(self.__vec)
 
     def _assign_check(self,other):
+        if id(other.__node__) == id(ZeroContainerNode()):
+            return True
         self_node_name_lst  = tuple(map(lambda x:x.get_name_in_container(self.__node__),self.__node__.node_list))
         other_node_name_lst = tuple(map(lambda x:x.get_name_in_container(other.__node__),other.__node__.node_list))
         if self_node_name_lst != other_node_name_lst:
@@ -112,8 +115,12 @@ class Container(BaseCell,metaclass = ContainerMeta):
         check branch
         '''
         self_node_name_lst = tuple(map(lambda x:x.get_name_in_container(self.__node__),self.__node__.node_list))
-        for node in other_list:
+        for i in range(len(other_list)):
             # 检查branch中的driver
+            node = other_list[i]
+            if id(node) == id(ZeroContainerNode()):
+                other_list[i] = gen_reset_node(get_default_zero(self))
+                return True
             if not isinstance(node,ContainerNode):
                 ADD_ERROR(4,self,node)
                 return False
@@ -151,10 +158,15 @@ class Container(BaseCell,metaclass = ContainerMeta):
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
+                self.__node__.as_independent_cell()
+                if id(other.__node__) == id(ZeroContainerNode()):
+                    for i in range(len(self.__node__.node_list)):
+                        self.__node__.node_list[i].assign_list = (ResetZero(),)
+                    self.__node__.assign_list = gen_reset_node(get_default_zero(self))
+                    return self
                 for i in range(len(self.__node__.node_list)):
                     self.__node__.node_list[i].assign_list = (other.__node__.node_list[i],)
                 self.__node__.assign_list = (other.__node__,)
-                self.__node__.as_independent_cell()
             else:
                 ADD_ERROR(14,self.__node__,other.__node__)
                 ADD_DEBUG(1,self.__node__,other.__node__)
@@ -194,7 +206,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         if has_reset == True:
             self.set_reset      = MethodType(set_reset,self)
             self.set_reset_edge = MethodType(set_reset_edge,self)
-            self.set_reset_value= MethodType(set_reset_value,self)
+            # self.set_reset_value= MethodType(set_reset_value,self)
         for tmp_var in self.__vec:
             if isinstance(tmp_var,Container):
                 tmp_var.__convert_to_reg(has_reset)
@@ -210,13 +222,21 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__post__()
 
     def as_reg(self):
+        '''
+        Convert the cell type of all the members into register WITHOUT reset pin
+        '''
         self.__convert_to_reg(False)
         self.__node__.as_independent_cell()
         return self
 
-    def as_reg_init(self,init_list:Union[Iterable[Num],None,int] = None):
+    def as_reg_init(self):
+        '''
+        Convert the cell type of all the members into register WITH reset pin
+
+        The reset value will be set to zero, user could change the set value of each member individually
+        '''
         self.__convert_to_reg(True)
-        self.set_reset_value(init_list)
+        set_reset_value(self)
         self.__node__.as_independent_cell()
         return self
 
@@ -278,21 +298,16 @@ def set_reset_edge(self,edge:bool):
             else:
                 cell.__node__.reset_active_edge = edge
 
-def set_reset_value(self,init_list):
-    if init_list is None:
-        self.__node__.set_reset_value(gen_reset_node(get_default_list(self,0)))
-    elif isinstance(init_list,int):
-        self.__node__.set_reset_value(gen_reset_node(get_default_list(self,init_list)))
-    else:
-        self.__node__.set_reset_value(gen_reset_node(init_list))
+def set_reset_value(container):
+    container.__node__.set_reset_value(gen_reset_node(get_default_zero(container)))
 
-def get_default_list(self,value:int):
+def get_default_zero(container):
     default_list = []
-    for cell in self:
+    for cell in container:
         if isinstance(cell,Container):
-            default_list.append(get_default_list(cell,value))
+            default_list.append(get_default_zero(cell))
         else:
-            default_list.append(Num(value))
+            default_list.append(ResetZero())
     return default_list
 
 def gen_reset_node(init_list:Iterable[Num]) -> ContainerNode:
@@ -301,8 +316,17 @@ def gen_reset_node(init_list:Iterable[Num]) -> ContainerNode:
         if isinstance(init_value, iterable_type):
             reset_node._node_list.append(gen_reset_node(init_value))
         else:
-            if isinstance(init_value,Num):
-                reset_node._node_list.append(init_value.__node__)
+            if isinstance(init_value,NumNode):
+                reset_node._node_list.append(init_value)
             else:
-                raise TypeError("The type of reset value must be a Num")
+                raise TypeError("The type of reset value must be a ResetZero")
     return reset_node
+
+
+@singleton
+class DefaultZero(Container):
+    def __init__(self):
+        '''
+        A container with all members tied zero
+        '''
+        super(Container,self).__init__(ZeroContainerNode())
