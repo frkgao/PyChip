@@ -26,7 +26,7 @@ class B(Module):
 
         self.io.a_if.i_a @= Bin(33)
         self.io.a_if.i_b @= Bin(2)
-        
+
         self.r1 = reg(width)
 
         self.r1 @= If(self.io.enable)(
@@ -55,12 +55,13 @@ class INTFTest(Module):
         self.a @= self.i_a + self.i_b
 
         tmp_cell1 = self.a + self.i_b + self.m_a.io.o_a
-        tmp_cell2 = self.i_c 
+        tmp_cell2 = self.i_c
         self.b = wire(32)
         self.c = wire(32)
         self.b @= tmp_cell1 + tmp_cell2 + self.i_b
-        self.c @= self.b 
+        self.c @= self.b
 
 if __name__ == "__main__":
     top = Top().module_gen(INTFTest())
+    print(top.file_list)
     # top = Top().module_gen(B())

@@ -140,6 +140,7 @@ class TestTop():
 if __name__ == "__main__":
     top = Top().module_gen(ALU())
     top.print_all_module_hierarchy()
-    flist = top.file_list
+    print(top.file_list)
+
 
 

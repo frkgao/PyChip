@@ -69,10 +69,10 @@ always_comb begin
 end
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        c_2_container1_Cell1 <= 1'd1;
-        c_2_container1_Cell2 <= 1'd1;
-        c_2_cell1 <= 1'd1;
-        c_2_cell2 <= 1'd1;
+        c_2_container1_Cell1 <= '0;
+        c_2_container1_Cell2 <= '0;
+        c_2_cell1 <= '0;
+        c_2_cell2 <= '0;
     end
     else if (en) begin
         c_2_container1_Cell1 <= c_3_container1_Cell1;

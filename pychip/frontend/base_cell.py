@@ -476,3 +476,18 @@ class RealCell(Cell):
                 raise TypeError("cannot match the cell or pattern{args[i]}")
             tmp_op_cell.__node__.assign_list.append(tmp_cell.__node__)
         return tmp_op_cell
+
+    def as_input(self):
+        '''
+        将Cell类型转换为Input类型
+        '''
+        self.__node__.set_input()
+        return self
+
+
+    def as_output(self):
+        '''
+        将Cell类型转换为Output类型
+        '''
+        self.__node__.set_output()
+        return self

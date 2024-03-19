@@ -17,7 +17,7 @@ limitations under the License.
 
 from copy import deepcopy
 from inspect import getfile, signature
-from os import path
+from pathlib import Path
 from typing import List
 from pychip.backend.node import WireNode
 from pychip.frontend.cell import Num
@@ -59,7 +59,7 @@ class ModuleMeta(type):
         拦截类实例的创建
         '''
         new_module = self.__new__(self)
-        module_filepath = getfile(self)
+        module_filepath = str(Path(getfile(self)).resolve())
         new_module.__pre__(module_filepath)
         self.__init__(new_module,*args, **kwds)
         mapped_kwargs =  map_args2dict(self.__init__,*args, **kwds)
@@ -309,10 +309,13 @@ class BlackBox(BaseModule):
 
     def set_bb_file_path(self,file_path:str,is_filelist:bool=False):
         '''
-        file_path path  : abs path of the black box
-        is_filelist     : True if 'path' is the filelist path
+        Set the file path of Black Box
+
+            file_path path : the ABSOLUTE path of the black-box module
+
+            is_filelist : True if 'path' is the filelist path
         '''
-        if path.isfile(file_path) == False:
+        if not Path(file_path).is_file():
             raise ValueError("The input file_path[{}] of the Black Box[{}] is not file".format(file_path,self.__obj__.module_name))
 
         if is_filelist:

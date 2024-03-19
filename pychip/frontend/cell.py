@@ -29,21 +29,6 @@ class WireCell(RealCell):
     def __init__(self):
         super().__init__(WireNode())
 
-    def as_input(self):
-        '''
-        将Cell类型转换为Input类型
-        '''
-        self.__node__.set_input()
-        return self
-
-
-    def as_output(self):
-        '''
-        将Cell类型转换为Output类型
-        '''
-        self.__node__.set_output()
-        return self
-
 
 class RegCell(WireCell):
     '''
