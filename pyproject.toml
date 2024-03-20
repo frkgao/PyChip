@@ -1,3 +1,48 @@
 [build-system]
-requires = ["setuptools>=41"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
+
+[project]
+
+name = "pychip"
+
+version = "0.0.1"
+
+authors = [
+  { name="gaoxuchao", email="pychip2000@gmail.com" },
+]
+
+description = "A python-based Hardware Description Language"
+
+readme = "README.md"
+
+requires-python = ">=3.8"
+
+classifiers = [
+  # How mature is this project? Common values are
+  #   3 - Alpha
+  #   4 - Beta
+  #   5 - Production/Stable
+#   "Development Status :: 4 - Beta",
+
+  # Indicate who your project is intended for
+  "Intended Audience :: Hardware Developers :: Digital IC Designer",
+  "Topic :: ASIC/FPGA Development :: HDL",
+
+  # Specify the Python versions you support here.
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.8",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12"
+]
+
+license = {file = "LICENSE"}
+
+[project.urls]
+Homepage = "https://github.com/gaoxuchao/PyChip"
+Issues = "https://github.com/gaoxuchao/PyChip/issues"
+
+[tool.setuptools.packages.find]
+where = ["pychip"]

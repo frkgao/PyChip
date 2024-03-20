@@ -25,6 +25,7 @@ from .frontend.syntax import Flipped
 from .frontend.syntax import connect
 from .frontend.syntax import Case
 from .frontend.case   import Is, Default
+from .frontend.base_cell import DefaultZero
 
 
 from .frontend.io_cell import Input,Output,InOut
@@ -37,7 +38,7 @@ from .frontend.base_module import RawModule, Module, BlackBox, BBParameter
 from .frontend.base_module import m_replicate, m_group
 from .frontend.top import Top
 from .frontend.interface import Interface
-from .frontend.container import Container, DefaultZero
+from .frontend.container import Container
 from .frontend.vector import vector, mixed_vector
 from .frontend.memory import ram
 

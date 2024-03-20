@@ -15,10 +15,10 @@ limitations under the License.
 '''
 
 from typing import Iterable, Literal
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper
+from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, DefaultZero
 from copy import deepcopy
 from pychip.comm.comm import verilog_pos_sel
-from pychip.frontend.container import Container, DefaultZero
+from pychip.frontend.container import Container
 from pychip.backend.node import VectorNode, vector_equal_check, node_equal_check
 from pychip.frontend.syntax import Case, Is, Dec, If
 from pychip.frontend.case import Default

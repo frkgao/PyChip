@@ -20,9 +20,9 @@ from types import MethodType
 from typing import Iterable, Literal, List
 from collections import Iterable as iterable_type
 
-from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroContainerNode
+from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroNode
 from pychip.backend.branch import Branch
-from pychip.comm.comm import EvalMember, singleton
+from pychip.comm.comm import EvalMember
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR, ERROR
 from pychip.frontend.cell import Num, reg_init, reg
@@ -101,7 +101,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__vec_len  = len(self.__vec)
 
     def _assign_check(self,other):
-        if id(other.__node__) == id(ZeroContainerNode()):
+        if id(other.__node__) == id(ZeroNode):
             return True
         self_node_name_lst  = tuple(map(lambda x:x.get_name_in_container(self.__node__),self.__node__.node_list))
         other_node_name_lst = tuple(map(lambda x:x.get_name_in_container(other.__node__),other.__node__.node_list))
@@ -118,7 +118,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         for i in range(len(other_list)):
             # 检查branch中的driver
             node = other_list[i]
-            if id(node) == id(ZeroContainerNode()):
+            if id(node) == id(ZeroNode):
                 other_list[i] = gen_reset_node(get_default_zero(self))
                 return True
             if not isinstance(node,ContainerNode):
@@ -159,7 +159,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
                         node.assign_list = None
                         node.branch_driver = None
                 self.__node__.as_independent_cell()
-                if id(other.__node__) == id(ZeroContainerNode()):
+                if id(other.__node__) == id(ZeroNode):
                     for i in range(len(self.__node__.node_list)):
                         self.__node__.node_list[i].assign_list = (ResetZero(),)
                     self.__node__.assign_list = gen_reset_node(get_default_zero(self))
@@ -323,10 +323,3 @@ def gen_reset_node(init_list:Iterable[Num]) -> ContainerNode:
     return reset_node
 
 
-@singleton
-class DefaultZero(Container):
-    def __init__(self):
-        '''
-        A container with all members tied zero
-        '''
-        super(Container,self).__init__(ZeroContainerNode())

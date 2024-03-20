@@ -17,8 +17,8 @@ limitations under the License.
 
 from pychip.backend.base_node import BaseNode
 from typing import Literal, Union, Iterable, List
-from pychip.backend.node import OperatorNode, ContainerNode, NumNode
-from pychip.comm.comm import verilog_range
+from pychip.backend.node import OperatorNode, ContainerNode, NumNode, ZeroNode
+from pychip.comm.comm import singleton, verilog_range
 from pychip.comm.log import ERROR, ADD_ERROR
 from pychip.backend.branch import Branch
 
@@ -365,6 +365,14 @@ class Cell(BaseCell):
             return self.__op_bit_mux(key)
         else:
             raise TypeError("Error type found in []")
+
+@singleton
+class DefaultZero(BaseCell):
+    def __init__(self):
+        '''
+        A cell tied zero
+        '''
+        super().__init__(ZeroNode)
 
 
 class RealCell(Cell):

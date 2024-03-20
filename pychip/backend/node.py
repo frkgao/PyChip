@@ -14,6 +14,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 '''
 
+from copy import copy
 from functools import reduce
 from typing import Iterable, Optional, List
 from pychip.comm.comm import GetUsrTmpCellName, GetUsrTmpModuleName, ValueWidth, clog2, remove_brackets, singleton, PRINT_TAG_NUM
@@ -418,9 +419,6 @@ class ContainerNode(RegNode):
 class VectorNode(ContainerNode):
     pass
 
-@singleton
-class ZeroContainerNode(ContainerNode):
-    pass
 
 class OperatorNode(BaseNode):
 
@@ -738,6 +736,8 @@ class ResetZero(NumNode):
 
     def get_full_name_in_module(self) -> str:
         return "'0"
+
+ZeroNode = copy(ResetZero())
 
 @singleton
 class PosRst(NumNode):
