@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -28,21 +28,21 @@ from pychip.frontend.base_module import BaseModule
 from datetime import datetime
 from pychip.generator.gen_config import rtl_engine
 
-class Top(): 
+class Top():
     def __init__(self,log_file:str = None,log_level:LogLevel = LogLevel.Info,log_capacity:int = 2048):
         '''
         初始化Top环境
         '''
         # 1 step: Config logger
         log_config(log_file,(log_file is not None),log_level,log_capacity)
-        
+
         now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
         INFO(0,f"Start Time: {now_time}")
 
         self.__top_parsed = False
 
         self.__file_init()
-        
+
         INFO(0,"Init Top Env")
 
 
@@ -99,7 +99,7 @@ class Top():
 
         with open(file_list_path,"w") as f:
             f.writelines(map(lambda x:x.strip()+"\n",self.__file_list))
-        
+
         if (len(self.__bb_file_list) == 0):
                 return
         with open(bb_file_list_path,"w") as f:
@@ -113,7 +113,7 @@ class Top():
             ERROR(0,"Top module has not been parsed!")
             PLogger.log_statistic_clr()
             return
-        
+
         flist_name = self.__top_obj.module_name + ".f"
         file_list_path = path.join(self.__top_file_dir,flist_name)
 
@@ -146,14 +146,14 @@ class Top():
             old_file_list = file_list_parse(file_list_name)
         else:
             INFO(0,"History file_list not found!")
-        
+
         for f in old_file_list:
             if path.exists(f):
                 remove(f)
                 INFO(0,"Remove History file : %s"%(f))
             else:
                 INFO(0,"Warning! RTL_CLR(): Cannot not find file [%s]"%(f))
-        
+
 
     def print_all_module_hierarchy(self):
         if self.__top_parsed == False:

@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ def UValueWidth(value:int):
         return 1
     elif value <0 :
         raise ValueError("input must be unsigned")
-        
+
     while value > 0:
         value = value >> 1
         tmp +=1
@@ -64,7 +64,7 @@ def SValueWidth(value:int):
 def ValueWidth(value:int,signed:bool):
 
     if(signed):
-        return SValueWidth(value)    
+        return SValueWidth(value)
     else:
         return UValueWidth(value)
 
@@ -97,7 +97,7 @@ def EvalMember(self:object,member_name:str,obj_type:type):
     如果存在，则返回该成员\n
     否则返回None\n
     '''
-    
+
     member = getattr(self,member_name)
     if isinstance(member,obj_type):
         return member
@@ -146,7 +146,7 @@ def get_file_info(file_path):
 
 
 def PRINT_TAG_NUM() ->int:
-    
+
     return 4
 
 
@@ -162,7 +162,7 @@ def make_tmp_dir(target_dir:str):
         pass
     else:
         makedirs(target_dir)
-    
+
 def file_list_parse(file_path) -> list:
     file_list = []
     with open(file_path,"r") as f:
@@ -174,7 +174,7 @@ def file_list_parse(file_path) -> list:
                 #判断是否为.v文件
                 file_list.append(tmp_str)
             line = line = f.readline()
-            
+
     return file_list
 
 def FLIST_NAME():
@@ -198,10 +198,10 @@ def verilog_range(start:int,stop:int,step:int)->list:
     if len(tmp_list) >0:
         tmp_list.reverse()
         return tmp_list
-    
+
     while(tmp_start <= stop):
         tmp_list.append(tmp_start)
-        tmp_start += step    
+        tmp_start += step
 
     if len(tmp_list) >0:
         tmp_list.reverse()
@@ -246,7 +246,7 @@ def log2(x:int):
     else:
         if x == 1:
             return 1
-        
+
         result = 0
         tmp_x  = x - 1
         while tmp_x > 0:
@@ -255,7 +255,7 @@ def log2(x:int):
         return result
 
 def remove_brackets(a:str) -> str:
-    
+
     if len(a) > 0 and a[0] == "(" and a[-1] == ")":
         return a[1:-1]
     else:
@@ -284,5 +284,5 @@ def singleton(cls):
         if cls not in _instance:
             _instance[cls] = cls(*args,**kw)
         return _instance[cls]
-    
+
     return wrapper

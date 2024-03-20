@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -48,7 +48,7 @@ class BaseNode():
     def __init__(self) -> None:
         self._node_type: NodeType = NodeType.null
         self.assign_list: Optional[Iterable[BaseNode]] = None
-        # node width 
+        # node width
         self.signed: bool = False
         self._width: Optional[int] = None
         # used by cell nodes and operator node to prevent cycling init
@@ -76,19 +76,19 @@ class BaseNode():
 
     def is_container(self) -> bool:
         return self._node_type == NodeType.container
-    
+
     def is_operator(self) -> bool:
         return self._node_type == NodeType.operator
 
     def is_number(self) -> bool:
         return self._node_type == NodeType.number
-    
+
     def is_wire(self) -> bool:
         return self._node_type == NodeType.wire
-    
+
     def is_reg(self) -> bool:
         return self._node_type == NodeType.reg
-    
+
     def is_memory(self) -> bool:
         return self._node_type == NodeType.memory
 

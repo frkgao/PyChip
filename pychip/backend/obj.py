@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,7 +23,7 @@ class Obj(object):
     def __init__(self,module_name:str,file_path:str,default_clk = None,default_rst = None):
         '''
         输入：
-            module_name : 模块名称，表示模块的类型 
+            module_name : 模块名称，表示模块的类型
         '''
         self.obj_name            :str           = ""
         self.module_name                        = module_name   # 模块类型
@@ -38,7 +38,7 @@ class Obj(object):
         self.obj_found_flag                     = False         # 本模块是否被索引到
 
         self.args_no                            = 0             # 在args_list中的索引
-        self.module_no_list     :List[int]      = []          
+        self.module_no_list     :List[int]      = []
         self.module_no                          = None          # 生成module的编号
 
         self.default_clk                        = default_clk
@@ -47,7 +47,7 @@ class Obj(object):
         self._output_list :Optional[List[BaseNode]] = None
         self._inout_list :Optional[List[BaseNode]] = None
 
-        self.rtl_gen_enable                     = True 
+        self.rtl_gen_enable                     = True
         self.parameter_list :Optional[list]     = None
 
         self.top_module         :bool           = False
@@ -63,7 +63,7 @@ class Obj(object):
         设置本对象在设计中的层次\n
         模块层次以List形式储存
         '''
-        
+
         self.hierarchy_in_design = hierarchy
 
     @property
@@ -76,7 +76,7 @@ class Obj(object):
                 self.full_path_in_design.append(self.hierarchy_in_design)
             if self.obj_name != "":
                 self.full_path_in_design.append(self.obj_name)
-        
+
         return self.full_path_in_design
 
     def cell_node_list_append(self,node:BaseNode):
@@ -143,10 +143,10 @@ class Obj(object):
         扫描本模块中所有临时变量，并将其加入obj中
         不扫描input
         '''
-        for node in self.output_list:       
+        for node in self.output_list:
             node.init_all_user_tmp_var(self)
 
-        for node in self.internal_node_list:       
+        for node in self.internal_node_list:
             node.init_all_user_tmp_var(self)
 
 
@@ -161,7 +161,7 @@ class Obj(object):
         '''
         以字符串形式打印对象在设计中的层次
         '''
-        
+
         tmpStr = "."
         INFO(0,tmpStr.join(self.get_full_path))
 

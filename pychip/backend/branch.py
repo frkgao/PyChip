@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -40,21 +40,21 @@ class BranchTree(Tree):
         return (self.condition is None)
 
     def init_all_user_tmp_var(self,obj,input_scan_flag:bool = False):
-    
+
         if self.cell_init_completed:
             return
-        
+
         self.cell_init_completed = True
 
         if self.condition is not None:
             self.condition.init_all_user_tmp_var(obj,input_scan_flag)
-        
+
         if self.expression is not None:
             self.expression.init_all_user_tmp_var(obj,input_scan_flag)
 
         if self.first_child is not None:
             self.first_child.init_all_user_tmp_var(obj,input_scan_flag)
-        
+
         if self.next_sibling is not None:
             self.next_sibling.init_all_user_tmp_var(obj,input_scan_flag)
 
@@ -67,7 +67,7 @@ class BranchTree(Tree):
 
     def add_default_branch(self,expression):
         # TODO
-        pass 
+        pass
 
 
     def get_right_expression(self,obj,load,tree_level,assign_str) ->list:
@@ -79,9 +79,9 @@ class BranchTree(Tree):
         # 合成分支条件语句
         if self.condition is not None:
             self.condition.width_check_start(obj)
-            cond = remove_brackets(self.condition.get_name_in_module(obj)) 
+            cond = remove_brackets(self.condition.get_name_in_module(obj))
             cond_str = self.branch_name + " (" + cond +") begin\n"
-        else: 
+        else:
             # else branch or root node
             cond_str = self.branch_name + " begin\n"
 
@@ -91,14 +91,14 @@ class BranchTree(Tree):
             # 叶子节点，打印表达式
             branch_str_list.append(tree_level+1)
         elif self.expression is None:
-            # 不是叶子节点,递归的遍历所有子节点       
-            branch_str_list.extend(self.first_child.get_right_expression(obj,load,tree_level + 1,assign_str)) 
+            # 不是叶子节点,递归的遍历所有子节点
+            branch_str_list.extend(self.first_child.get_right_expression(obj,load,tree_level + 1,assign_str))
         branch_str_list.append(tap_str*tree_level)
         branch_str_list.append("end\n")
         # 启动兄弟节点的遍历
         if self.next_sibling is not None:
-            branch_str_list.extend(self.next_sibling.get_right_expression(obj,load,tree_level,assign_str))   
-    
+            branch_str_list.extend(self.next_sibling.get_right_expression(obj,load,tree_level,assign_str))
+
         return branch_str_list
 
 class Branch():

@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -36,10 +36,10 @@ class LogLevel(Enum):
 
 class Log():
     def __init__(self,level:LogLevel,no:int,*args) -> None:
-        
+
         self.level      = level     # Debug，Info，Warning，Error
         self.no         = no
-        self.args       = args 
+        self.args       = args
 
 class PLogger():
     logger_level            = LogLevel.Info
@@ -99,7 +99,7 @@ class PLogger():
     def log_proc(cls,log:Log):
         log_func_name = ''.join([log.level.name.lower(),"_","{:0>3d}".format(log.no)])
         func = cls.__dict__[log_func_name].__get__(None,cls)
-        log_msg = f"{log.no:0>3}: {func(*log.args)}" 
+        log_msg = f"{log.no:0>3}: {func(*log.args)}"
         if log_msg is not None:
             cls.pyc_logger.log(log.level.value,log_msg)
 
@@ -115,7 +115,7 @@ class PLogger():
     @classmethod
     def LOG(cls,level,no,msg):
         if level >= cls.logger_level.value:
-            log_msg = f"{no:0>3}: {msg}" 
+            log_msg = f"{no:0>3}: {msg}"
             cls.pyc_logger.log(level,log_msg)
             return 1
         else:
@@ -166,15 +166,15 @@ class PLogger():
         '''
         检查Container赋值过程中是否存在不同名称的赋值
         '''
-        
+
         module_name = ".".join(loader.get_parent_module().get_full_path)
         loader_name = loader.get_full_name_in_module()
         driver_name = driver.get_full_name_in_module()
 
-        loader_list = "\n".join(map(lambda x:x.get_name_in_container(loader),loader.node_list)) 
+        loader_list = "\n".join(map(lambda x:x.get_name_in_container(loader),loader.node_list))
         driver_list = "\n".join(map(lambda x:x.get_name_in_container(driver),driver.node_list))
 
-        return  f"DEBUG Container [{loader_name}] in {module_name}:\n cells in {loader_name}:\n{loader_list}\ncells in {driver_name}:\n{driver_list}" 
+        return  f"DEBUG Container [{loader_name}] in {module_name}:\n cells in {loader_name}:\n{loader_list}\ncells in {driver_name}:\n{driver_list}"
 
 
     @staticmethod
@@ -210,7 +210,7 @@ class PLogger():
         声明了负数,却指定了符号位为0
         '''
         if node.parent_module is not None:
-            parent_module_name = ".".join(node.parent_module.get_full_path) 
+            parent_module_name = ".".join(node.parent_module.get_full_path)
             return f"Declear a negative number[{value}] but set the unsigned flag in module:{parent_module_name}"
         else:
             return None
@@ -312,7 +312,7 @@ class PLogger():
         cell的branch中有else语句，无法追加新的branch
         '''
         pass
-    
+
     @staticmethod
     def error_011(node,op_str):
         '''
@@ -383,11 +383,11 @@ def append_log(log:Log):
         return 1
     elif PLogger.log_list_capacity == 0:
         ERROR(0,f"Remaining space of log buffer are zero, please check the log num or inc the top parameter [log_capacity]")
-    
+
     return 0
 
 def ADD_DEBUG(no:int,*args):
-    
+
     PLogger.debug_cnt += append_log(Log(LogLevel.Debug,no,*args))
 
 def ADD_INFO(no:int,*args):

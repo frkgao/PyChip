@@ -1,5 +1,5 @@
 '''
-Copyright 2023 gaoxuchao
+Copyright 2024 gaoxuchao
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,9 +22,9 @@ class SimpleTree():
 
     def __init__(self) -> None:
         self.first_child    = None      # 树的第一个子节点
-        self.next_sibling   = None      # 树的下一个兄弟节点 
-        self.child_num      = 0  
-        self.data           = None     
+        self.next_sibling   = None      # 树的下一个兄弟节点
+        self.child_num      = 0
+        self.data           = None
 
     def add_sibling(self,node):
         '''
@@ -41,17 +41,17 @@ class SimpleTree():
             # 非空节点，需要在最后一个子节点上添加新的节点
             self.last_child.add_sibling(node)
             self.last_child = node
-        
+
         self.child_num +=1
 
-    
+
 
 class Tree():
     def __init__(self) -> None:
         self.first_child :Tree    = None      # 树的第一个子节点
         self.last_child  :Tree    = None      # 树的最后一个子节点，添加子节点时使用
         self.next_sibling:Tree    = None      # 树的下一个兄弟节点
-        self.parent               = None      # 父节点        
+        self.parent               = None      # 父节点
 
     def add_sibling(self,node):
         '''
@@ -59,7 +59,7 @@ class Tree():
         '''
         node.parent       = self.parent
         self.next_sibling = node
-        
+
     def add_parent(self,node):
         self.parent = node
 
@@ -79,8 +79,8 @@ class Tree():
         if self.first_child is None:
             self.add_child(node)
         else:
-            node.add_sibling(self.first_child)    
-            self.first_child = node        
+            node.add_sibling(self.first_child)
+            self.first_child = node
 
     def get_root(self):
         if self.is_root():
@@ -99,6 +99,6 @@ class Tree():
 
     def copy(self,other):
         self.parent         = other.parent
-        self.first_child    = other.first_child    
-        self.last_child     = other.last_child     
+        self.first_child    = other.first_child
+        self.last_child     = other.last_child
         self.next_sibling   = other.next_sibling
