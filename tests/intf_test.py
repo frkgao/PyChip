@@ -35,7 +35,7 @@ class B(Module):
                     )
         self.io.data_out @= self.r1 << 2
 
-class INTFTest(Module):
+class InterfaceTest(Module):
     def __init__(self):
         self.i_a = Input(32)
         self.i_b = Input(32)
@@ -62,6 +62,6 @@ class INTFTest(Module):
         self.c @= self.b
 
 if __name__ == "__main__":
-    top = Top().module_gen(INTFTest())
+    top = Top().module_gen(InterfaceTest())
     print(top.file_list)
     # top = Top().module_gen(B())

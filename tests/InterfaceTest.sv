@@ -1,4 +1,4 @@
-module INTFTest(
+module InterfaceTest(
     input  logic                clock,
     input  logic                reset_n,
     input  logic [31:0]         i_a,
@@ -52,4 +52,4 @@ B m_b(
 );
 
 endmodule
-//End INTFTest
+//End InterfaceTest

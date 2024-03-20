@@ -305,7 +305,7 @@ class Cell(BaseCell):
         bus[cell]
         '''
         tmp_op_cell = Cell(OperatorNode("bit_mux"))
-        tmp_op_cell.__node__.op_info = ("rsvd",1,1)
+        tmp_op_cell.__node__.op_info = ("reserved",1,1)
         tmp_op_cell.__node__.assign_list= (self.__node__,sel.__node__)
         return tmp_op_cell
 
@@ -463,7 +463,7 @@ class RealCell(Cell):
             a.match(b) -> a == b
         3. Match with pattern
             a.match('b011X_0010') -> a[7:5] == 3'b001 && a[3:0] == 4'b0010
-            a.match('hx900_AbCd') -> a[27:16] == 12'h900 && a[15:0] == 16'habcd
+            a.match('hx900_AbCd') -> a[27:16] == 12'h900 && a[15:0] == 16'hABCD
         4. Multiple matches
             a.match(Bin(4), 'b011x_0010') ->
             (a = 'b100) || (a[7:5] == 3'b001 && a[3:0] == 4'b0010)
