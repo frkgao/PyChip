@@ -105,11 +105,11 @@ class Branch():
     def __init__(self,node:BranchTree) -> None:
         self._tree_node = node
         self._getitem_flag = False
-        self._setietm_driver = None
+        self._setitem_driver = None
 
     def __imatmul__(self,other):
         if self._getitem_flag:
-            return self._setietm_driver,other
+            return self._setitem_driver,other
         else:
             raise TypeError("Illegal Operation")
 

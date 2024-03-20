@@ -110,7 +110,7 @@ class Vector(Container):
             ADD_CHECK(1, self, key.__node__)
             result = Case(key)(*case_list)
             result._getitem_flag = True
-            result._setietm_driver = self
+            result._setitem_driver = self
             return result
 
         else:

@@ -35,9 +35,9 @@ class ContainerMeta(type):
             name != 'MixedVector':
 
             if "__pre__" in attrs:
-                raise Exception(f"Cannot overide the func '__pre__' in class '{name}' ")
+                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
-                raise Exception(f"Cannot overide the func '__post__' in class '{name}' ")
+                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
 
         return type.__new__(cls,name,base,attrs)
 

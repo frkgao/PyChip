@@ -189,7 +189,7 @@ def wire(width:Optional[int] = None):
 
             the width of the wire, must be a positive integer if it is set,
 
-            it will be inferred automatically if unsetted.
+            it will be inferred automatically if unset.
     '''
 
     tmp_cell = WireCell()
@@ -206,7 +206,7 @@ def reg(width:Optional[int] = None):
 
             the width of the register array, must be a positive integer if it is set,
 
-            it will be inferred automatically if unsetted.
+            it will be inferred automatically if unset.
     '''
 
 
@@ -223,11 +223,11 @@ def reg_init(width:Optional[int] = None,init:Num = None):
 
             the width of the register array, must be a positive integer if it is set,
 
-            it will be inferred automatically if unsetted.
+            it will be inferred automatically if unset.
 
         init:
 
-            the reset value of the register, if it is unsetted, the default vaule (0) will be used.
+            the reset value of the register, if it is unset, the default value (0) will be used.
     '''
 
     tmp_cell = RegInitCell()
