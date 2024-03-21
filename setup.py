@@ -8,7 +8,7 @@ setuptools.setup(
     version="0.0.1",
     author="gaoxuchao",
     author_email="pychip2000@gmail.com",
-    description="A python-based Hardware Description Language",
+    description="A Python-based Hardware Description Language",
     license="Apache License 2.0, for details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt",
     long_description=long_description,
     long_description_content_type="text/markdown",

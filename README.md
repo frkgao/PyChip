@@ -76,7 +76,7 @@ if __name__ == "__main__":
 python /path_to/fir.py
 ```
 
-3. RTL you got
+3. the RTL code you get
 
 ```verilog
 module FIR(
@@ -99,7 +99,7 @@ logic [12:0]         m_vec_4;
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        z_vec_0 <= 12'b0;
+        z_vec_0 <= '0;
     end
     else begin
         z_vec_0 <= data_in;
@@ -108,7 +108,7 @@ end
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        z_vec_1 <= 12'b0;
+        z_vec_1 <= '0;
     end
     else begin
         z_vec_1 <= z_vec_0;
@@ -117,7 +117,7 @@ end
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        z_vec_2 <= 12'b0;
+        z_vec_2 <= '0;
     end
     else begin
         z_vec_2 <= z_vec_1;
@@ -126,7 +126,7 @@ end
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        z_vec_3 <= 12'b0;
+        z_vec_3 <= '0;
     end
     else begin
         z_vec_3 <= z_vec_2;
@@ -135,22 +135,21 @@ end
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        z_vec_4 <= 12'b0;
+        z_vec_4 <= '0;
     end
     else begin
         z_vec_4 <= z_vec_3;
     end
 end
 
-
 assign m_vec_0 = z_vec_0 * 3;
 assign m_vec_1 = z_vec_1 * 5;
 assign m_vec_2 = z_vec_2 * 6;
 assign m_vec_3 = z_vec_3 * 8;
 assign m_vec_4 = z_vec_4 * 1;
-
 assign data_out = (((m_vec_0 + m_vec_1) + m_vec_2) + m_vec_3) + m_vec_4;
-endmodule //End FIR
+endmodule
+//End FIR
 ```
 
 ## Documentation
