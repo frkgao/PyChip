@@ -9,7 +9,7 @@ setuptools.setup(
     author="gaoxuchao",
     author_email="pychip2000@gmail.com",
     description="A Python-based Hardware Description Language",
-    license="Apache License 2.0, for details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt",
+    license="GNU LGPLv3.0, for details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt",
     long_description=long_description,
     long_description_content_type="text/markdown",
     keywords= ["HDL","hardware design","ASIC","FPGA","Verilog"],
@@ -19,7 +19,7 @@ setuptools.setup(
         "Bug Tracker": "https://github.com/gaoxuchao/PyChip/issues",
     },
     classifiers=[
-        "License :: OSI Approved :: Apache License 2.0",
+        "License :: OSI Approved :: GNU LGPLv3.0",
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3.8",
         "Programming Language :: Python :: 3.9",

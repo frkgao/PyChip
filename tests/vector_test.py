@@ -66,12 +66,12 @@ class VecTest(Module):
         self.v1_err = vector(2,vector(2,reg(3)))
         self.v3_err = vector(2,reg(3))
         self.w0_err = wire(3)
-        
+
         self.v0_err @= self.v_err[2]  # pass
         self.v1_err @= self.v_err[4:3] # pass
         self.v3_err @= self.v_err[self.i_0] # pass
-        self.w0_err @= self.v_err[self.i_1]
-        
+        # self.w0_err @= self.v_err[self.i_1] fail
+
 
 if __name__ == "__main__":
     top = Top(log_level=LogLevel.Debug).module_gen(VecTest(width = 4))

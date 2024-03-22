@@ -18,7 +18,7 @@
 # -- Project information -----------------------------------------------------
 
 project = 'PyChip'
-copyright = '2023, gaoxuchao'
+copyright = '2024, gaoxuchao'
 author = 'gaoxuchao'
 
 # The full version, including alpha/beta/rc tags

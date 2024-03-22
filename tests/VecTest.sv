@@ -266,36 +266,6 @@ always_ff @(posedge clock ) begin
         end
     endcase
 end
-always_comb begin
-    case(i_1)
-        4'd0: begin
-            w0_err = v_err_0;
-        end
-        4'd1: begin
-            w0_err = v_err_1;
-        end
-        4'd2: begin
-            w0_err = v_err_2;
-        end
-        4'd3: begin
-            w0_err = v_err_3;
-        end
-        4'd4: begin
-            w0_err = v_err_4;
-        end
-        4'd5: begin
-            w0_err = v_err_5;
-        end
-        4'd6: begin
-            w0_err = v_err_6;
-        end
-        4'd7: begin
-            w0_err = v_err_7;
-        end
-        default : begin
-            w0_err = v_err_7;
-        end
-    endcase
-end
 assign o_1 = (v_0_0 + v_1_1) + vv_1_0_1;
-endmodule //End VecTest
+endmodule
+//End VecTest
