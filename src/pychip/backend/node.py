@@ -359,7 +359,7 @@ class ContainerNode(RegNode):
             node.init_all_user_tmp_var(obj, input_scan_flag)
 
     @property
-    def get_dependent_node(self) -> list:
+    def get_dependent_node(self) -> List:
         if self.independent_flag:
             return None
         else:

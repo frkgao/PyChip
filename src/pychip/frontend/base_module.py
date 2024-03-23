@@ -21,8 +21,8 @@ def map_args2dict(func,*args,**kwargs):
     将接收到的可变参数映射到该函数需要的字典上
     '''
     sig = signature(func)
-    argmap = sig.bind_partial(*args, **kwargs).arguments
-    return argmap
+    arg_map = sig.bind_partial(*args, **kwargs).arguments
+    return arg_map
 
 
 class ModuleMeta(type):
@@ -35,11 +35,11 @@ class ModuleMeta(type):
            name != "BlackBox" :
            # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
-                raise Exception(f"Cannot overide the func '__pre__' in class '{name}' ")
+                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
-                raise Exception(f"Cannot overide the func '__post__' in class '{name}' ")
+                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
             if "__obj__" in attrs:
-                raise Exception(f"Cannot overide the func '__obj__' in class '{name}' ")
+                raise Exception(f"Cannot override the func '__obj__' in class '{name}' ")
 
         return type.__new__(cls,name,base,attrs)
 
@@ -84,7 +84,7 @@ class BaseModule(metaclass = ModuleMeta):
             return 1
 
     @classmethod
-    def __get_module_no_list(cls) -> list:
+    def __get_module_no_list(cls) -> List:
         '''
         为每个类返回公共list，rtl生成时使用该list为每个module分配编号
         '''

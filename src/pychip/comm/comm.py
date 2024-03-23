@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 
 from os import path,makedirs,getcwd
-from typing import Optional
+from typing import Optional, List
 
 def UValueWidth(value:int):
     '''
@@ -152,7 +152,7 @@ def make_tmp_dir(target_dir:str):
     else:
         makedirs(target_dir)
 
-def file_list_parse(file_path) -> list:
+def file_list_parse(file_path) -> List:
     file_list = []
     with open(file_path,"r") as f:
         line = f.readline()
@@ -172,7 +172,7 @@ def FLIST_NAME():
 def BB_FLIST_NAME():
     return "bb_file_list.f"
 
-def verilog_range(start:int,stop:int,step:int)->list:
+def verilog_range(start:int,stop:int,step:int)->List:
     '''
     [4:1:2] -> [4,2] -> [2,4]
     [0:4:2] -> [0,2,4] -> [4,2,0]
@@ -197,7 +197,7 @@ def verilog_range(start:int,stop:int,step:int)->list:
         return tmp_list
 
 
-def verilog_pos_sel(key:slice) -> list:
+def verilog_pos_sel(key:slice) -> List:
     if key.step is None:
         if key.start >= key.stop:
             return [i for i in range(key.stop,key.start+1)]

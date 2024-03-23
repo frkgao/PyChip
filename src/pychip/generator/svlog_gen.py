@@ -12,7 +12,7 @@ from pychip.backend.node import WireNode, RegNode, OperatorNode, RstEdge, Contai
 from pychip.backend.branch import BranchTree
 
 
-def obj_sv_proc(obj: Obj, file_list: list, bb_file_list: list):
+def obj_sv_proc(obj: Obj, file_list: List, bb_file_list: List):
     if obj.rtl_gen_enable:
         print_en, obj.module_no = obj.get_module_no()
         # 必须等子模块都获取完module_no后，父模块才能开始rtl_gen
@@ -63,7 +63,7 @@ def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):
     return tmp_list
 
 
-def module_begin(module: Obj) -> list:
+def module_begin(module: Obj) -> List:
     '''
     生成模块头、IO列表、内部信号列表
     '''
@@ -91,7 +91,7 @@ def module_begin(module: Obj) -> list:
     return wr_list
 
 
-def sub_module_gen(module: Obj) -> list:
+def sub_module_gen(module: Obj) -> List:
     '''
     例化子模块
     '''

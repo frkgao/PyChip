@@ -7,6 +7,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from copy import copy
 from pychip.backend.tree import Tree
 from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
+from typing import List
 
 class BranchTree(Tree):
     def __init__(self) -> None:
@@ -59,7 +60,7 @@ class BranchTree(Tree):
         pass
 
 
-    def get_right_expression(self,obj,load,tree_level,assign_str) ->list:
+    def get_right_expression(self,obj,load,tree_level,assign_str) ->List:
         # 深度优先遍历
 
         # 先遍历自身及子节点的树节点

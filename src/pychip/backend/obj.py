@@ -37,7 +37,7 @@ class Obj(object):
         self._inout_list :Optional[List[BaseNode]] = None
 
         self.rtl_gen_enable                     = True
-        self.parameter_list :Optional[list]     = None
+        self.parameter_list :Optional[List]     = None
 
         self.top_module         :bool           = False
 
@@ -56,7 +56,7 @@ class Obj(object):
         self.hierarchy_in_design = hierarchy
 
     @property
-    def get_full_path(self)->list:
+    def get_full_path(self)->List:
         '''
         合成并返回本对象在设计中的层次
         '''
