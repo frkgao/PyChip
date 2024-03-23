@@ -5,16 +5,25 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from pychip.backend.branch import Branch, BranchTree
 from pychip.frontend.cell import Num
-from pychip.frontend.base_cell import BaseCell, RealCell
+from pychip.frontend.base_cell import BaseCell, RealCell, DefaultZero
 from pychip.comm.comm import PRINT_TAG_NUM
+from typing import Union
 
 
 class Is(BranchTree):
-    def __init__(self,cond:BaseCell) -> None:
+    def __init__(self,cond:Union[Num,RealCell]) -> None:
+        """used in Case expression
+
+        Args:
+           - cond (Num|RealCell): the condition matching the signal in Case()
+
+        """
+
+
         super().__init__()
         if cond is None :
             self.condition = None
-        elif isinstance(cond,(RealCell,Num)) == False:
+        elif not (isinstance(cond,(RealCell,Num)) or cond is DefaultZero()):
             raise TypeError(f"Case list must be Num or RealCell")
         else:
             self.condition  = cond.__node__
@@ -26,7 +35,7 @@ class Is(BranchTree):
         self.leaf_node_list.append(__o.__node__)
         return self
 
-    def __call__(self, expression):
+    def __call__(self, expression:Union[Branch,BaseCell]):
         if isinstance(expression,Branch):
             self.copy(expression._tree_node)
             self.leaf_node_list.extend(expression._tree_node.leaf_node_list)

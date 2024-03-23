@@ -18,6 +18,8 @@ class WireCell(RealCell):
     def __init__(self):
         super().__init__(WireNode())
 
+class Logic(WireCell):
+    pass
 
 class RegCell(WireCell):
     '''
@@ -171,15 +173,22 @@ class Num(Cell):
 
 
 def wire(width:Optional[int] = None):
-    '''
-    The wire:
+    """Get a wire cell, the logic attached on it will be combinational
 
-        width:
 
-            the width of the wire, must be a positive integer if it is set,
+    Args:
+      - width (Optional[int], optional):
+
+            the width of the wire, must be a POSITIVE integer if it is set;
 
             it will be inferred automatically if unset.
-    '''
+
+    Example::
+
+        sigA = wire(1) -> logic sigA        ; # sigA is a wire in verilog
+        sigB = wire(1) -> logic sigB        ; # sigB is a wire in verilog
+        sigA @= sigB   -> assign sigA = SigB; # combinational logic
+    """
 
     tmp_cell = WireCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)
@@ -188,16 +197,26 @@ def wire(width:Optional[int] = None):
 
 
 def reg(width:Optional[int] = None):
-    '''
-    The register without reset pin:
+    """Get a register WITHOUT the Reset pin
 
-        width:
+    Args:
+      - width (Optional[int], optional):
 
-            the width of the register array, must be a positive integer if it is set,
+            the width of the register, must be a POSITIVE integer if it is set;
 
             it will be inferred automatically if unset.
-    '''
 
+    Example::
+
+        sigA = reg(1) -> logic sigA  ; # sigA is a reg in verilog
+        sigB = reg(1) -> logic sigB  ; # sigB is a reg in verilog
+
+        sigA @= sigB
+            ->
+          always(posedge clock) begin
+              sigA <= sigB;
+          end
+    """
 
     tmp_cell = RegCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)
@@ -205,19 +224,35 @@ def reg(width:Optional[int] = None):
     return tmp_cell
 
 def reg_init(width:Optional[int] = None,init:Num = None):
-    '''
-    The register with the reset pin:
+    """Get a register WITH the Reset pin
 
-        width:
+    Args:
+      - width (Optional[int], optional):
 
-            the width of the register array, must be a positive integer if it is set,
+            the width of the register, must be a POSITIVE integer if it is set;
 
             it will be inferred automatically if unset.
 
-        init:
+      - init (Optional[Num], optional):
 
             the reset value of the register, if it is unset, the default value (0) will be used.
-    '''
+
+    Example::
+
+        sigA = reg_init(1) -> logic sigA  ; # sigA is a reg with reset pin in verilog
+        sigB = reg_init(1) -> logic sigB  ; # sigB is a reg with reset pin in verilog
+
+        sigA @= sigB
+            ->
+          always(posedge clock or negedge reset_n) begin
+              if(reset_n == 1'b0) begin
+                  sigA <= 1'b0;
+              end
+              else begin
+                  sigA <= sigB;
+              end
+          end
+    """
 
     tmp_cell = RegInitCell()
     tmp_cell.__node__._width = width_type_check(width,tmp_cell)

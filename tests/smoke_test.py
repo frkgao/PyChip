@@ -13,13 +13,13 @@ class Adder(Module):
 
 class IQ(Container):
     def __init__(self,width:int = 8):
-        self.data_i = wire(width)
-        self.data_q = wire(width)
+        self.data_i = logic(width)
+        self.data_q = logic(width)
 
 class IQPath(Container):
     def __init__(self, width: int = 8):
         self.data = IQ(width)
-        self.data_vld = wire(1)
+        self.data_vld = logic(1)
 
 class ALU(Module):
     def __init__(self,width = 32):

@@ -356,13 +356,41 @@ class Cell(BaseCell):
             raise TypeError("Error type found in []")
 
 @singleton
-class DefaultZero(BaseCell):
+class DefaultZero(Cell):
     def __init__(self):
         '''
-        A cell tied zero
+        A cell represents zero that could adapt to loader(cells/containers) in any type and width
+
+        Example::
+
+            a = wire(1)
+            b = reg(2)
+            c = containerXXX() # with the 2 members of a and b in it
+
+            a @= DefaultZero
+            b @= DefaultZero
+            c @= DefaultZero
+
+             ->
+
+            logic       a;
+            logic [1:0] b;
+            logic       c_a;
+            logic [2:0] c_b;
+            ...
+            assign a = '0;
+            assign b = '0;
+            assign c_a = '0;
+            assign c_b = '0;
+            ...
         '''
         super().__init__(ZeroNode)
 
+    def __getitem__(self, key):
+        raise Exception("Cannot index a default zero '0")
+
+    def __setitem__(self, key):
+        raise Exception("Cannot index a default zero '0")
 
 class RealCell(Cell):
     '''
@@ -375,9 +403,8 @@ class RealCell(Cell):
         '''
          @= 操作符重载
         '''
-        if not isinstance(other,(Branch,Cell)):
-            ADD_ERROR(7,self.__node__,other)
-        elif isinstance(other,Branch):
+
+        if isinstance(other,Branch):
             if self.__node__.independent_flag == False:
                 self.__node__.assign_list = None
                 self.__node__.branch_driver = None
@@ -386,12 +413,14 @@ class RealCell(Cell):
                 if isinstance(node,ContainerNode):
                     ADD_ERROR(7,self.__node__,node)
             self.__node__.as_independent_cell()
-        else:
+        elif isinstance(other,Cell):
             # 如果已存在直接赋值，则会覆盖之前的赋值
             self.__node__.assign_list = (other.__node__,)
             self.__node__.as_independent_cell()
             if other.__node__.is_number():
                 other.__node__.assign_list = (self.__node__,)
+        else:
+            ADD_ERROR(7,self.__node__,other)
 
         return self
 

@@ -3,10 +3,9 @@ Licensed under the GNU Lesser General Public License v3.0: https://www.gnu.org/l
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
-from copy import copy
-from functools import reduce
+from copy import deepcopy
 from typing import Iterable, Optional, List
-from pychip.comm.comm import GetUsrTmpCellName, GetUsrTmpModuleName, ValueWidth, clog2, remove_brackets, singleton, PRINT_TAG_NUM
+from pychip.comm.comm import GetUsrTmpCellName, GetUsrTmpModuleName, ValueWidth, clog2, remove_brackets, singleton
 from pychip.comm.log import ADD_ERROR, WARNING, ERROR
 from pychip.backend.base_node import BaseNode, NodeType, IOType
 from pychip.backend.obj import Obj
@@ -305,7 +304,6 @@ class ContainerNode(RegNode):
         self.__flatten_list: List[WireNode] = None
 
     def node_list_clear(self):
-        self._node_list.clear()
         if self.__flatten_list is None:
             return
         self.__flatten_list.clear()
@@ -404,9 +402,6 @@ class ContainerNode(RegNode):
             for node in self.node_list:
                 if not node.is_io():
                     ERROR(99,"TypeError, cannot declare internal cell in interface file")
-
-class VectorNode(ContainerNode):
-    pass
 
 
 class OperatorNode(BaseNode):
@@ -598,7 +593,7 @@ class OperatorNode(BaseNode):
             elif self.op_info[1] == "%":
                 return ValueWidth(tmp_num, tmp_num < 0)
         elif self.op_type == ",":
-            return reduce(lambda x, y: x+y, [node.width for node in self.assign_list])
+            return sum([node.width for node in self.assign_list])
         elif self.op_type == "reduce":
             if self.op_info == "~":
                 return self.assign_list[0].width
@@ -726,7 +721,7 @@ class ResetZero(NumNode):
     def get_full_name_in_module(self) -> str:
         return "'0"
 
-ZeroNode = copy(ResetZero())
+ZeroNode = deepcopy(ResetZero())
 
 @singleton
 class PosRst(NumNode):
@@ -747,7 +742,7 @@ class NegRst(NumNode):
 def RstEdge(pos:bool):
     return PosRst() if pos else NegRst()
 
-def vector_equal_check(v1:VectorNode,v2:VectorNode) ->bool:
+def vector_equal_check(v1:ContainerNode,v2:ContainerNode) ->bool:
     '''
     vector 只需要保证每个层级中的cell数量和类型相同
     '''
@@ -755,45 +750,15 @@ def vector_equal_check(v1:VectorNode,v2:VectorNode) ->bool:
         return False
 
     for i in range(len(v1._node_list)):
-        v1_node = v1._node_list[i]
-        v2_node = v2._node_list[i]
-        if isinstance(v1_node,VectorNode):
-            if isinstance(v2_node,VectorNode):
-                if not vector_equal_check(v1_node,v1_node):
-                    return  False
-            else:
-                return False
-        elif isinstance(v1_node,ContainerNode):
-            if isinstance(v2_node,ContainerNode):
-                v1_name_list = tuple(map(lambda x:x.get_name_in_container(v1_node),v1_node.node_list))
-                v2_name_list = tuple(map(lambda x:x.get_name_in_container(v2_node),v2_node.node_list))
-                if v1_name_list != v2_name_list:
+        member1 = v1._node_list[i]
+        member2 = v2._node_list[i]
+        if isinstance(member1,ContainerNode):
+            if isinstance(member2,ContainerNode):
+                if not vector_equal_check(member1,member2):
                     return False
             else:
                 return False
-        else: # V1 是普通Cell，则V2不能是容器
-            if isinstance(v2_node,ContainerNode):
-                return False
 
-    return True
-
-def node_equal_check(n1,n2):
-    if isinstance(n1,VectorNode):
-        if isinstance(n2,VectorNode):
-            vector_equal_check(n1,n2)
-        else:
-            return False
-    elif isinstance(n1,ContainerNode):
-        if isinstance(n2,ContainerNode):
-            v1_name_list = tuple(map(lambda x:x.get_name_in_container(n1),n1.node_list))
-            v2_name_list = tuple(map(lambda x:x.get_name_in_container(n2),n2.node_list))
-            if v1_name_list != v2_name_list:
-                return False
-        else:
-            return False
-    else: # V1 是普通Cell，则V2不能是容器
-        if isinstance(n2,ContainerNode):
-            return False
     return True
 
 class MemoryNode(WireNode):

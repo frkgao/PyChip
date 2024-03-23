@@ -6,15 +6,15 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 
 from types import MethodType
-from typing import Iterable, Literal, List
+from typing import Iterable, Literal, List, Optional
 from collections import Iterable as iterable_type
 
 from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroNode
 from pychip.backend.branch import Branch
-from pychip.comm.comm import EvalMember
+from pychip.comm.comm import EvalMember, width_type_check
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR, ERROR
-from pychip.frontend.cell import Num, reg_init, reg
+from pychip.frontend.cell import Num, reg_init, reg, Logic
 
 class ContainerMeta(type):
     def __new__(cls,name,base,attrs):
@@ -42,11 +42,44 @@ class ContainerMeta(type):
         return new_container
 
 
+def logic(width:Optional[int] = None):
+    """Get a logic cell which is the alias of the and is only used in containers
+
+
+    Args:
+      - width (Optional[int], optional):
+
+            the width of the wire, must be a POSITIVE integer if it is set;
+
+            it will be inferred automatically if unset.
+
+    Example::
+
+        class ABC(Container):
+            def __init__(self):
+                self.a = logic(1)
+                self.b = logic(2)
+                self.c = logic(3)
+
+        #OR
+
+        vec_a = vector(8,logic(16))
+
+    """
+
+    tmp_cell = Logic()
+    tmp_cell.__node__._width = width_type_check(width,tmp_cell)
+
+    return tmp_cell
+
+
 class Container(BaseCell,metaclass = ContainerMeta):
     '''
-    容器
+    The Base Class of Containers, should be inherited by Child class
     '''
     def __init__(self):
+        """User must override this method
+        """
         raise NotImplementedError("Container NOT implemented")
 
     def __scan_node(self):
@@ -54,28 +87,27 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__node__.node_list_clear()
         for item in vars(self):
             tmp_var      = EvalMember(self,item,BaseCell)
-            if (tmp_var is not None) and (isinstance(tmp_var,Num) == False):
-                tmp_var.__node__.cell_name = item
-                tmp_var.__node__.parent_container = self.__node__
-                self.__node__._node_list.append(tmp_var.__node__)
-                self.__vec.append(tmp_var)
+            if tmp_var is None or isinstance(tmp_var,Num):
+                continue
+            tmp_var.__node__.cell_name = item
+            tmp_var.__node__.parent_container = self.__node__
+            self.__node__._node_list.append(tmp_var.__node__)
+            self.__vec.append(tmp_var)
         self.__vec_len = len(self.__vec)
 
     def __pre__(self):
         super().__init__(ContainerNode())
-        self.__init_flag = False
+        self.__init_cnt = 0
+        self.__vec = []
+        self.__vec_len = 0
 
     def __post__(self):
         self.__scan_node()
-        if self.__init_flag == True:
-            for node in self.__node__.node_list:
-                if node.assign_list is not None or node.branch_driver is not None:
-                    ERROR(99,"the cell in container was assigned before declare")
-            return
-        for node in self.__node__.node_list:
-            if not node.is_wire():
-                ERROR(99,"TypeError, the member in container must init as wire signal")
-        self.__init_flag = True
+        self.__init_cnt +=1
+
+    @property
+    def _get_init_cnt(self):
+        return self.__init_cnt
 
     @property
     def __vec__(self):
@@ -90,7 +122,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         self.__vec_len  = len(self.__vec)
 
     def _assign_check(self,other):
-        if id(other.__node__) == id(ZeroNode):
+        if other.__node__ is ZeroNode:
             return True
         self_node_name_lst  = tuple(map(lambda x:x.get_name_in_container(self.__node__),self.__node__.node_list))
         other_node_name_lst = tuple(map(lambda x:x.get_name_in_container(other.__node__),other.__node__.node_list))
@@ -107,7 +139,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
         for i in range(len(other_list)):
             # 检查branch中的driver
             node = other_list[i]
-            if id(node) == id(ZeroNode):
+            if node is ZeroNode:
                 other_list[i] = gen_reset_node(get_default_zero(self))
                 return True
             if not isinstance(node,ContainerNode):
@@ -126,9 +158,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
          @= 操作符重载, 右值必须和左值类型相同
         '''
 
-        if not isinstance(other,(Branch,Container)):
-            ADD_ERROR(7,self.__node__,other)
-        elif isinstance(other,Branch):
+        if isinstance(other,Branch):
             if self._branch_check(other._tree_node.leaf_node_list):
                 if self.__node__.independent_flag == False:
                     for node in self.__node__.node_list:
@@ -136,22 +166,22 @@ class Container(BaseCell,metaclass = ContainerMeta):
                         node.branch_driver = None
                 self.__branch__(other)
                 for node in other._tree_node.leaf_node_list:
-                    if not isinstance(node,ContainerNode):
+                    if not isinstance(node,ContainerNode) and (node is not ZeroNode()):
                         ADD_ERROR(7,self.__node__,node)
                 self.__node__.as_independent_cell()
             else:
                 return self
-        elif isinstance(other.__node__,ContainerNode):
+        elif isinstance(other.__node__,ContainerNode) or (other.__node__ is ZeroNode):
             if self._assign_check(other):
                 if self.__node__.independent_flag == False:
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
                 self.__node__.as_independent_cell()
-                if id(other.__node__) == id(ZeroNode):
+                if other.__node__ is ZeroNode:
                     for i in range(len(self.__node__.node_list)):
                         self.__node__.node_list[i].assign_list = (ResetZero(),)
-                    self.__node__.assign_list = gen_reset_node(get_default_zero(self))
+                    self.__node__.assign_list = (gen_reset_node(get_default_zero(self)),)
                     return self
                 for i in range(len(self.__node__.node_list)):
                     self.__node__.node_list[i].assign_list = (other.__node__.node_list[i],)
@@ -196,6 +226,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
             self.set_reset      = MethodType(set_reset,self)
             self.set_reset_edge = MethodType(set_reset_edge,self)
             # self.set_reset_value= MethodType(set_reset_value,self)
+        i = 0
         for tmp_var in self.__vec:
             if isinstance(tmp_var,Container):
                 tmp_var.__convert_to_reg(has_reset)
@@ -203,12 +234,18 @@ class Container(BaseCell,metaclass = ContainerMeta):
                 old_cell = tmp_var
                 cell_name = old_cell.__node__.cell_name
                 if has_reset:
-                    setattr(self,cell_name,reg_init(old_cell.__node__._width))
+                    new_cell = reg_init(old_cell.__node__._width)
                 else:
-                    setattr(self,cell_name,reg(old_cell.__node__._width))
-                getattr(self,cell_name).__node__.io_type = old_cell.__node__.io_type
-
-        self.__post__()
+                    new_cell = reg(old_cell.__node__._width)
+                new_cell.__node__.io_type = old_cell.__node__.io_type
+                new_cell.__node__.parent_container = self.__node__
+                new_cell.__node__.cell_name = cell_name
+                setattr(self,cell_name,new_cell)
+                self.__vec[i] = new_cell
+                self.__node__._node_list[i] = new_cell.__node__
+            i += 1
+        self.__node__.node_list_clear()
+        self.__init_cnt +=1
 
     def as_reg(self):
         '''
@@ -301,6 +338,8 @@ def get_default_zero(container):
 
 def gen_reset_node(init_list:Iterable[Num]) -> ContainerNode:
     reset_node = ContainerNode()
+    reset_node.cell_name = "Error_ignored_container"
+    reset_node.cell_init_completed = True
     for init_value in init_list:
         if isinstance(init_value, iterable_type):
             reset_node._node_list.append(gen_reset_node(init_value))

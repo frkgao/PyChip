@@ -27,7 +27,7 @@ from .frontend.base_module import RawModule, Module, BlackBox, BBParameter
 from .frontend.base_module import m_replicate, m_group
 from .frontend.top import Top
 from .frontend.interface import Interface
-from .frontend.container import Container
+from .frontend.container import Container, logic
 from .frontend.vector import vector, mixed_vector
 from .frontend.memory import ram
 
@@ -62,6 +62,7 @@ __all__ = [
 "m_group",
 "Interface",
 "Container",
+"logic",
 "DefaultZero",
 "LogLevel",
 "ram"

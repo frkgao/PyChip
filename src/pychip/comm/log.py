@@ -276,10 +276,11 @@ class PLogger():
         if other is None:
             return f"Assign [None] to {node.get_full_name_in_module()}"
         else:
-            if other.is_container():
-                return f"Illegal assignment: assigned a container(vector)'{other.get_full_name_in_module()}' to wire(reg)'{node.get_full_name_in_module()}'"
+            other_node = other.__node__
+            if other_node.is_container():
+                return f"Illegal assignment: assigned a container(vector)'{other_node.get_full_name_in_module()}' to wire(reg)'{node.get_full_name_in_module()}'"
             else:
-                return f"Illegal type({type(other)}) of operand for '@=' to {node.get_full_name_in_module()}"
+                return f"Illegal type({type(other_node)}) of operand for '@=' to {node.get_full_name_in_module()}"
 
     @staticmethod
     def error_008():

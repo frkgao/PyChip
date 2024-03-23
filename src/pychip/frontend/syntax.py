@@ -9,14 +9,15 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
 from typing import Iterable, Optional, Tuple, Union
+
 from pychip.backend.branch import Branch
 from pychip.backend.node import OperatorNode
-from pychip.frontend.base_cell import BaseCell,Cell, RealCell, comm_op_wrapper, reduce_op
+from pychip.frontend.base_cell import BaseCell,Cell, comm_op_wrapper, reduce_op
 from pychip.frontend.cell import Num
 from pychip.frontend.container import Container
 from pychip.frontend.interface import Interface
 from pychip.backend.branch import BranchTree
-from pychip.comm.log import ADD_DEBUG, ADD_ERROR
+from pychip.comm.log import ADD_DEBUG
 from pychip.frontend.case import CaseTree, Is
 
 class ElseBranch(Branch):
@@ -25,19 +26,16 @@ class ElseBranch(Branch):
 class ElifBranch(Branch):
 
     def Else(self,expression:Union[BaseCell,Branch]):
-        '''
-        Example:
+        """
+        Example ::
+
             C @=If(A == B)(
                     D + E
                 ).Else(
                     F
                 )
-        '''
+        """
 
-        '''
-        1.接受Assign语句返回的值，assign返回一个元组,包含右值和左值
-        2.也可能接受一个Branch实例，其中包含嵌套条件的结果 ，TODO
-        '''
         new_node = branch_expression(None,expression)
         new_node.branch_name = "else"
 
@@ -50,14 +48,15 @@ class ElifBranch(Branch):
 
 
     def Elif(self,condition:Cell):
-        '''
-        Example:
+        """
+        Example::
+
             C @= If(A == B)(
                     D+E
                 ).Elif(A < B)(
                     F
                 )
-        '''
+        """
 
         def elif_expression(expression:Union[BaseCell,Branch]):
             '''
@@ -132,7 +131,7 @@ def branch_expression(condition,expression:Union[BaseCell,Branch]):
         # 分支表达式产生的叶子节点
         new_node = BranchTree()
         new_node.condition = condition
-        new_node.expression = expression.__node__ # 必须放到expressin中
+        new_node.expression = expression.__node__
         new_node.leaf_node_list.append(expression.__node__)
     else:
         raise TypeError("Error! Illegal expression in a Branch")
@@ -141,10 +140,15 @@ def branch_expression(condition,expression:Union[BaseCell,Branch]):
 
 
 def If(condition:Cell):
-    '''
-    分支控制
+    """Branch control Expression corresponding to expression of if/else in HDL
 
-    example:
+    Args:
+       - condition (Cell): The condition in Control
+
+    Returns:
+        callable: The function receive the expression in this branch condition
+
+    Example::
 
         C @= If(A == B)(
                 If(C > D)(
@@ -157,13 +161,16 @@ def If(condition:Cell):
             ).Else(
                 G
             )
-    '''
+    """
 
     def if_expression(expression:Union[BaseCell,Branch]):
-        '''
-        1.接受Assign语句返回的值，assign返回一个元组,包含右值和左值
-        2.也可能接受一个Branch实例，其中包含嵌套条件的结果 ，TODO
-        '''
+        """the expression value in Branch control expression
+
+        Args:
+            - expression (BaseCell|Branch):
+            A signal assigned to target cell in the condition of If() or
+            Another Branch expression
+        """
 
         new_node = branch_expression(condition.__node__,expression)
         new_node.branch_name = "if"
@@ -176,10 +183,29 @@ def If(condition:Cell):
 
     return if_expression
 
-'''
-Case 语句
-'''
+
 def Case(C:Cell):
+    """Case expression in Pychip:
+
+    Params -
+
+    - C (Cell): the hardware signal you want match
+
+    Example::
+
+        sigXXX @= Case(sigMatch)(
+                    Is(Bin(0)) == sigA,
+                    Is(Bin(1)) == sigB,
+                    Is(Dec(2))(
+                        If(sigC >0)(
+                            SigD
+                        ).Else(
+                            SigE
+                        )
+                    ),
+                    Default(Bin(0))
+        )
+    """
     top_branch  = Branch(BranchRoot())
     case_branch = CaseTree()
     case_branch.condition = C.__node__
@@ -191,6 +217,8 @@ def Case(C:Cell):
             if case_node.is_default:
                 default_case = case_node
             else:
+                if case_node.condition.is_number():
+                    case_node.condition.assign_list = (case_branch.condition,)
                 case_branch.add_child(case_node)
             top_branch._tree_node.leaf_node_list.extend(case_node.leaf_node_list)
         if default_case is not None:
@@ -202,11 +230,16 @@ def Case(C:Cell):
 
 
 def concat(*args:Tuple[Cell]) -> Cell:
-    '''
-    concatenate one or more cells into a bus
+    """concatenate one or more cells into a bus
 
-    输入: 一个或多个Cell
-    '''
+    Args::
+
+        args: cells need to be concatenated
+
+    Example::
+
+        concat(a,b,c) -> {a,b,c}(verilog)
+    """
 
     tmp_op_cell = Cell(OperatorNode(","))
     tmp_op_cell.__node__.assign_list = []
@@ -220,34 +253,88 @@ def concat(*args:Tuple[Cell]) -> Cell:
 
     return tmp_op_cell
 
-def Dec(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
-    '''
-    返回十进制数字
-    num     : 输入的十进制数字
-    width   : 指定位宽
-    signed  : 是否为有符号数
-    '''
+def Dec(num:int,width:Optional[int] = None, signed:Optional[bool] = None) -> Num:
+    """Get the hardware representation of a number in Decimal format
+
+        Args:
+            - num (int): The num you want expression in hardware
+            - width (Optional[int], optional):
+
+                The width of the number.
+
+                Default: None, it will be inferred automatically
+
+            - signed (Optional[bool], optional):
+
+                True: use the signed number representation;
+                False: use the unsigned number representation;
+                Default: None, it will be inferred automatically according to whether the num is less than 0
+
+        Returns:
+            (Num): The Hardware Number Representation in PyChip
+
+        Example:::
+
+            Dec(1)  -> 1'd1(verilog)
+            Dec(10) -> 4'd10(verilog)
+    """
 
     return Num(num,width,signed,'d')
 
 
 def Bin(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
-    '''
-    返回十进制数字
-    num     : 输入的十进制数字
-    width   : 指定位宽
-    signed  : 是否为有符号数
-    '''
+    """Get the hardware representation of a number in Binary format
+
+        Args:
+            - num (int): The num you want expression in hardware
+            - width (Optional[int], optional):
+
+                The width of the number.
+
+                Default: None, it will be inferred automatically
+
+            - signed (Optional[bool], optional):
+
+                True: use the signed number representation;
+                False: use the unsigned number representation;
+                Default: None, it will be inferred automatically according to whether the num is less than 0
+
+        Returns:
+            (Num): The Hardware Number Representation in PyChip
+
+        Example:::
+
+            Bin(0)  -> 1'b0(verilog)
+            Bin(10) -> 4'b1010(verilog)
+    """
 
     return Num(num,width,signed,'b')
 
 def Hex(num:int,width:Optional[int] = None, signed:Optional[bool] = None):
-    '''
-    返回十进制数字
-    num     : 输入的十进制数字
-    width   : 指定位宽
-    signed  : 是否为有符号数
-    '''
+    """Get the hardware representation of a number in Hexadecimal format
+
+        Args:
+            - num (int): The num you want expression in hardware
+            - width (Optional[int], optional):
+
+                The width of the number.
+
+                Default: None, it will be inferred automatically
+
+            - signed (Optional[bool], optional):
+
+                True: use the signed number representation;
+                False: use the unsigned number representation;
+                Default: None, it will be inferred automatically according to whether the num is less than 0
+
+        Returns:
+            (Num): The Hardware Number Representation in PyChip
+
+        Example:::
+
+            Hex(0)  -> 1'h0(verilog)
+            Hex(16) -> 5'h10000(verilog)
+    """
 
     return Num(num,width,signed,'h')
 
@@ -300,6 +387,24 @@ def connect(if_1:Interface,if_2:Interface):
 
                 break
 
+def repeat(cell:Cell, n:int) -> Cell:
+    """repeat a same cell for n times
+
+        Args:
+
+           - cell: the cell that need to be repeated
+           - n(int): times of repeating the cell
+
+        Example::
+
+            a = wire(2) -> logic[1:0] a  #verilog
+            repeat(a,2) -> {2{a}}        #verilog
+
+            repeat(Bin(2,4),2) -> {2{4'b10}} #verilog
+
+    """
+
+    pass
 
 def AND(i_1:Cell,i_2:Cell) -> Cell:
     return comm_op_wrapper(i_1,i_2,"&&")
