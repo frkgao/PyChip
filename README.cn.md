@@ -180,4 +180,4 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 
 Copyright 2024 gaoxuchao
 
-本项目的分发遵循 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)
+本项目基于[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)中的条款进行分发
