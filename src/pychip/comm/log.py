@@ -395,14 +395,13 @@ def append_log(log:Log):
     向logger表中添加log
     '''
     if PLogger.log_list_capacity >0:
-        # 只有大于logger级别的log才会被加入log列表
         PLogger.log_list.append(log)
-        PLogger.log_list_capacity -=1
-        return 1
     elif PLogger.log_list_capacity == 0:
         ERROR(0,f"Remaining space of log buffer are zero, please check the log num or inc the top parameter [log_capacity]")
 
-    return 0
+    PLogger.log_list_capacity -=1
+
+    return 1
 
 def ADD_DEBUG(no:int,*args):
 
