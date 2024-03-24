@@ -243,6 +243,7 @@ def concat(*args:Tuple[Cell]) -> Cell:
 
     tmp_op_cell = Cell(OperatorNode(","))
     tmp_op_cell.__node__.assign_list = []
+    tmp_op_cell.__node__.op_info = "concat"
 
     for cell in args:
         if isinstance(cell,Cell):

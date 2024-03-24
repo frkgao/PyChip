@@ -290,6 +290,7 @@ def get_reset_branch(obj: Obj, node: WireNode):
     rst_branch.branch_name = "if"
     rst_branch.condition   = OperatorNode("==")
     rst_branch.condition.assign_list = (node.default_rst,RstEdge(node.reset_active_edge))
+    rst_branch.condition.op_info = "=="
     # rst_branch.condition.assign_list[1]._width = node._width
     rst_branch.expression  = node.reset_value
     return rst_branch

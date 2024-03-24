@@ -3,9 +3,10 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
-from typing import Iterable, Literal, Union
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, DefaultZero
 from copy import deepcopy
+from typing import Iterable, Literal, Union
+
+from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, DefaultZero
 from pychip.comm.comm import verilog_pos_sel
 from pychip.frontend.container import Container, Logic, gen_reset_node, get_default_zero
 from pychip.backend.node import ZeroNode, vector_equal_check
@@ -16,14 +17,14 @@ from pychip.backend.branch import Branch
 
 
 class Vector(Container):
-    '''
-    向量容器
-    '''
-
     def __init__(self, n: int, cell):
-        '''
-        n: num of the cell in vector, an int > 0
-        '''
+        """Get a vector object
+
+        Args:
+           - n (int): num of the cell in vector, must > 0
+           - cell (RealCell | list): the template of the members in the vector
+        """
+
         if n <= 0:
             raise ValueError("n must be a positive number")
         self._Container__vec_len = n
@@ -81,8 +82,7 @@ class Vector(Container):
         elif (type(key) is slice):
             if type(key.start) is int and type(key.stop) is int:
                 sel_list = verilog_pos_sel(key)
-                tmp_vec = Vector(
-                    len(sel_list), [self.__vec__[i] for i in sel_list])
+                tmp_vec = Vector(len(sel_list), [self.__vec__[i] for i in sel_list])
                 tmp_vec.__node__.parent_container = self.__node__
                 tmp_vec.__node__.cell_name = f"[{key.start}:{key.stop}]"
                 return tmp_vec

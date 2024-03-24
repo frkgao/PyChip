@@ -12,7 +12,7 @@ from pychip.comm.log import ERROR, ADD_ERROR
 from pychip.backend.branch import Branch
 
 class BaseCell():
-    __slots__ = ('_BaseCell__node',)
+    __slots__ = ('_BaseCell__node',"__node")
     def __init__(self,node:BaseNode):
         '''
         Cell 基类
@@ -95,6 +95,7 @@ class BaseCell():
 
 def op_comm(self,other,op:str):
     tmp_op_cell = Cell(OperatorNode(op))
+    tmp_op_cell.__node__.op_info = op
     if self.__node__.is_number():
         self.__node__.assign_list = (other.__node__,)
     elif other.__node__.is_number():
@@ -389,7 +390,7 @@ class DefaultZero(Cell):
     def __getitem__(self, key):
         raise Exception("Cannot index a default zero '0")
 
-    def __setitem__(self, key):
+    def __setitem__(self, key,value):
         raise Exception("Cannot index a default zero '0")
 
 class RealCell(Cell):

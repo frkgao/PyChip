@@ -47,7 +47,7 @@ class ModuleMeta(type):
         '''
         拦截类实例的创建
         '''
-        new_module = self.__new__(self)
+        new_module = self.__new__(self,self.__name__,self.__base__,self.__dict__)
         module_filepath = str(Path(getfile(self)).resolve())
         new_module.__pre__(module_filepath)
         self.__init__(new_module,*args, **kwds)

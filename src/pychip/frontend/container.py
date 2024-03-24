@@ -7,7 +7,6 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from types import MethodType
 from typing import Iterable, Literal, List, Optional
-from collections import Iterable as iterable_type
 
 from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroNode
 from pychip.backend.branch import Branch
@@ -34,7 +33,7 @@ class ContainerMeta(type):
         '''
         拦截实例的创建
         '''
-        new_container = self.__new__(self)
+        new_container = self.__new__(self,self.__name__,self.__base__,self.__doc__)
         new_container.__pre__()
         self.__init__(new_container,*args, **kwds)
         new_container.__post__()
@@ -341,7 +340,7 @@ def gen_reset_node(init_list:Iterable[Num]) -> ContainerNode:
     reset_node.cell_name = "Error_ignored_container"
     reset_node.cell_init_completed = True
     for init_value in init_list:
-        if isinstance(init_value, iterable_type):
+        if isinstance(init_value, Iterable):
             reset_node._node_list.append(gen_reset_node(init_value))
         else:
             if isinstance(init_value,NumNode):

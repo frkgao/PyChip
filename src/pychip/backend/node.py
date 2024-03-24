@@ -612,6 +612,10 @@ class OperatorNode(BaseNode):
         '''
         位宽检查
         '''
+
+        if self.op_info is None:
+            raise Exception("illegal operator found")
+
         if self.op_type in ("&", "|", "^"):
             if self.assign_list[0].width != self.assign_list[1].width:
                 WARNING(
@@ -777,9 +781,6 @@ class MemoryNode(WireNode):
     @property
     def width(self) -> int:
         return 0
-
-    def set_inout(self):
-        raise TypeError('Cannot set memory as io port')
 
     def set_input(self):
         raise TypeError('Cannot set memory as io port')
