@@ -176,4 +176,4 @@ Please feel free to send bug reports and feature requests through Issue Tracker.
 
 Copyright 2024 gaoxuchao
 
-PyChip is distributed under the [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)
+PyChip is distributed under the terms of the [LGPL-3.0 license](https://www.gnu.org/licenses/lgpl-3.0.html)
