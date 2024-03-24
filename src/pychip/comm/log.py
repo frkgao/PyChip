@@ -8,7 +8,11 @@ log
 '''
 
 from enum import Enum
-from logging import Formatter, getLogger, FileHandler, StreamHandler
+from logging import Formatter, Handler, getLogger, FileHandler, StreamHandler
+from logging import DEBUG as LOG_DEBUG
+from logging import INFO as LOG_INFO
+from logging import WARNING as LOG_WARNING
+from logging import ERROR as LOG_ERROR
 from typing import List
 
 CHK_FAIL = True
@@ -30,6 +34,26 @@ class Log():
         self.no         = no
         self.args       = args
 
+
+class CountHandler(Handler):
+    def __init__(self):
+        super().__init__()
+        self.debug_cnt = 0
+        self.info_cnt = 0
+        self.warn_cnt = 0
+        self.err_cnt = 0
+
+    def emit(self, record):
+        if record.levelno == LOG_DEBUG:
+            self.debug_cnt +=1
+        elif record.levelno == LOG_INFO:
+            self.info_cnt += 1
+        elif record.levelno == LOG_WARNING:
+            self.warn_cnt += 1
+        elif record.levelno == LOG_ERROR:
+            self.err_cnt += 1
+
+
 class PLogger():
     logger_level            = LogLevel.Info
     log_phase               = "Parse"
@@ -37,6 +61,8 @@ class PLogger():
     log_err_flag            = False       # 是否存在Error
     log_list_capacity       = 2048   # log 最大存储数量
     pyc_logger              = getLogger("PyChip")
+
+    cnt_handler             = CountHandler()
 
     err_cnt                 = 0
     warn_cnt                = 0
@@ -57,6 +83,10 @@ class PLogger():
         st_handler.setLevel(level.value)
         st_handler.setFormatter(cls.formatter)
         cls.pyc_logger.addHandler(st_handler)
+
+        # 设置计数器
+        cls.cnt_handler.setLevel(level.value)
+        cls.pyc_logger.addHandler(cls.cnt_handler)
 
     @classmethod
     def set_filehandler(cls,file_path,level:LogLevel):
@@ -103,20 +133,18 @@ class PLogger():
 
     @classmethod
     def LOG(cls,level,no,msg):
-        if level >= cls.logger_level.value:
-            log_msg = f"{no:0>3}: {msg}"
-            cls.pyc_logger.log(level,log_msg)
-            return 1
-        else:
-            return 0
+        log_msg = f"{no:0>3}: {msg}"
+        cls.pyc_logger.log(level,log_msg)
+        return 1
 
     @classmethod
     def log_statistic(cls):
+
         result_str = f"################# Log Statistic: #################\n" \
-                     f"DEBUG  : {cls.debug_cnt}\n" \
-                     f"INFO   : {cls.info_cnt}\n" \
-                     f"WARNING: {cls.warn_cnt}\n" \
-                     f"ERROR  : {cls.err_cnt}\n"
+                     f"DEBUG  : {cls.cnt_handler.debug_cnt}\n" \
+                     f"INFO   : {cls.cnt_handler.info_cnt}\n" \
+                     f"WARNING: {cls.cnt_handler.warn_cnt}\n" \
+                     f"ERROR  : {cls.cnt_handler.err_cnt}\n"
 
         print(result_str)
 
@@ -366,7 +394,7 @@ def append_log(log:Log):
     '''
     向logger表中添加log
     '''
-    if log.level.value >= PLogger.logger_level.value and PLogger.log_list_capacity >0:
+    if PLogger.log_list_capacity >0:
         # 只有大于logger级别的log才会被加入log列表
         PLogger.log_list.append(log)
         PLogger.log_list_capacity -=1
