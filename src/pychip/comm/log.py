@@ -3,17 +3,14 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
-'''
-log
-'''
 
+from typing import List
 from enum import Enum
 from logging import Formatter, Handler, getLogger, FileHandler, StreamHandler
 from logging import DEBUG as LOG_DEBUG
 from logging import INFO as LOG_INFO
 from logging import WARNING as LOG_WARNING
 from logging import ERROR as LOG_ERROR
-from typing import List
 
 CHK_FAIL = True
 CHK_PASS = False
@@ -379,7 +376,7 @@ def log_config(log_file_path:str = None,log_file_enable:bool = False,level:LogLe
         # 不允许设置太小
         PLogger.log_list_capacity = log_capacity
     else:
-        ERROR(0,f"top parameter [log_capacity] should larger than 10'")
+        ERROR(0,"top parameter [log_capacity] should larger than 10'")
 
     # 设置logging
     PLogger.logging_init(level)
@@ -397,7 +394,7 @@ def append_log(log:Log):
     if PLogger.log_list_capacity >0:
         PLogger.log_list.append(log)
     elif PLogger.log_list_capacity == 0:
-        ERROR(0,f"Remaining space of log buffer are zero, please check the log num or inc the top parameter [log_capacity]")
+        ERROR(0,"Remaining space of log buffer are zero, please check the log num or inc the top parameter [log_capacity]")
 
     PLogger.log_list_capacity -=1
 

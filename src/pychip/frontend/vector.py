@@ -28,7 +28,7 @@ class Vector(Container):
         if n <= 0:
             raise ValueError("n must be a positive number")
         self._Container__vec_len = n
-        if type(cell) is list:  # 创建临时Vector，getitem使用
+        if isinstance(cell,list):  # 创建临时Vector，getitem使用
             self._Container__vec = cell
             for m_cell in cell:
                 self.__add_node_to_list(m_cell)
@@ -74,13 +74,13 @@ class Vector(Container):
     def __getitem__(self, key):
 
         # TODO, 重载索引检查的打印信息，方便调试
-        if type(key) is int:
+        if isinstance(key,int):
             if key >= self.__len__() or key < 0:
                 raise IndexError(f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]")
             else:
                 return self.__vec__[key]
-        elif (type(key) is slice):
-            if type(key.start) is int and type(key.stop) is int:
+        elif isinstance(key,slice):
+            if isinstance(key.start,int) and isinstance(key.stop,int):
                 sel_list = verilog_pos_sel(key)
                 tmp_vec = Vector(len(sel_list), [self.__vec__[i] for i in sel_list])
                 tmp_vec.__node__.parent_container = self.__node__
@@ -102,14 +102,14 @@ class Vector(Container):
             raise TypeError("Illegal Type found in getitem of Vector")
 
     def __setitem__(self, key, value):
-        if type(key) is int:
+        if isinstance(key,int):
             self.__vec__[key] = value
             self.__vec__[key].__node__.as_independent_cell()
-        elif type(key) is slice:
+        elif isinstance(key,slice):
             '''
             对应 v1[m:n] @= v2[m:n] 的场景
             '''
-            if (type(key.start) is int) and (type(key.stop) is int):
+            if isinstance(key.start,int) and isinstance(key.stop,int):
                 sel_list = verilog_pos_sel(key)
                 min_idx = min(sel_list)
                 for i in sel_list:
@@ -130,7 +130,7 @@ class Vector(Container):
                 driver_cell = value[1]
                 if self.__len__() > 0:
                     if type(self.__vec__[0]) == type(driver_cell):
-                        if vector_equal_check(self.__vec__[0].__node__, driver_cell.__node__) == False:
+                        if not vector_equal_check(self.__vec__[0].__node__, driver_cell.__node__):
                             # 只检查第一个元素，如果是mix_vec，则依靠后续的检查
                             ADD_ERROR(
                                 14, self.__vec__[0].__node__, driver_cell.__node__)

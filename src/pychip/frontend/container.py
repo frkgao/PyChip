@@ -12,7 +12,7 @@ from pychip.backend.node import ContainerNode, ResetZero, NumNode, ZeroNode
 from pychip.backend.branch import Branch
 from pychip.comm.comm import EvalMember, width_type_check
 from pychip.frontend.base_cell import BaseCell, RealCell
-from pychip.comm.log import ADD_DEBUG, ADD_ERROR, ERROR
+from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.cell import Num, reg_init, reg, Logic
 
 class ContainerMeta(type):
@@ -159,7 +159,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
 
         if isinstance(other,Branch):
             if self._branch_check(other._tree_node.leaf_node_list):
-                if self.__node__.independent_flag == False:
+                if not self.__node__.independent_flag:
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
@@ -172,7 +172,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
                 return self
         elif isinstance(other.__node__,ContainerNode) or (other.__node__ is ZeroNode):
             if self._assign_check(other):
-                if self.__node__.independent_flag == False:
+                if not self.__node__.independent_flag:
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
@@ -221,7 +221,7 @@ class Container(BaseCell,metaclass = ContainerMeta):
     def __convert_to_reg(self,has_reset:bool):
         self.set_clock      = MethodType(set_clock,self)
         self.set_clock_edge = MethodType(set_clock_edge,self)
-        if has_reset == True:
+        if has_reset:
             self.set_reset      = MethodType(set_reset,self)
             self.set_reset_edge = MethodType(set_reset_edge,self)
             # self.set_reset_value= MethodType(set_reset_value,self)

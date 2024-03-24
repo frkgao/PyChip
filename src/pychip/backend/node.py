@@ -138,10 +138,10 @@ class WireNode(BaseNode):
             self.parent_container.set_user_tmp_node(obj)
 
     def init_all_user_tmp_var(self, obj:Obj, input_scan_flag: bool = False):
-        if self.cell_init_completed == False:
+        if not self.cell_init_completed:
             # 可能存在循环，根据Flag终止递归
             self.cell_init_completed = True
-            if self.is_tmp_cell == True:
+            if self.is_tmp_cell:
                 # 用户定义的临时变量，设置该临时变量
                 self.set_user_tmp_node(obj)
             if self.assign_list is not None:
@@ -150,11 +150,11 @@ class WireNode(BaseNode):
                     if node is self:
                         continue
                     # 寻找可能的子模块
-                    if (node.get_parent_module() is not None) and node.have_same_parent_module(obj) == False:
+                    if (node.get_parent_module() is not None) and (not node.have_same_parent_module(obj)):
                         # diver_node的父模块非本模块且不为空，则一定是子模块
                         if node.is_output():
                             # 此时driver_node的类型必须为Output
-                            if node.get_parent_module().obj_found_flag == False:
+                            if not node.get_parent_module().obj_found_flag:
                                 # obj还没有被发现，说明是临时变量
                                 node.get_parent_module().obj_found_flag = True
                                 # 将该模块加入子模块列表中
@@ -362,7 +362,7 @@ class ContainerNode(RegNode):
             return None
         else:
             tmp_list = []
-            tmp_list.extend((node.get_dependent_node for node in self._node_list if node.independent_flag == False))
+            tmp_list.extend((node.get_dependent_node for node in self._node_list if not node.independent_flag))
             return filter(lambda x:x is not None,tmp_list)
 
     @property
@@ -643,7 +643,7 @@ class OperatorNode(BaseNode):
                 node.width_check_start(obj)
 
     def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
-        if self.cell_init_completed == False:
+        if not self.cell_init_completed:
             # 可能存在循环，根据Flag终止递归
             self.cell_init_completed = True
             for node in self.assign_list:
@@ -696,14 +696,10 @@ class NumNode(BaseNode):
         tmp_str = format(self.value, tmp_base)
         sign = ""
         sign_flag = ""
-        # padding_str = "0"
-        # display_width = len(format(2**self.width-1,tmp_base))
         if self.signed:
-            padding_str = tmp_str[0]
             sign_flag = "s"
             if self.value < 0:
                 sign = "-"
-        # padding_str = (display_width - len(tmp_str)) * padding_str
         self.name_cache = f"{sign}{str(self.width)}'{sign_flag}{self.base}{tmp_str}"
         return self.name_cache
 

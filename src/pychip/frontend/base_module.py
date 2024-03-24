@@ -90,7 +90,7 @@ class BaseModule(metaclass = ModuleMeta):
         '''
         cls_name = cls.__name__
 
-        if cls.__module_no_dic.__contains__(cls_name) == False:
+        if not cls.__module_no_dic.__contains__(cls_name):
             cls.__module_no_dic[cls_name] = []
 
         return cls.__module_no_dic[cls_name]
@@ -193,9 +193,9 @@ class ModuleVector():
         return self.__m_len
 
     def __getitem__(self,key):
-        if type(key) is int:
+        if isinstance(key,int):
             return self._m_vec[key]
-        elif type(key) is float:
+        elif isinstance(key,float):
             return self._m_vec[int(key)]
         else:
             raise TypeError("can only index the ModuleVector with a number")
@@ -212,11 +212,11 @@ class ModuleVector():
             raise StopIteration()
 
 def m_replicate(member:BaseModule,number:int) -> ModuleVector:
-    if type(number) is int:
+    if isinstance(number,int):
         if number <= 0:
             raise ValueError("arg:number for func[m_replicate] must be positive")
         return ModuleVector([deepcopy(member) for _ in range(number)])
-    elif type(number) is float:
+    elif isinstance(number,float):
         if number <= 0:
             raise ValueError("arg:number for func[m_replicate] must be positive")
         return ModuleVector([deepcopy(member) for _ in range(int(number))])
@@ -266,7 +266,7 @@ class BBParameter():
 
     @property
     def value(self) -> str:
-        if type(self._value) is int:
+        if isinstance(self._value,int):
             return str(self._value)
         else:
             return self._value.get_full_name_in_module()

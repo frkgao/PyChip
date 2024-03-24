@@ -47,9 +47,9 @@ class Memory(BaseCell):
 
     def __getitem__(self, key):
 
-        if type(key) is int:
+        if isinstance(key,int):
             raise IndexError("Cannot use int to index a memory")
-        elif (type(key) is slice) :
+        elif isinstance(key,slice):
             raise IndexError("Cannot use slice to index a memory")
         elif isinstance(key,Cell):
 

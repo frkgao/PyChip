@@ -24,7 +24,7 @@ class Is(BranchTree):
         if cond is None :
             self.condition = None
         elif not (isinstance(cond,(RealCell,Num)) or cond is DefaultZero()):
-            raise TypeError(f"Case list must be Num or RealCell")
+            raise TypeError("Case list must be Num or RealCell")
         else:
             self.condition  = cond.__node__
 
@@ -49,7 +49,7 @@ class Is(BranchTree):
 
     @property
     def is_default(self):
-        return self.condition == None
+        return self.condition is None
 
     def get_right_expression(self,obj,load,tree_level,assign_str):
         '''

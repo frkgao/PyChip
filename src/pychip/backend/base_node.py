@@ -113,7 +113,7 @@ class BaseNode():
             # 位宽已确定
             return self._width
         else:
-            if self.width_gen_done == True:
+            if self.width_gen_done:
                 # 出现循环，复用usr_cell scan的遍历标志
                 return 0
             self.width_gen_done = True

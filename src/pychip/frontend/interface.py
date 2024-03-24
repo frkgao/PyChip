@@ -4,8 +4,6 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
 from pychip.frontend.container import Container
-from pychip.comm.log import ADD_ERROR
-from pychip.comm.comm import EvalMember
 
 
 class Interface(Container):

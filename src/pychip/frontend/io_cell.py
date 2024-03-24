@@ -40,7 +40,7 @@ class InOutCell(Logic):
             self.__node__.assign_list = (other.__node__,)
             self.__node__.as_independent_cell()
         else:
-            ERROR(99,f"A inout cell can only connect with other inout signal")
+            ERROR(99,"A inout cell can only connect with other inout signal")
 
         return None # cannot assign again
 

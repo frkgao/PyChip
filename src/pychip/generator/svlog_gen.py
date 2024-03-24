@@ -18,7 +18,7 @@ def obj_sv_proc(obj: Obj, file_list: List, bb_file_list: List):
         # 必须等子模块都获取完module_no后，父模块才能开始rtl_gen
         for sub_module in obj.son_obj_list:
             obj_sv_proc(sub_module, file_list, bb_file_list)
-        if print_en == True:
+        if print_en:
             rtl_dir, rtl_name = get_file_info(obj.file_path)
             rtl_file_name = obj.module_name + ".sv"
             rtl_full_path = path.join(rtl_dir, rtl_file_name)
@@ -192,7 +192,7 @@ def wire_expression_gen(obj: Obj, node: WireNode):
         return (f"assign {node.get_name_in_module(obj)} = {remove_brackets(node.assign_list[0].get_name_in_module(obj))};\n",)
     else:
         # 存在分支语句
-        branch_expression = [f"always_comb begin\n"]
+        branch_expression = ["always_comb begin\n"]
         if node.assign_list is not None:
             branch_expression.append(
                 f"    {node.get_name_in_module(obj)} = {remove_brackets(node.assign_list[0].get_name_in_module(obj))};\n")
@@ -214,9 +214,9 @@ def condition_branch_gen(obj: Obj, node: Union[WireNode,ContainerNode] , branch_
     branch_list = branch_node.get_right_expression(obj, node, tree_level, assign_type)
     tmp_list = []
     for expression in branch_list:
-        if type(expression) is str:  # just the condition
+        if isinstance(expression,str):  # just the condition
             tmp_list.append(expression)
-        elif type(expression) is int:  # expression, return the branch tree level
+        elif isinstance(expression,int):  # expression, return the branch tree level
             if node.branch_driver.leaf_node_list[branch_idx] is None:
                 branch_expr = ";"
             else:
@@ -411,7 +411,7 @@ def wire_group_gen(obj:Obj,container:ContainerNode,wire_list:List[WireNode]):
         return branch_expression
     else:
         # 存在分支语句
-        branch_expression = [f"always_comb begin\n"]
+        branch_expression = ["always_comb begin\n"]
         if container.assign_list is not None:
             for node in wire_list:
                 node.width_check_start(obj)
@@ -495,9 +495,9 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
     branch_idx = 0
     branch_list = node.branch_driver.get_right_expression(obj,node,0," <= ")
     for expression in branch_list:
-        if type(expression) is str:
+        if isinstance(expression,str):
             branch_expression.append(expression)
-        elif type(expression) is int:
+        elif isinstance(expression,int):
             if node.branch_driver.leaf_node_list[branch_idx] is None:
                 right_val = ";"
             else:

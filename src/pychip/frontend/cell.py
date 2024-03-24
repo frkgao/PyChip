@@ -8,7 +8,6 @@ from pychip.backend.node import WireNode, RegNode, NumNode
 from pychip.comm.comm import width_type_check, ValueWidth
 from pychip.comm.log import ADD_ERROR, ADD_WARNING
 from pychip.frontend.base_cell import RealCell, Cell
-from pychip.comm.log import ADD_ERROR
 
 
 class WireCell(RealCell):
@@ -102,7 +101,7 @@ class Num(Cell):
         # sign Check
         if signed is None:
             self.__node__.signed = (value < 0)
-        elif value < 0 and signed == False:
+        elif value < 0 and (not signed):
             ADD_WARNING(2,self.__node__,value)
             self.__node__.signed = True
         else:

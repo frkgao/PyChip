@@ -5,6 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 
 
+from functools import wraps
 from os import path,makedirs,getcwd
 from typing import Optional, List
 
@@ -261,7 +262,6 @@ def width_type_check(width,cell) ->Optional[int]:
     else:
         raise ValueError(f"the Type of signal must be int or None, error type is {type(width)}")
 
-from functools import wraps
 def singleton(cls):
     '''
     单例类装饰器

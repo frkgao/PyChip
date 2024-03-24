@@ -3,18 +3,12 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
-'''
-语法实现
-包括 FOR,IF,ELSE,ELIF,SWITCH等常用工具
-'''
-
 from typing import Iterable, Optional, Tuple, Union
 
 from pychip.backend.branch import Branch
 from pychip.backend.node import OperatorNode
 from pychip.frontend.base_cell import BaseCell,Cell, comm_op_wrapper, reduce_op
 from pychip.frontend.cell import Num
-from pychip.frontend.container import Container
 from pychip.frontend.interface import Interface
 from pychip.backend.branch import BranchTree
 from pychip.comm.log import ADD_DEBUG
@@ -413,5 +407,5 @@ def AND(i_1:Cell,i_2:Cell) -> Cell:
 def OR(i_1:Cell,i_2:Cell) -> Cell:
     return comm_op_wrapper(i_1,i_2,"||")
 
-def NOT(I:Cell) -> Cell:
-    return reduce_op(I,"!")
+def NOT(In:Cell) -> Cell:
+    return reduce_op(In,"!")

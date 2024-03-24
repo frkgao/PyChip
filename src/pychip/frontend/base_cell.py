@@ -111,7 +111,7 @@ def mon_op_comm(self,op:str,op_num:int,pos:bool = True):
     return tmp_op_cell
 
 def comm_op_wrapper(self,other,op_str:str):
-    if type(other) == int:
+    if isinstance(other,int):
         return mon_op_comm(self,op_str,other,False)
     elif isinstance(other,Cell):
         return op_comm(self,other,op_str)
@@ -119,7 +119,7 @@ def comm_op_wrapper(self,other,op_str:str):
         ADD_ERROR(6,self.__node__,other,op_str)
 
 def right_op_wrapper(self,other,op_str:str):
-    if type(other) == int:
+    if isinstance(other,int):
         return mon_op_comm(self,op_str,other)
     else:
         ADD_ERROR(6,self.__node__,other,op_str)
@@ -406,7 +406,7 @@ class RealCell(Cell):
         '''
 
         if isinstance(other,Branch):
-            if self.__node__.independent_flag == False:
+            if not self.__node__.independent_flag:
                 self.__node__.assign_list = None
                 self.__node__.branch_driver = None
             self.__branch__(other)

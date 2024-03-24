@@ -116,7 +116,7 @@ class Top():
         '''
         默认在Top模块的旁边生成同名filelist
         '''
-        if self.__top_parsed == False:
+        if not self.__top_parsed:
             ERROR(0,"Top module has not been parsed!")
             PLogger.log_statistic_clr()
             return
@@ -163,7 +163,7 @@ class Top():
 
 
     def print_all_module_hierarchy(self):
-        if self.__top_parsed == False:
+        if not self.__top_parsed:
             ERROR(0,"Warning, Top module have not parsed!")
             PLogger.log_statistic_clr()
         self.__virtual_top.son_obj_list[0].print_all_module_hierarchy()
