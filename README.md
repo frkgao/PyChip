@@ -53,8 +53,8 @@ class FIR(Module):
 
         n  = len(coef_table)
 
-        self.z_vec = vector(n,reg_init())
-        self.m_vec = vector(n,wire())
+        self.z_vec = vector(n,logic()).as_reg_init()
+        self.m_vec = vector(n,logic())
 
         self.z_vec[0] @= self.data_in
         for i in range(1,n):
@@ -65,7 +65,6 @@ class FIR(Module):
 
         self.data_out @= self.m_vec.reduce("+")
 
-
 if __name__ == "__main__":
     top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))
 ```
@@ -73,7 +72,7 @@ if __name__ == "__main__":
 2. Run Code
 
 ```
-python /path_to/fir.py
+python /PATH_TO/fir.py
 ```
 
 3. the RTL code you get
@@ -105,7 +104,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         z_vec_0 <= data_in;
     end
 end
-
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         z_vec_1 <= '0;
@@ -114,7 +112,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         z_vec_1 <= z_vec_0;
     end
 end
-
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         z_vec_2 <= '0;
@@ -123,7 +120,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         z_vec_2 <= z_vec_1;
     end
 end
-
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         z_vec_3 <= '0;
@@ -132,7 +128,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         z_vec_3 <= z_vec_2;
     end
 end
-
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         z_vec_4 <= '0;
@@ -141,13 +136,14 @@ always_ff @(posedge clock or negedge reset_n) begin
         z_vec_4 <= z_vec_3;
     end
 end
-
 assign m_vec_0 = z_vec_0 * 3;
 assign m_vec_1 = z_vec_1 * 5;
 assign m_vec_2 = z_vec_2 * 6;
 assign m_vec_3 = z_vec_3 * 8;
 assign m_vec_4 = z_vec_4 * 1;
 assign data_out = (((m_vec_0 + m_vec_1) + m_vec_2) + m_vec_3) + m_vec_4;
+
+
 endmodule
 //End FIR
 ```

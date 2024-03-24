@@ -1,3 +1,8 @@
+'''
+Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
+For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
+'''
+
 from pychip import *
 from pychip.utils import log2
 
@@ -35,7 +40,7 @@ class SyncFifo(Module):
         self.wr_enable = wire()
         self.rd_enable = wire()
 
-        self.wr_enable @=  ~self.full | (self.full & self.fifo_rd) 
+        self.wr_enable @=  ~self.full | (self.full & self.fifo_rd)
 
         self.rd_enable @=  ~self.empty | (self.empty & self.fifo_wr)
 
@@ -65,7 +70,6 @@ class SyncFifo(Module):
 
 
 
-        
+
 if __name__ == "__main__":
     top = Top(log_level=LogLevel.Debug).module_gen(SyncFifo())
-        
