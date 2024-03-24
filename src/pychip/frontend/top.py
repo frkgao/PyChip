@@ -19,20 +19,42 @@ from pychip.generator.gen_config import rtl_engine
 
 class Top():
     def __init__(self,log_file:str = None,log_level:LogLevel = LogLevel.Info,log_capacity:int = 2048):
-        '''
-        初始化Top环境
-        '''
-        # 1 step: Config logger
+        """initialize the PyChip Top execution environment
+
+        Args:
+            - log_file (str, optional): set the file path of the log. Defaults to None(no log file).
+            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged. Defaults to LogLevel.Info.
+            - log_capacity (int, optional): the maximal number of the information that will be logged. Defaults to 2048.
+        """
+
+        # step 0: print logo
+        # this Logo is from https://patorjk.com/
+        logo =r'''*********************************************
+*   ______        _____  _      _           *
+*   | ___ \      /  __ \| |    (_)          *
+*   | |_/ /_   _ | /  \/| |__   _  _ __     *
+*   |  __/| | | || |    |  _ \ | ||  _ \    *
+*   | |   | |_| || \__/\| | | || || |_) |   *
+*   \_|    \__, | \____/|_| |_||_||  __/    *
+*           __/ |                 | |       *
+*          |___/                  |_|       *
+*********************************************'''
+        print(logo)
+
+        # step 1: init env param
+
+        self.__curdir = get_curdir()
+        now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
+
+        ## step 2: Config logger
         log_config(log_file,(log_file is not None),log_level,log_capacity)
 
-        now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
-        INFO(0,f"Start Time: {now_time}")
 
+        # step 3: init file path and log env information
+        PLogger.pyc_logger.info(f"Start Time: {now_time}")
+        PLogger.pyc_logger.info(f"Current work dir: {self.__curdir}")
         self.__top_parsed = False
-
         self.__file_init()
-
-        INFO(0,"Init Top Env")
 
 
     def module_gen(self,top_module:BaseModule,rtl_type:Literal["sv","v"] = "sv"):
@@ -69,11 +91,7 @@ class Top():
         self.__file_list      = []
         self.__bb_file_list   = []
 
-        self.__curdir = get_curdir()
         self.__tmpdir = get_tmp_dir_path()
-
-        INFO(0,"Current work dir: %s"%(self.__curdir))
-
         if(path.exists(self.__tmpdir)):
             self.__rtl_clr(self.__tmpdir)
         else:

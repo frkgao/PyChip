@@ -200,7 +200,7 @@ class PLogger():
         '''
         if node.parent_module is not None:
             parent_module_name = ".".join(node.parent_module.get_full_path)
-            return f"Declear a negative number[{value}] but set the unsigned flag in module:{parent_module_name}"
+            return f"Declare a negative number[{value}] but set the unsigned flag in module:{parent_module_name}"
         else:
             return None
     '''
@@ -316,7 +316,7 @@ class PLogger():
         语法错误, 将cell直接赋值给新的变量
         '''
         module_name = ".".join(node.parent_module.get_full_path)
-        return f"[{node.get_full_name_in_module()}] in [{module_name}] is be decleared repeatedly! You may directly assign a cell to new variable"
+        return f"[{node.get_full_name_in_module()}] in [{module_name}] is be declared repeatedly! You may directly assign a cell to new variable"
 
     @staticmethod
     def error_013(node):

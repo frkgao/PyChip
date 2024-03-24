@@ -138,6 +138,5 @@ class DefaultZeroTest(Module):
         # self.t_vv2 = vector(5,vector(4,logic(1)))
 
 if __name__ == "__main__":
-
-    top = Top().module_gen(DefaultZeroTest())
+    top = Top(log_level=LogLevel.Warning).module_gen(DefaultZeroTest())
 

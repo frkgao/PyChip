@@ -11,8 +11,8 @@ class FIR(Module):
 
         n  = len(coef_table)
 
-        self.z_vec = vector(n,reg_init())
-        self.m_vec = vector(n,wire())
+        self.z_vec = vector(n,logic()).as_reg_init()
+        self.m_vec = vector(n,logic())
 
         self.z_vec[0] @= self.data_in
         for i in range(1,n):
