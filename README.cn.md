@@ -178,16 +178,8 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 
 * 使用过程中如果遇到任何问题，请随时提Issue。目前PyChip处于前期开发阶段，我们欢迎任何建设性的建议。
 
-## 类似项目
+## 许可证
 
-[Chisel](https://chisel.eecs.berkeley.edu/) - Scala
+Copyright 2024 gaoxuchao
 
-[SpinalHDL](https://github.com/SpinalHDL/SpinalHDL) - Scala
-
-[myhdl](https://github.com/myhdl/myhdl) - Python
-
-[PyHCL](https://github.com/scutdig/PyChip-py-hcl) - Python
-
-[PyMTL](https://github.com/pymtl/pymtl3) - Python
-
-...
+本项目的分发遵循 [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)

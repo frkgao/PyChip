@@ -176,14 +176,8 @@ This probably has positive implications for ASIC project management (especially 
 
 Please feel free to send bug reports and feature requests through Issue Tracker. This project is currently under development and it's open to any constructive suggestions.
 
-## Similar Projects
+## License
 
-[Chisel](https://chisel.eecs.berkeley.edu/) - Scala
+Copyright 2024 gaoxuchao
 
-[SpinalHDL](https://github.com/SpinalHDL/SpinalHDL) - Scala
-
-[myhdl](https://github.com/myhdl/myhdl) - Python
-
-[PyHCL](https://github.com/scutdig/PyChip-py-hcl) - Python
-
-[PyMTL](https://github.com/pymtl/pymtl3) - Python
+PyChip is distributed under the [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)

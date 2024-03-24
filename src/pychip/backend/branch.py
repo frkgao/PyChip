@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
 
-from copy import copy, deepcopy
+from copy import copy
 from pychip.backend.tree import Tree
 from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
 from typing import List
