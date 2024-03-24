@@ -53,7 +53,7 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
         if len(obj.output_list) == 0 and len(obj.inout_list) == 0:
             WARNING(8,f"{obj.get_module_name()} doesn't have output port")
         f.writelines(node_list_expression_gen(obj, obj.output_list))
-        f.write(f'endmodule\n//End {obj.get_module_name()}\n')
+        f.write(f'\n\nendmodule\n//End {obj.get_module_name()}\n')
 
 
 def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):
@@ -331,14 +331,14 @@ def reg_expression_gen(obj: Obj, node: RegNode):
         node.branch_driver.branch_name = f"always_ff @{get_active_list(obj,node)}"
         branch_expression.extend(
             condition_branch_gen(obj,node,node.branch_driver," <= "))
-        branch_expression.append("\n")
+        # branch_expression.append("\n")
         return branch_expression
     else:
         if node.branch_driver is None:
             # 无复位寄存器, 没有分支, 一定有直接赋值
             tmp_list = (f"always_ff @{get_active_list(obj,node)} begin\n",
                         f"    {node.get_name_in_module(obj)} <= {remove_brackets(node.assign_list[0].get_name_in_module(obj))};\n",
-                        "end\n\n")
+                        "end\n")
             return tmp_list
         else:
             # 存在分支, 直接赋值已经被处理
@@ -346,7 +346,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             node.branch_driver.branch_name = f"always_ff @{get_active_list(obj,node)}"
             branch_expression.extend(
                 condition_branch_gen(obj,node,node.branch_driver," <= "))
-            branch_expression.append("\n")
+            # branch_expression.append("\n")
             return branch_expression
 
 def container_expression_gen(obj: Obj, node: ContainerNode):
@@ -478,7 +478,7 @@ def reg_init_group_gen(obj:Obj,container:ContainerNode,reg_list:List[RegNode]):
     branch_expression = []
     branch_expression.extend(
         condition_branch_gen(obj,container,container.branch_driver," <= "))
-    branch_expression.append("\n")
+    # branch_expression.append("\n")
     return branch_expression
 
 def memory_expression_gen(obj: Obj, node: MemoryNode):

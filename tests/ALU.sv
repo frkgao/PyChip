@@ -128,7 +128,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         o_data <= 1'b0;
     end
 end
-
 always_comb begin
     iq_comb0_o_data_i = iq_a_i_data_i;
     iq_comb0_o_data_q = iq_a_i_data_q;
@@ -240,7 +239,6 @@ always_ff @(posedge clock or negedge reset_n) begin
         iq_comb2_o_data_data_q <= iq_b_i_data_q;
     end
 end
-
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         iq_comb2_o_data_vld <= '0;
@@ -249,6 +247,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         iq_comb2_o_data_vld <= i_op == 10'b11;
     end
 end
+
 
 endmodule
 //End ALU

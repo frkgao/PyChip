@@ -106,10 +106,23 @@ class Vector(Container):
             self.__vec__[key] = value
             self.__vec__[key].__node__.as_independent_cell()
         elif type(key) is slice:
+            '''
+            对应 v1[m:n] @= v2[m:n] 的场景
+            '''
             if (type(key.start) is int) and (type(key.stop) is int):
-                self.__vec__[key] = value.__vec__[key]
-                for cell in self.__vec__[key]:
-                    cell.__node__.as_independent_cell()
+                sel_list = verilog_pos_sel(key)
+                min_idx = min(sel_list)
+                for i in sel_list:
+                    self.__vec__[i] = value.__vec__[i-min_idx]
+                    self.__vec__[i].__node__.as_independent_cell()
+                    if (assign_node := value.__node__.assign_list) is not None:
+                        self.__vec__[i].__node__.assign_list = (assign_node[0]._node_list[i-min_idx],)
+                    if (branch_driver := value.__node__.branch_driver) is not None:
+                        tmp_branch = branch_driver.replicate()
+                        for j in range(len(tmp_branch.leaf_node_list)):
+                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[i-min_idx]
+                            tmp_branch.leaf_node_list[j] = tmp_leaf_node
+                        self.__vec__[i].__node__.branch_driver = tmp_branch
             else:
                 raise TypeError("Key in slice must be int")
         elif isinstance(key, Cell):

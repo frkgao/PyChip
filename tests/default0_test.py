@@ -74,6 +74,7 @@ class DefaultZeroTest(Module):
 
         self.container_test()
         self.vector_test()
+        self.vector_slice_test()
 
     def container_test(self):
         self.t_c1 = TestContainer()
@@ -96,7 +97,7 @@ class DefaultZeroTest(Module):
         self.t_v2 = vector(3,logic(5)).as_reg_init()
 
         self.t_v3 = vector(2,logic(3))
-        self.t_v4 = vector(2,logic(3)).as_reg()
+        self.t_v4 = vector(4,logic(3)).as_reg()
         self.t_v5 = vector(3,logic(5)).as_reg_init()
 
         #测试直接整体赋值
@@ -111,11 +112,17 @@ class DefaultZeroTest(Module):
                         DefaultZero()
                     )
 
-        self.t_v4 @= If(self.i_2 < Bin(0))(
-                        self.t_v1
-                    ).Else(
-                        DefaultZero()
-                    )
+        self.t_v4[1:0] @= If(self.i_2 < Bin(0))(
+                              self.t_v1
+                          ).Else(
+                              DefaultZero()
+                          )
+
+        self.t_v4[3:2] @= If(self.i_2 > Bin(0))(
+                              self.t_v3
+                          ).Else(
+                              DefaultZero()
+                          )
 
         self.t_v5 @= If(self.i_3 > Bin(0))(
                         self.t_v2
@@ -134,9 +141,57 @@ class DefaultZeroTest(Module):
                         DefaultZero()
                     )
 
-        # self.t_vv1 = vector(5,vector(4,logic(1)))
-        # self.t_vv2 = vector(5,vector(4,logic(1)))
+        self.t_vv1 = vector(2,vector(4,logic(1)))
+        self.t_vv2 = vector(2,vector(4,logic(1)))
+
+        self.t_vv1 @= DefaultZero()
+        self.t_vv2 @= If(self.i_4 + self.i_1 > 0)(
+                        self.t_vv1
+                    ).Else(
+                        DefaultZero()
+                    )
+
+    def vector_slice_test(self):
+        self.t_vs1 = vector(4,logic(3)).as_reg()
+        self.t_vs2 = vector(4,logic(3)).as_reg()
+
+        self.t_vs1[0] @= self.t_v0[0]
+        self.t_vs1[2:1] @= self.t_v1
+        self.t_vs1[3] @= DefaultZero()
+
+        self.tvs3 = vector(4,logic(3)).as_reg_init()
+        self.tvs4 = vector(2,vector(2,logic(3)))
+
+        self.tvs3[1:0] @= If(self.i_1)(
+                            self.t_v0
+                        ).Elif(self.i_2)(
+                            self.t_v1
+                        ).Else(
+                            DefaultZero()
+                        )
+
+        self.tvs3[3:2] @= If(self.i_3)(
+                            self.t_v3
+                        ).Else(
+                            self.t_v2[2:1]
+                        )
+
+        self.tvs4[0] @= If(self.i_5)(
+                            self.tvs3[3:2]
+                        ).Elif(self.i_4)(
+                             self.tvs3[1:0]
+                        ).Else(
+                            DefaultZero()
+                        )
+
+        self.tvs4[1] @= If(self.i_5)(
+                            self.tvs3[1:0]
+                        ).Elif(self.i_4)(
+                             self.tvs3[3:2]
+                        ).Else(
+                            DefaultZero()
+                        )
 
 if __name__ == "__main__":
-    top = Top(log_level=LogLevel.Warning).module_gen(DefaultZeroTest())
+    top = Top().module_gen(DefaultZeroTest())
 

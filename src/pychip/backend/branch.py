@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 '''
 
 
-from copy import copy
+from copy import copy, deepcopy
 from pychip.backend.tree import Tree
 from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
 from typing import List
@@ -90,6 +90,11 @@ class BranchTree(Tree):
             branch_str_list.extend(self.next_sibling.get_right_expression(obj,load,tree_level,assign_str))
 
         return branch_str_list
+
+    def replicate(self):
+        tmp_copy = copy(self)
+        tmp_copy.leaf_node_list = copy(self.leaf_node_list)
+        return tmp_copy
 
 class Branch():
     def __init__(self,node:BranchTree) -> None:

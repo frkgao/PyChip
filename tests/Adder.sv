@@ -14,6 +14,8 @@ always_comb begin
         o_sum = i_a + i_b;
     end
 end
+
+
 endmodule
 //End Adder
 module Adder1(
@@ -32,5 +34,7 @@ always_comb begin
         o_sum = i_a + i_b;
     end
 end
+
+
 endmodule
 //End Adder1
