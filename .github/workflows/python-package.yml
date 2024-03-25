@@ -42,7 +42,7 @@ jobs:
     - name: Build
       run: |
         # stop the build if there are Python syntax errors or undefined names
-        ruff check ./src/pychip
+        python -m build
     
     #  No Test now
     # - name: Test with pytest
