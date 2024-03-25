@@ -6,7 +6,19 @@ name: build
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - "src/pychip/**"
+      - "tests/**"
+      - "setup.py"
+      - "pyproject.toml"
+      - ".github/workflows/build.yml"
   pull_request:
+    paths:
+      - "src/pychip/**"
+      - "tests/**"
+      - "setup.py"
+      - "pyproject.toml"
+      - ".github/workflows/build.yml"
     branches: [ "main" ]
 
 jobs:
