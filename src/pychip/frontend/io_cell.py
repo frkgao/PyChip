@@ -1,21 +1,20 @@
-'''
+"""
 Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
-'''
+"""
 
+from typing import NewType, Optional
 
-from typing import Optional, NewType
-
-from pychip.frontend.cell import  Logic, Num, reg, reg_init
 from pychip.comm.comm import width_type_check
 from pychip.comm.log import ERROR
+from pychip.frontend.cell import Logic, Num, reg, reg_init
 
 
 class OutputCell(Logic):
     def __init__(self):
-        '''
-            Output 基类
-        '''
+        """
+        Output 基类
+        """
         super().__init__()
         self.__node__.set_output()
 
@@ -29,23 +28,26 @@ class OutputCell(Logic):
         tmp_cell.__node__.set_output()
         return tmp_cell
 
+
 class InOutCell(Logic):
     def __init__(self):
         super().__init__()
         self.__node__.set_inout()
 
-    def __imatmul__(self,other):
+    def __imatmul__(self, other):
         # 禁止赋值
-        if isinstance(other,InOutCell):
+        if isinstance(other, InOutCell):
             self.__node__.assign_list = (other.__node__,)
             self.__node__.as_independent_cell()
         else:
-            ERROR(99,"A inout cell can only connect with other inout signal")
+            ERROR(99, "A inout cell can only connect with other inout signal")
 
-        return None # cannot assign again
+        return None  # cannot assign again
 
 
 InputCell = NewType("InputCell", Logic)
+
+
 def Input(width: int) -> InputCell:
     """Get a Input port for a module
 

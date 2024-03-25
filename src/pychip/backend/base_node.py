@@ -1,11 +1,12 @@
-'''
+"""
 Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
-'''
+"""
 
-from enum import Enum
 from abc import abstractmethod
+from enum import Enum
 from typing import Any, Iterable, Optional
+
 
 class NodeType(Enum):
     null = 10_000_000
@@ -16,14 +17,15 @@ class NodeType(Enum):
     memory = 4
     number = 5
 
+
 class IOType(Enum):
-    Null    = 0
-    Input   = 1
-    Output  = 2
-    InOut   = 3
+    Null = 0
+    Input = 1
+    Output = 2
+    InOut = 3
 
-class BaseNode():
 
+class BaseNode:
     __slots__ = (
         "_node_type",
         "assign_list",
@@ -31,7 +33,7 @@ class BaseNode():
         "_width",
         "cell_init_completed",
         "width_check_done",
-        "width_gen_done"
+        "width_gen_done",
     )
 
     def __init__(self) -> None:

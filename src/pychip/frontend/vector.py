@@ -1,19 +1,19 @@
-'''
+"""
 Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
-'''
+"""
 
 from copy import deepcopy
 from typing import Iterable, Literal, Union
 
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, DefaultZero
-from pychip.comm.comm import verilog_pos_sel
-from pychip.frontend.container import Container, Logic, gen_reset_node, get_default_zero
-from pychip.backend.node import ZeroNode, vector_equal_check
-from pychip.frontend.syntax import Case, Is, Dec, If
-from pychip.frontend.case import Default
-from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.backend.branch import Branch
+from pychip.backend.node import ZeroNode, vector_equal_check
+from pychip.comm.comm import verilog_pos_sel
+from pychip.comm.log import ADD_CHECK, ADD_ERROR
+from pychip.frontend.base_cell import BaseCell, Cell, DefaultZero, comm_op_wrapper
+from pychip.frontend.case import Default
+from pychip.frontend.container import Container, Logic, gen_reset_node, get_default_zero
+from pychip.frontend.syntax import Case, Dec, If, Is
 
 
 class Vector(Container):
@@ -28,7 +28,7 @@ class Vector(Container):
         if n <= 0:
             raise ValueError("n must be a positive number")
         self._Container__vec_len = n
-        if isinstance(cell,list):  # 创建临时Vector，getitem使用
+        if isinstance(cell, list):  # 创建临时Vector，getitem使用
             self._Container__vec = cell
             for m_cell in cell:
                 self.__add_node_to_list(m_cell)
@@ -52,7 +52,6 @@ class Vector(Container):
         pass
 
     def _assign_check(self, other) -> bool:
-
         if other is DefaultZero():
             return True
 
@@ -62,25 +61,24 @@ class Vector(Container):
         return vector_equal_check(self.__node__, other.__node__)
 
     def _branch_check(self, other_list) -> bool:
-        i = 0
-        for node in other_list:
+        for i, node in enumerate(other_list):
             if node is ZeroNode:
                 other_list[i] = gen_reset_node(get_default_zero(self))
             elif not vector_equal_check(self.__node__, node):
                 return False
-            i +=1
         return True
 
     def __getitem__(self, key):
-
         # TODO, 重载索引检查的打印信息，方便调试
-        if isinstance(key,int):
+        if isinstance(key, int):
             if key >= self.__len__() or key < 0:
-                raise IndexError(f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]")
+                raise IndexError(
+                    f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]"
+                )
             else:
                 return self.__vec__[key]
-        elif isinstance(key,slice):
-            if isinstance(key.start,int) and isinstance(key.stop,int):
+        elif isinstance(key, slice):
+            if isinstance(key.start, int) and isinstance(key.stop, int):
                 sel_list = verilog_pos_sel(key)
                 tmp_vec = Vector(len(sel_list), [self.__vec__[i] for i in sel_list])
                 tmp_vec.__node__.parent_container = self.__node__
@@ -89,8 +87,10 @@ class Vector(Container):
             else:
                 raise TypeError("Slice Type to Vector is Not Int")
         elif isinstance(key, Cell):
-            case_list = [Is(Dec(i)._set_depend(key)) == self.__vec__[i]
-                         for i in range(self.__len__())]
+            case_list = [
+                Is(Dec(i)._set_depend(key)) == self.__vec__[i]
+                for i in range(self.__len__())
+            ]
             case_list.append(Default == self.__vec__[-1])
             ADD_CHECK(1, self, key.__node__)
             result = Case(key)(*case_list)
@@ -102,25 +102,29 @@ class Vector(Container):
             raise TypeError("Illegal Type found in getitem of Vector")
 
     def __setitem__(self, key, value):
-        if isinstance(key,int):
+        if isinstance(key, int):
             self.__vec__[key] = value
             self.__vec__[key].__node__.as_independent_cell()
-        elif isinstance(key,slice):
-            '''
+        elif isinstance(key, slice):
+            """
             对应 v1[m:n] @= v2[m:n] 的场景
-            '''
-            if isinstance(key.start,int) and isinstance(key.stop,int):
+            """
+            if isinstance(key.start, int) and isinstance(key.stop, int):
                 sel_list = verilog_pos_sel(key)
                 min_idx = min(sel_list)
                 for i in sel_list:
-                    self.__vec__[i] = value.__vec__[i-min_idx]
+                    self.__vec__[i] = value.__vec__[i - min_idx]
                     self.__vec__[i].__node__.as_independent_cell()
                     if (assign_node := value.__node__.assign_list) is not None:
-                        self.__vec__[i].__node__.assign_list = (assign_node[0]._node_list[i-min_idx],)
+                        self.__vec__[i].__node__.assign_list = (
+                            assign_node[0]._node_list[i - min_idx],
+                        )
                     if (branch_driver := value.__node__.branch_driver) is not None:
                         tmp_branch = branch_driver.replicate()
                         for j in range(len(tmp_branch.leaf_node_list)):
-                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[i-min_idx]
+                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[
+                                i - min_idx
+                            ]
                             tmp_branch.leaf_node_list[j] = tmp_leaf_node
                         self.__vec__[i].__node__.branch_driver = tmp_branch
             else:
@@ -130,10 +134,13 @@ class Vector(Container):
                 driver_cell = value[1]
                 if self.__len__() > 0:
                     if type(self.__vec__[0]) == type(driver_cell):
-                        if not vector_equal_check(self.__vec__[0].__node__, driver_cell.__node__):
+                        if not vector_equal_check(
+                            self.__vec__[0].__node__, driver_cell.__node__
+                        ):
                             # 只检查第一个元素，如果是mix_vec，则依靠后续的检查
                             ADD_ERROR(
-                                14, self.__vec__[0].__node__, driver_cell.__node__)
+                                14, self.__vec__[0].__node__, driver_cell.__node__
+                            )
                             return
                     elif isinstance(driver_cell, Branch):
                         # 依靠Container类中的检查
@@ -141,23 +148,19 @@ class Vector(Container):
                     else:
                         ADD_ERROR(7, driver_cell)
 
-                idx = 0
-                for cell in self.__vec__:
+                for i, cell in enumerate(self.__vec__):
                     if isinstance(driver_cell, Branch):
-                        cell @= If(key == Dec(idx)._set_depend(key)
-                                   )(driver_cell.copy())
+                        cell @= If(key == Dec(i)._set_depend(key))(driver_cell.copy())
                     else:
-                        cell @= If(key == Dec(idx)._set_depend(key)
-                                   )(driver_cell)
-                    idx += 1
+                        cell @= If(key == Dec(i)._set_depend(key))(driver_cell)
             else:
                 raise TypeError("Illegal Operator setitem")
 
     def reduce(self, operator: Literal["+", "-", "*", "&", "|", "^"]):
-        '''
+        """
         支持递归操作：+, -, *, &, |, ^
         TODO, 支持任意维度的reduce
-        '''
+        """
 
         if operator in ("+", "-", "*", "&", "|", "^"):
             pass
@@ -172,9 +175,9 @@ class Vector(Container):
 
 
 class MixedVector(Vector):
-    '''
+    """
     混合的向量，每个元素可以不同
-    '''
+    """
 
     def __init__(self, elements: Iterable[BaseCell]):
         self._Container__vec = []
@@ -187,15 +190,19 @@ class MixedVector(Vector):
             self._Container__vec_len += 1
 
 
-def vector(n: int, cell: Union[Logic,Container]):
-    if isinstance(cell,Container):
+def vector(n: int, cell: Union[Logic, Container]):
+    if isinstance(cell, Container):
         if cell._get_init_cnt > 1:
-            raise Exception("Found a container that was be change the type, please check the cell")
-    elif not isinstance(cell,Logic):
-        raise Exception("Found a cell that is not a Logic which is forbidden when initializing the vector")
+            raise Exception(
+                "Found a container that was be change the type, please check the cell"
+            )
+    elif not isinstance(cell, Logic):
+        raise Exception(
+            "Found a cell that is not a Logic which is forbidden when initializing the vector"
+        )
 
     return Vector(n, cell)
 
 
-def mixed_vector(elements: Iterable[Union[Logic,Container]]):
+def mixed_vector(elements: Iterable[Union[Logic, Container]]):
     return MixedVector(elements)

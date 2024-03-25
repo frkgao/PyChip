@@ -1,35 +1,52 @@
-'''
+"""
 Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
-'''
-
-
-
+"""
 
 from copy import copy
-from typing import Literal, List
-from pychip.comm.comm import get_file_info, BB_FLIST_NAME, file_list_parse, get_curdir, get_tmp_dir_path, make_tmp_dir,FLIST_NAME
+from datetime import datetime
 from inspect import getfile
 from os import path, remove
-from pychip.comm.log import INFO, LogLevel, PLogger, log_config, ERROR
+from typing import List, Literal
+
 from pychip.backend.obj import Obj
+from pychip.comm.comm import (
+    BB_FLIST_NAME,
+    FLIST_NAME,
+    file_list_parse,
+    get_curdir,
+    get_file_info,
+    get_tmp_dir_path,
+    make_tmp_dir,
+)
+from pychip.comm.log import ERROR, INFO, LogLevel, PLogger, log_config
 from pychip.frontend.base_module import BaseModule
-from datetime import datetime
 from pychip.generator.gen_config import rtl_engine
 
-class Top():
-    def __init__(self,log_file:str = None,log_level:LogLevel = LogLevel.Info,log_capacity:int = 2048):
+
+class Top:
+    def __init__(
+        self,
+        log_file: str = None,
+        log_level: LogLevel = LogLevel.Info,
+        log_capacity: int = 2048,
+    ):
         """initialize the PyChip Top execution environment
 
         Args:
-            - log_file (str, optional): set the file path of the log. Defaults to None(no log file).
-            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged. Defaults to LogLevel.Info.
-            - log_capacity (int, optional): the maximal number of the information that will be logged. Defaults to 2048.
+            - log_file (str, optional):
+                set the file path of the log. Defaults to None(no log file).
+
+            - log_level (LogLevel, optional):
+                The minimal error level of the information that need to be logged. Defaults to LogLevel.Info.
+
+            - log_capacity (int, optional):
+                the maximal number of the information that will be logged. Defaults to 2048.
         """
 
         # step 0: print logo
         # this Logo is from https://patorjk.com/
-        logo =r'''*********************************************
+        logo = r"""*********************************************
 *   ______        _____  _      _           *
 *   | ___ \      /  __ \| |    (_)          *
 *   | |_/ /_   _ | /  \/| |__   _  _ __     *
@@ -38,7 +55,7 @@ class Top():
 *   \_|    \__, | \____/|_| |_||_||  __/    *
 *           __/ |                 | |       *
 *          |___/                  |_|       *
-*********************************************'''
+*********************************************"""
         print(logo)
 
         # step 1: init env param
@@ -47,8 +64,7 @@ class Top():
         now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
 
         ## step 2: Config logger
-        log_config(log_file,(log_file is not None),log_level,log_capacity)
-
+        log_config(log_file, (log_file is not None), log_level, log_capacity)
 
         # step 3: init file path and log env information
         PLogger.pyc_logger.info(f"Start Time: {now_time}")
@@ -56,8 +72,7 @@ class Top():
         self.__top_parsed = False
         self.__file_init()
 
-
-    def module_gen(self,top_module:BaseModule,rtl_type:Literal["sv","v"] = "sv"):
+    def module_gen(self, top_module: BaseModule, rtl_type: Literal["sv", "v"] = "sv"):
         self.__top_obj_init(top_module)
         PLogger.print_log()
         if PLogger.err_cnt > 0:
@@ -69,11 +84,10 @@ class Top():
         PLogger.log_statistic()
         return self
 
-    def __top_obj_init(self,top_module:BaseModule):
+    def __top_obj_init(self, top_module: BaseModule):
+        self.__virtual_top = Obj("Top", getfile(top_module.__class__))
 
-        self.__virtual_top = Obj("Top",getfile(top_module.__class__))
-
-        #初始化顶层信息
+        # 初始化顶层信息
         self.__top_obj = top_module.__obj__
 
         self.__top_obj.set_obj_name(top_module.__class__.__name__)
@@ -82,88 +96,86 @@ class Top():
 
         self.__virtual_top.son_obj_list.append(self.__top_obj)
 
-        self.__top_file_dir,_ = get_file_info(self.__top_obj.file_path)
+        self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
         # 初始化所有模块层次
         self.__virtual_top.init_hierarchy()
 
-
     def __file_init(self):
-        self.__file_list      = []
-        self.__bb_file_list   = []
+        self.__file_list = []
+        self.__bb_file_list = []
 
         self.__tmpdir = get_tmp_dir_path()
-        if(path.exists(self.__tmpdir)):
+        if path.exists(self.__tmpdir):
             self.__rtl_clr(self.__tmpdir)
         else:
             make_tmp_dir(self.__tmpdir)
 
-    def __file_gen(self,rtl_type:Literal["sv","v"] ):
+    def __file_gen(self, rtl_type: Literal["sv", "v"]):
         # self.__top_obj.gen_obj_rtl(self.file_list,self.bb_file_list)
-        rtl_engine[rtl_type](self.__top_obj,self.__file_list,self.__bb_file_list)
+        rtl_engine[rtl_type](self.__top_obj, self.__file_list, self.__bb_file_list)
 
-        file_list_path    = path.join(self.__tmpdir,FLIST_NAME())
-        bb_file_list_path = path.join(self.__tmpdir,BB_FLIST_NAME())
+        file_list_path = path.join(self.__tmpdir, FLIST_NAME())
+        bb_file_list_path = path.join(self.__tmpdir, BB_FLIST_NAME())
 
-        with open(file_list_path,"w") as f:
-            f.writelines(map(lambda x:x.strip()+"\n",self.__file_list))
+        with open(file_list_path, "w") as f:
+            f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
 
-        if (len(self.__bb_file_list) == 0):
-                return
-        with open(bb_file_list_path,"w") as f:
-            f.writelines(map(lambda x:x.strip()+"\n",self.__bb_file_list))
+        if len(self.__bb_file_list) == 0:
+            return
+        with open(bb_file_list_path, "w") as f:
+            f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
 
     def gen_file_list(self):
-        '''
+        """
         默认在Top模块的旁边生成同名filelist
-        '''
+        """
         if not self.__top_parsed:
-            ERROR(0,"Top module has not been parsed!")
+            ERROR(0, "Top module has not been parsed!")
             PLogger.log_statistic_clr()
             return
 
         flist_name = self.__top_obj.module_name + ".f"
-        file_list_path = path.join(self.__top_file_dir,flist_name)
+        file_list_path = path.join(self.__top_file_dir, flist_name)
 
-        with open(file_list_path,"w") as f:
+        with open(file_list_path, "w") as f:
             f.write("// Design file list\n")
-            f.writelines(map(lambda x:x.strip()+"\n",self.__file_list))
+            f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
             f.write("\n")
-            if (len(self.__bb_file_list) == 0):
+            if len(self.__bb_file_list) == 0:
                 pass
             else:
                 f.write("// B-box file list\n")
-                f.writelines(map(lambda x:x.strip()+"\n",self.__bb_file_list))
+                f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
 
     @property
-    def file_list(self) ->List[str]:
+    def file_list(self) -> List[str]:
         return copy(self.__file_list)
 
     @property
-    def bb_file_list(self) ->List[str]:
+    def bb_file_list(self) -> List[str]:
         return copy(self.__bb_file_list)
 
-    def __rtl_clr(self,dir_path):
-        '''
+    def __rtl_clr(self, dir_path):
+        """
         根据file_list清理历史版本的RTL
-        '''
-        file_list_name = path.join(dir_path,FLIST_NAME())
+        """
+        file_list_name = path.join(dir_path, FLIST_NAME())
         old_file_list = []
 
         if path.exists(file_list_name):
             old_file_list = file_list_parse(file_list_name)
         else:
-            INFO(0,"History file_list not found!")
+            INFO(0, "History file_list not found!")
 
         for f in old_file_list:
             if path.exists(f):
                 remove(f)
-                INFO(0,"Remove History file : %s"%(f))
+                INFO(0, "Remove History file : %s" % (f))
             else:
-                INFO(0,"Warning! RTL_CLR(): Cannot not find file [%s]"%(f))
-
+                INFO(0, "Warning! RTL_CLR(): Cannot not find file [%s]" % (f))
 
     def print_all_module_hierarchy(self):
         if not self.__top_parsed:
-            ERROR(0,"Warning, Top module have not parsed!")
+            ERROR(0, "Warning, Top module have not parsed!")
             PLogger.log_statistic_clr()
         self.__virtual_top.son_obj_list[0].print_all_module_hierarchy()
