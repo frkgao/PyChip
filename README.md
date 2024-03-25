@@ -1,6 +1,6 @@
 # PyChip
 [![build](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml)
-[![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/ruff.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/ruff.yml)
+[![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml)
 
 * [简体中文](README.cn.md) | English
 
