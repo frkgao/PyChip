@@ -1,4 +1,5 @@
 # PyChip
+
 [![build](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml)  [![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml)  [![PyPI - Version](https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue)](https://pypi.org/project/pychip) [![py_version](https://badgen.net/static/python/3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12/blue)](https://www.python.org/downloads/)  [![license](https://badgen.net/badge/license/LGPL-3.0/purple)](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)
 
 * 简体中文 | [English](README.md)
@@ -166,12 +167,6 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 > 1. 主版本号：出现了不兼容的 API 修改
 > 2. 次版本号：新增向下兼容的功能
 > 3. 修订号：新增向下兼容的bug修复
-
-特别地，对于PyChip来说，我们将保证：
-
-* **同一次版本的PyChip生成的RTL代码是一致的**（由Bug导致的错误除外）
-
-这可能对于ASIC项目管理有积极意义（特别是对于sign-off后的代码修改），从而允许我们鼓励用户在项目开发中尽可能使用最新的PyChip版本。
 
 ## 问题和建议
 
