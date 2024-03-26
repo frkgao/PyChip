@@ -49,12 +49,14 @@ jobs:
     - name: Lint with ruff
       run: |
         # stop the build if there are Python syntax errors or undefined names
-        ruff check ./src/pychip
+        ruff check ./src/pychip --output-format=github
 
     - name: Build
       run: |
         # stop the build if there are Python syntax errors or undefined names
         python -m build
+        pip install (Get-ChildItem dist/*.whl)
+        pip show pychip
 
     #  No Test now
     # - name: Test with pytest
