@@ -21,7 +21,16 @@ class WireCell(RealCell):
 
 
 class Logic(WireCell):
-    pass
+
+    def as_reg(self) -> "RegCell":
+        tmp_cell = reg(self.__node__._width)
+        tmp_cell.__node__.set_output()
+        return tmp_cell
+
+    def as_reg_init(self, init: Optional["Num"] = None) -> "RegInitCell":
+        tmp_cell = reg_init(self.__node__._width, init)
+        tmp_cell.__node__.set_output()
+        return tmp_cell
 
 
 class RegCell(WireCell):

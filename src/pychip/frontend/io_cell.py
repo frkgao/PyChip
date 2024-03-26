@@ -3,11 +3,24 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import NewType, Optional
+from typing import Optional
 
 from pychip.comm.comm import width_type_check
 from pychip.comm.log import ERROR
-from pychip.frontend.cell import Logic, Num, reg, reg_init
+from pychip.frontend.cell import Logic
+
+
+class InputCell(Logic):
+    def __init__(self):
+        super().__init__()
+        self.__node__.set_input()
+
+    def as_reg(self):
+        raise Exception("Cannot transform the input port into a reg")
+
+    def as_reg_init(self,init):
+        raise Exception("Cannot transform the input port into a reg")
+
 
 
 class OutputCell(Logic):
@@ -18,18 +31,8 @@ class OutputCell(Logic):
         super().__init__()
         self.__node__.set_output()
 
-    def as_reg(self):
-        tmp_cell = reg(self.__node__._width)
-        tmp_cell.__node__.set_output()
-        return tmp_cell
 
-    def as_reg_init(self, init: Optional[Num] = None):
-        tmp_cell = reg_init(self.__node__._width, init)
-        tmp_cell.__node__.set_output()
-        return tmp_cell
-
-
-class InOutCell(Logic):
+class InOutCell(InputCell):
     def __init__(self):
         super().__init__()
         self.__node__.set_inout()
@@ -43,9 +46,6 @@ class InOutCell(Logic):
             ERROR(99, "A inout cell can only connect with other inout signal")
 
         return None  # cannot assign again
-
-
-InputCell = NewType("InputCell", Logic)
 
 
 def Input(width: int) -> InputCell:
@@ -63,9 +63,8 @@ def Input(width: int) -> InputCell:
         inA = Input(1) -> input logic       inA; # inA is a input wire in verilog
         inB = Input(2) -> input logic [1:0] inB; # inB is a input wire in verilog
     """
-    tmp_cell = Logic()
+    tmp_cell = InputCell()
     tmp_cell.__node__._width = width_type_check(width, tmp_cell)
-    tmp_cell.__node__.set_input()
     return tmp_cell
 
 
