@@ -3,7 +3,7 @@
 
 * [简体中文](README.cn.md) | English
 
-PyChip is a Python-based Hardware Description Language developed to provide ASIC/FPGA designers with an easy-to-use, portable, and highly parameterizable development tool that could reduce design iteration time and code maintenance workload.
+PyChip is a Python-based HDL(Hardware Description Language) developed to provide ASIC/FPGA designers with an easy-to-use, portable, and highly parameterizable development tool that could reduce design iteration time and code maintenance workload.
 
 ## Highlights
 
@@ -18,7 +18,7 @@ PyChip is a Python-based Hardware Description Language developed to provide ASIC
 
 ### Requiremnt
 
-* python version > 3.8
+* python version >= 3.8
 
 ### Install the lastest version through PyPI
 
