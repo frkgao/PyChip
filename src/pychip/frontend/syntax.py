@@ -336,26 +336,6 @@ def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
     return Num(num, width, signed, "h")
 
 
-def Flipped(intf: Interface):
-    """
-    翻转接口中所有Cell的方向
-    注意!!! container/interface 本身的io方向不需要修改
-
-    """
-    intf._flip()
-
-    for cell in intf:
-        if cell.is_input:
-            cell.as_output()
-        elif cell.is_output:
-            cell.as_input()
-        else:
-            # TODO
-            raise Exception("cannot flip a internal signal")
-
-    return intf
-
-
 def connect(if_1: Interface, if_2: Interface):
     """
     连接两个模块的接口，自动判断方向, 并连接。

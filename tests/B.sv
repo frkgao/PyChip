@@ -15,9 +15,10 @@ always_ff @(posedge clock ) begin
         r1 <= io_a_if_o_a;
     end
 end
-
 assign io_a_if_i_a = 4'b100001;
 assign io_a_if_i_b = 4'b10;
 assign io_data_out = r1 << 2;
+
+
 endmodule
 //End B

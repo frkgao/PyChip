@@ -15,8 +15,28 @@ class Interface(Container):
         super().__post__()
         self.__flipped = False
 
-    def _flip(self):
+
+    def flipped(self):
+        """return a interface that the direction of all members are flipped
+
+        Returns:
+            Interface: the new interface
+        """
+
+        if self.__flipped:
+            raise Exception("a interface cannot be flipped twice!")
+
         self.__flipped = not self.__flipped
+        for cell in self:
+            if cell.is_input:
+                cell.as_output()
+            elif cell.is_output:
+                cell.as_input()
+            else:
+                # TODO
+                raise Exception("cannot flip a internal signal")
+
+        return self
 
     # def __io_check(self):
     #

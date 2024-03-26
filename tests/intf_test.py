@@ -6,11 +6,11 @@ class A_IF(Interface):
     def __init__(self, width = 4):
         self.i_a = Input(width)
         self.i_b = Input(width)
-        self.o_a = Output(width)
+        self.o_a = Output(width).as_reg_init()
 
 class B_IF(Interface):
     def __init__(self, width = 4):
-        self.a_if   = Flipped(A_IF(width))
+        self.a_if   = A_IF(width).flipped()
         self.enable = Input(1)
         self.data_out = Output()
 

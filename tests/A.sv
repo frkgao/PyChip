@@ -7,6 +7,15 @@ module A(
 );
 
 
-assign io_o_a = io_i_a + io_i_b;
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        io_o_a <= '0;
+    end
+    else begin
+        io_o_a <= io_i_a + io_i_b;
+    end
+end
+
+
 endmodule
 //End A

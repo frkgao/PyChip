@@ -61,6 +61,7 @@ class WireNode(BaseNode):
 
     def set_input(self):
         self.io_type = IOType.Input
+        self._node_type = NodeType.wire
         self.cell_init_completed = True
 
     def set_output(self):
