@@ -4,6 +4,8 @@ module B(
     output logic [3:0]          io_a_if_i_a,
     output logic [3:0]          io_a_if_i_b,
     input  logic [3:0]          io_a_if_o_a,
+    output logic                io_a_if_i_c_a,
+    output logic                io_a_if_i_c_b,
     input  logic                io_enable,
     output logic [3:0]          io_data_out
 );
@@ -17,6 +19,8 @@ always_ff @(posedge clock ) begin
 end
 assign io_a_if_i_a = 4'b100001;
 assign io_a_if_i_b = 4'b10;
+assign io_a_if_i_c_a = 1'b11;
+assign io_a_if_i_c_b = 1'b100;
 assign io_data_out = r1 << 2;
 
 

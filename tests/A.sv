@@ -3,7 +3,9 @@ module A(
     input  logic                reset_n,
     input  logic [3:0]          io_i_a,
     input  logic [3:0]          io_i_b,
-    output logic [3:0]          io_o_a
+    output logic [3:0]          io_o_a,
+    input  logic                io_i_c_a,
+    input  logic                io_i_c_b
 );
 
 
@@ -12,7 +14,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         io_o_a <= '0;
     end
     else begin
-        io_o_a <= io_i_a + io_i_b;
+        io_o_a <= ((io_i_a + io_i_b) + io_i_c_a) + io_i_c_b;
     end
 end
 

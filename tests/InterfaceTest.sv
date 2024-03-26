@@ -14,11 +14,15 @@ logic                m_a_reset_n;
 logic [3:0]          m_a_io_i_a;
 logic [3:0]          m_a_io_i_b;
 logic [3:0]          m_a_io_o_a;
+logic                m_a_io_i_c_a;
+logic                m_a_io_i_c_b;
 logic                m_b_clock;
 logic                m_b_reset_n;
 logic [3:0]          m_b_io_a_if_i_a;
 logic [3:0]          m_b_io_a_if_i_b;
 logic [3:0]          m_b_io_a_if_o_a;
+logic                m_b_io_a_if_i_c_a;
+logic                m_b_io_a_if_i_c_b;
 logic                m_b_io_enable;
 logic [3:0]          m_b_io_data_out;
 
@@ -29,12 +33,16 @@ assign m_a_clock = clock;
 assign m_a_reset_n = reset_n;
 assign m_a_io_i_a = m_b_io_a_if_i_a;
 assign m_a_io_i_b = m_b_io_a_if_i_b;
+assign m_a_io_i_c_a = m_b_io_a_if_i_c_a;
+assign m_a_io_i_c_b = m_b_io_a_if_i_c_b;
 A m_a(
     .clock                    (m_a_clock),
     .reset_n                  (m_a_reset_n),
     .io_i_a                   (m_a_io_i_a),
     .io_i_b                   (m_a_io_i_b),
-    .io_o_a                   (m_a_io_o_a)
+    .io_o_a                   (m_a_io_o_a),
+    .io_i_c_a                 (m_a_io_i_c_a),
+    .io_i_c_b                 (m_a_io_i_c_b)
 );
 
 assign m_b_clock = clock;
@@ -47,6 +55,8 @@ B m_b(
     .io_a_if_i_a              (m_b_io_a_if_i_a),
     .io_a_if_i_b              (m_b_io_a_if_i_b),
     .io_a_if_o_a              (m_b_io_a_if_o_a),
+    .io_a_if_i_c_a            (m_b_io_a_if_i_c_a),
+    .io_a_if_i_c_b            (m_b_io_a_if_i_c_b),
     .io_enable                (m_b_io_enable),
     .io_data_out              (m_b_io_data_out)
 );

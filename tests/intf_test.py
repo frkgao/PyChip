@@ -2,11 +2,17 @@
 from pychip import *
 
 
+class C_Container(Container):
+    def __init__(self):
+        self.a = logic(1)
+        self.b = logic(1)
+
 class A_IF(Interface):
     def __init__(self, width = 4):
         self.i_a = Input(width)
         self.i_b = Input(width)
         self.o_a = Output(width).as_reg_init()
+        self.i_c = C_Container().as_input()
 
 class B_IF(Interface):
     def __init__(self, width = 4):
@@ -18,7 +24,7 @@ class A(Module):
     def __init__(self, width = 1):
         self.io = A_IF(width)
 
-        self.io.o_a @= self.io.i_a + self.io.i_b
+        self.io.o_a @= self.io.i_a + self.io.i_b + self.io.i_c.a + self.io.i_c.b
 
 class B(Module):
     def __init__(self, width = 1):
@@ -26,6 +32,8 @@ class B(Module):
 
         self.io.a_if.i_a @= Bin(33)
         self.io.a_if.i_b @= Bin(2)
+        self.io.a_if.i_c.a @= Bin(3)
+        self.io.a_if.i_c.b @= Bin(4)
 
         self.r1 = reg(width)
 

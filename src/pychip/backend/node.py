@@ -341,6 +341,7 @@ class ContainerNode(RegNode):
 
     def set_input(self):
         super().set_input()
+        self._node_type = NodeType.container
         for node in self._node_list:
             node.set_input()
 
