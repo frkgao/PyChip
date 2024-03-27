@@ -124,6 +124,9 @@ always_ff @(posedge clock or negedge reset_n) begin
     else if (i_op == 10'b1000) begin
         o_data <= adder_2_o_sum;
     end
+    else if (i_op == 10'd9) begin
+        o_data <= {4{adder_o_sum}};
+    end
     else begin
         o_data <= 1'b0;
     end

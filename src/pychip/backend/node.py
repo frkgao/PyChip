@@ -480,6 +480,8 @@ class OperatorNode(BaseNode):
             return self.bit_mux_gen(obj)
         elif self.op_type == ",":
             return self.concatenate(obj)
+        elif self.op_type == "repeat":
+            return self.repeat(obj)
         elif self.op_type == "reduce":
             return self.Reduce(obj)
         else:
@@ -571,6 +573,13 @@ class OperatorNode(BaseNode):
     def concatenate(self, obj):
         return f"{{{self.bin_op_gen(obj)}}}"
 
+
+    def repeat(self,obj):
+        n = self.op_info[0]
+        cell_name = self.assign_list[0].get_name_in_module(obj)
+        return f"{{{n}{{{cell_name}}}}}"
+
+
     def Reduce(self, obj):
         if self.op_info in ("|", "&", "^", "~", "!"):
             return f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
@@ -640,6 +649,8 @@ class OperatorNode(BaseNode):
                 return ValueWidth(tmp_num, tmp_num < 0)
         elif self.op_type == ",":
             return sum([node.width for node in self.assign_list])
+        elif self.op_type == "repeat":
+            return self.op_info[0] * self.assign_list[0].width
         elif self.op_type == "reduce":
             if self.op_info == "~":
                 return self.assign_list[0].width

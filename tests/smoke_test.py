@@ -63,6 +63,8 @@ class ALU(Module):
                             self.i_a[self.i_b*2:2]
                         ).Elif(self.i_op == Bin(8))(
                             self.adder_2.o_sum
+                        ).Elif(self.i_op == Dec(9))(
+                            repeat(self.adder.o_sum,4)
                         ).Else(
                             Bin(0)
                         )

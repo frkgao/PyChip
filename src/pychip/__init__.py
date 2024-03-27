@@ -34,6 +34,7 @@ from .frontend.syntax import (
     If,
     concat,
     connect,
+    repeat,
 )
 from .frontend.top import Top
 from .frontend.vector import mixed_vector, vector
@@ -72,4 +73,5 @@ __all__ = [
     "DefaultZero",
     "LogLevel",
     "ram",
+    "repeat",
 ]

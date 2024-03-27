@@ -249,6 +249,29 @@ def concat(*args: Tuple[Cell]) -> Cell:
     return tmp_op_cell
 
 
+def repeat(cell: Cell, n: int) -> Cell:
+    """repeat a cell for n times
+
+    Args:
+
+       - cell: the cell that need to be repeated
+       - n(int): times of repeating the cell
+
+    Example::
+
+        a = wire(2) -> logic[1:0] a  #verilog
+        repeat(a,2) -> {2{a}}        #verilog
+
+        repeat(Bin(2,4),2) -> {2{4'b10}} #verilog
+
+    """
+
+    tmp_op_cell = Cell(OperatorNode("repeat"))
+    tmp_op_cell.__node__.assign_list = (cell.__node__,)
+    tmp_op_cell.__node__.op_info = (int(n),)
+    return tmp_op_cell
+
+
 def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
     """Get the hardware representation of a number in Decimal format
 
@@ -366,26 +389,6 @@ def connect(if_1: Interface, if_2: Interface):
                         n2.assign_list = (l1[i],)
 
                 break
-
-
-def repeat(cell: Cell, n: int) -> Cell:
-    """repeat a same cell for n times
-
-    Args:
-
-       - cell: the cell that need to be repeated
-       - n(int): times of repeating the cell
-
-    Example::
-
-        a = wire(2) -> logic[1:0] a  #verilog
-        repeat(a,2) -> {2{a}}        #verilog
-
-        repeat(Bin(2,4),2) -> {2{4'b10}} #verilog
-
-    """
-
-    pass
 
 
 def AND(i_1: Cell, i_2: Cell) -> Cell:
