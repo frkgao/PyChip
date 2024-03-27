@@ -86,14 +86,10 @@ class BaseCell:
             if not self.__node__.branch_driver.have_default_branch:
                 # 不会创造新的driver
                 self.__node__.branch_driver.add_new_branch(other._tree_node.first_child)
-                self.__node__.branch_driver.leaf_node_list.extend(
-                    other._tree_node.first_child.leaf_node_list
-                )
+                self.__node__.branch_driver.leaf_node_list.extend(other._tree_node.first_child.leaf_node_list)
             else:
                 # Error_010，branch有else语句，无法追加新的branch
-                raise ValueError(
-                    "Error_010: Cannot append new branch to an Else branch"
-                )
+                raise ValueError("Error_010: Cannot append new branch to an Else branch")
 
     def __len__(self):
         return 0
@@ -317,20 +313,14 @@ class Cell(BaseCell):
             raise TypeError("Cannot use [] on result of operator!")
 
         if isinstance(key, slice):
-            if isinstance(key.start, (int, float)) and isinstance(
-                key.stop, (int, float)
-            ):
+            if isinstance(key.start, (int, float)) and isinstance(key.stop, (int, float)):
                 # start和stop都是int
                 key_start = key.start if isinstance(key.start, int) else int(key.start)
                 key_stop = key.stop if isinstance(key.stop, int) else int(key.stop)
                 if key.step is not None:
                     # 存在step
-                    if isinstance(
-                        key.step, (int, float)
-                    ):  # stop,start,step必须全部是int
-                        key_step = (
-                            key.step if isinstance(key.step, int) else int(key.step)
-                        )
+                    if isinstance(key.step, (int, float)):  # stop,start,step必须全部是int
+                        key_step = key.step if isinstance(key.step, int) else int(key.step)
                         # 检查step是否合法
                         if (
                             key_step == 0
@@ -347,9 +337,7 @@ class Cell(BaseCell):
 
                             return self.__op_get_step(sel_list)
                     else:
-                        raise TypeError(
-                            "Error type found in step of Slice, step must be int"
-                        )
+                        raise TypeError("Error type found in step of Slice, step must be int")
                 else:
                     # 没有step
                     return self.__op_get_no_step(key_start, key_stop)
@@ -449,11 +437,7 @@ class RealCell(Cell):
         return self
 
     def __match_cell(self, other: Cell):
-        if (
-            other.__node__.is_number()
-            or other.__node__.is_wire()
-            or other.__node__.is_reg()
-        ):
+        if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():
             return self == other
         else:
             raise TypeError("only can compare between cells of number/reg/wire")
@@ -546,4 +530,17 @@ class RealCell(Cell):
         将Cell类型转换为Output类型
         """
         self.__node__.set_output()
+        return self
+
+    def as_signed(self):
+        """declare a singed cell
+
+        Returns:
+            RealCell: the cell declared
+
+        Example::
+
+            a = wire(10).as_signed() -> logic signed [9:0] a # (in verilog)
+        """
+        self.__node__.signed = True
         return self

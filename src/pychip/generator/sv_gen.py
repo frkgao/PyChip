@@ -47,8 +47,7 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
     """
     DEBUG(
         0,
-        "################### RTL Gen, Module Name : %s ###################"
-        % (".".join(obj.get_full_path)),
+        "################### RTL Gen, Module Name : %s ###################" % (".".join(obj.get_full_path)),
     )
     with open(rtl_full_path, file_mode) as f:
         # 生成Module头和IO列表和内部信号列表
@@ -166,8 +165,9 @@ def io_declare(node: WireNode):
         #          but inout type can only be declared in TOP module.")
 
     width_str = f" [{node.width-1}:0]" if node.width > 1 else ""
+    sign_str = f"signed" if node.signed else "      "
     return (
-        f"    {io_str:<7}logic{width_str:<16}{node.get_full_name_in_module()}",
+        f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module()}",
         ",\n",
     )
 
@@ -178,7 +178,8 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
     if node.is_memory():
         return memory_declare(node)
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
-    return (f"logic {width_str:<15}{node.get_name_in_module(obj)};\n",)
+    sign_str = f"signed" if node.signed else "      "
+    return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj)};\n",)
 
 
 def memory_declare(node: WireNode):
@@ -210,23 +211,16 @@ def wire_expression_gen(obj: Obj, node: WireNode):
         )
         return ()
 
-
     if node.branch_driver is None:
         driver_name = remove_brackets(node.assign_list[0].get_name_in_module(obj))
-        return (
-            f"assign {loader_name} = {driver_name};\n",
-        )
+        return (f"assign {loader_name} = {driver_name};\n",)
     else:
         # 存在分支语句
         branch_expression = ["always_comb begin\n"]
         if node.assign_list is not None:
             driver_name = remove_brackets(node.assign_list[0].get_name_in_module(obj))
-            branch_expression.append(
-                f"    {loader_name} = {driver_name};\n"
-            )
-        branch_expression.extend(
-            condition_branch_gen(obj, node, node.branch_driver.first_child, " = ", 1)
-        )
+            branch_expression.append(f"    {loader_name} = {driver_name};\n")
+        branch_expression.extend(condition_branch_gen(obj, node, node.branch_driver.first_child, " = ", 1))
         branch_expression.append("end\n")
         return branch_expression
 
@@ -301,17 +295,13 @@ def get_active_list(obj: Obj, node: WireNode) -> str:
     if node.default_clk is not None:
         clk_name = node.default_clk.get_full_name_in_module()
     else:
-        raise TypeError(
-            f"Cannot find clock for Register: {node.get_full_name_in_module()}"
-        )
+        raise TypeError(f"Cannot find clock for Register: {node.get_full_name_in_module()}")
     clk_edge = "posedge" if node.clk_posedge else "negedge"
     # 生成复位信息
     if node.reset_flag:  # 异步复位
         if node.default_rst is None:
             if obj.default_rst is None:
-                raise TypeError(
-                    f"Cannot find reset for Register{node.get_full_name_in_module()}"
-                )
+                raise TypeError(f"Cannot find reset for Register{node.get_full_name_in_module()}")
             else:
                 rst_name = obj.default_rst.get_full_name_in_module()
         else:
@@ -332,15 +322,11 @@ def get_reset_branch(obj: Obj, node: WireNode):
         node.default_rst = obj.default_rst
     # 存在复位，需要额外添加复位分支
     if node.default_rst is None:
-        raise ValueError(
-            f"Error, Cannot find reset for Register: {node.get_full_name_in_module()}"
-        )
+        raise ValueError(f"Error, Cannot find reset for Register: {node.get_full_name_in_module()}")
     if not node.is_container():
         width = node.width
         if width < ValueWidth(node.reset_value.value, node.reset_value.signed):
-            raise ValueError(
-                f"Reset value of [{node.get_full_name_in_module()}] is larger than num range!"
-            )
+            raise ValueError(f"Reset value of [{node.get_full_name_in_module()}] is larger than num range!")
 
     rst_branch = BranchTree()
     rst_branch.branch_name = "if"
@@ -369,9 +355,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             node.branch_driver.add_default_branch(node.assign_list[0])
             node.branch_driver.leaf_node_list.append(node.assign_list[0])
         else:
-            raise ValueError(
-                "Error! Cannot append new default value to a branch which already has an Else branch"
-            )
+            raise ValueError("Error! Cannot append new default value to a branch which already has an Else branch")
     if node.reset_flag:
         rst_branch = get_reset_branch(obj, node)
         if node.branch_driver is None:
@@ -392,9 +376,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             node.branch_driver.leaf_node_list.insert(0, node.reset_value)
         branch_expression = []
         node.branch_driver.branch_name = f"always_ff @{get_active_list(obj,node)}"
-        branch_expression.extend(
-            condition_branch_gen(obj, node, node.branch_driver, " <= ")
-        )
+        branch_expression.extend(condition_branch_gen(obj, node, node.branch_driver, " <= "))
         # branch_expression.append("\n")
         return branch_expression
     else:
@@ -412,9 +394,7 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             # 存在分支, 直接赋值已经被处理
             branch_expression = []
             node.branch_driver.branch_name = f"always_ff @{get_active_list(obj,node)}"
-            branch_expression.extend(
-                condition_branch_gen(obj, node, node.branch_driver, " <= ")
-            )
+            branch_expression.extend(condition_branch_gen(obj, node, node.branch_driver, " <= "))
             # branch_expression.append("\n")
             return branch_expression
 
@@ -448,19 +428,13 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
                 # wire节点
                 wire_list.append(sub_node)
 
-    if (
-        len(independent_list) == 0
-        and node.assign_list is None
-        and node.branch_driver is None
-    ):
+    if len(independent_list) == 0 and node.assign_list is None and node.branch_driver is None:
         WARNING(
             1,
             f"{obj.file_path}: Cannot find any driver cell for the container'{node.get_name_in_module(obj)}'",
         )
         return ()
-    if len(independent_list) > 0 and (
-        len(wire_list) > 0 or len(reg_list) or len(reg_init_list)
-    ):
+    if len(independent_list) > 0 and (len(wire_list) > 0 or len(reg_list) or len(reg_init_list)):
         # TODO, 完善报错机制，列出那些成员被单独赋值，哪些成员被集体赋值
         ERROR(
             0,
@@ -499,14 +473,8 @@ def wire_group_gen(obj: Obj, container: ContainerNode, wire_list: List[WireNode]
                 node.width_check_start(obj)
                 loader_name = node.get_name_in_module(obj)
                 driver_name = remove_brackets(node.assign_list[0].get_name_in_module(obj))
-                branch_expression.append(
-                    f"    {loader_name} = {driver_name};\n"
-                )
-        branch_expression.extend(
-            condition_branch_gen(
-                obj, container, container.branch_driver.first_child, " = ", 1
-            )
-        )
+                branch_expression.append(f"    {loader_name} = {driver_name};\n")
+        branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver.first_child, " = ", 1))
         branch_expression.append("end\n")
         return branch_expression
 
@@ -532,11 +500,7 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
                 branch_expression.append(
                     f"    {node.get_name_in_module(obj)} <= {node.assign_list[0].get_name_in_module(obj)};\n"
                 )
-        branch_expression.extend(
-            condition_branch_gen(
-                obj, container, container.branch_driver.first_child, " <= ", 1
-            )
-        )
+        branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver.first_child, " <= ", 1))
         branch_expression.append("end\n")
         return branch_expression
 
@@ -574,9 +538,7 @@ def reg_init_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNod
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)
     container.branch_driver.branch_name = f"always_ff @{get_active_list(obj,container)}"
     branch_expression = []
-    branch_expression.extend(
-        condition_branch_gen(obj, container, container.branch_driver, " <= ")
-    )
+    branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver, " <= "))
     # branch_expression.append("\n")
     return branch_expression
 
@@ -603,14 +565,8 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
             if node.branch_driver.leaf_node_list[branch_idx] is None:
                 right_val = ";"
             else:
-                right_val = remove_brackets(
-                    node.branch_driver.leaf_node_list[branch_idx].get_name_in_module(
-                        obj
-                    )
-                )
-            branch_expression.append(
-                f"{' ' * PRINT_TAG_NUM() * expression}{node.mem_addr_name(obj)} <= {right_val};\n"
-            )
+                right_val = remove_brackets(node.branch_driver.leaf_node_list[branch_idx].get_name_in_module(obj))
+            branch_expression.append(f"{' ' * PRINT_TAG_NUM() * expression}{node.mem_addr_name(obj)} <= {right_val};\n")
             branch_idx += 1
         else:
             raise TypeError("Get a wrong Branch node")

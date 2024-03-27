@@ -15,7 +15,6 @@ class Interface(Container):
         super().__post__()
         self.__flipped = False
 
-
     def flipped(self):
         """return a interface that the direction of all members are flipped
 

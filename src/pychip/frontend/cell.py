@@ -21,7 +21,6 @@ class WireCell(RealCell):
 
 
 class Logic(WireCell):
-
     def as_reg(self) -> "RegCell":
         tmp_cell = reg(self.__node__._width)
         tmp_cell.__node__.set_output()
@@ -109,9 +108,7 @@ class Num(Cell):
     硬件Number
     """
 
-    def __init__(
-        self, value: int, width: int = None, signed: bool = None, base: str = "d"
-    ):
+    def __init__(self, value: int, width: int = None, signed: bool = None, base: str = "d"):
         self.__node = NumNode()
         self.__node__.base = base
         self.__node__.signed = signed

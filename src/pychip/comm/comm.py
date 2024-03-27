@@ -263,13 +263,9 @@ def width_type_check(width, cell) -> Optional[int]:
     elif isinstance(width, float) and width > 0:
         return int(width)
     elif isinstance(width, (int, float)):
-        raise ValueError(
-            f"set a minus number[{width}] to width,  width of Cell must be positive!"
-        )
+        raise ValueError(f"set a minus number[{width}] to width,  width of Cell must be positive!")
     else:
-        raise ValueError(
-            f"the Type of signal must be int or None, error type is {type(width)}"
-        )
+        raise ValueError(f"the Type of signal must be int or None, error type is {type(width)}")
 
 
 def singleton(cls):

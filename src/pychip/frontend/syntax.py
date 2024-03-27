@@ -8,7 +8,7 @@ from typing import Iterable, Optional, Tuple, Union
 from pychip.backend.branch import Branch, BranchTree
 from pychip.backend.node import OperatorNode
 from pychip.comm.log import ADD_DEBUG
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, reduce_op
+from pychip.frontend.base_cell import BaseCell, Cell, RealCell, comm_op_wrapper, reduce_op
 from pychip.frontend.case import CaseTree, Is
 from pychip.frontend.cell import Num
 from pychip.frontend.interface import Interface
@@ -119,9 +119,7 @@ def branch_expression(condition, expression: Union[BaseCell, Branch]):
             new_node = expression._tree_node
             new_node.condition = condition
         else:
-            raise ValueError(
-                "Error! Branch_Ctrl() - the root of branch tree is not a fake node"
-            )
+            raise ValueError("Error! Branch_Ctrl() - the root of branch tree is not a fake node")
     elif isinstance(expression, BaseCell):
         # 分支表达式产生的叶子节点
         new_node = BranchTree()
@@ -233,7 +231,7 @@ def concat(*args: Tuple[Cell]) -> Cell:
 
     Example::
 
-        concat(a,b,c) -> {a,b,c}(verilog)
+        concat(a,b,c) -> {a,b,c}  # in verilog
     """
 
     tmp_op_cell = Cell(OperatorNode(","))
@@ -259,16 +257,40 @@ def repeat(cell: Cell, n: int) -> Cell:
 
     Example::
 
-        a = wire(2) -> logic[1:0] a  #verilog
-        repeat(a,2) -> {2{a}}        #verilog
+        a = wire(2) -> logic[1:0] a  # in verilog
+        repeat(a,2) -> {2{a}}        # in verilog
 
-        repeat(Bin(2,4),2) -> {2{4'b10}} #verilog
+        repeat(Bin(2,4),2) -> {2{4'b10}} # in verilog
 
     """
 
     tmp_op_cell = Cell(OperatorNode("repeat"))
     tmp_op_cell.__node__.assign_list = (cell.__node__,)
     tmp_op_cell.__node__.op_info = (int(n),)
+    return tmp_op_cell
+
+
+def signed(cell: RealCell):
+    """transform the cell into the singed format, equal to the $signed() in verilog
+
+    Args:
+        cell (RealCell): the signal transformed
+    """
+    tmp_op_cell = Cell(OperatorNode("sign_op"))
+    tmp_op_cell.__node__.assign_list = (cell.__node__,)
+    tmp_op_cell.__node__.op_info = (True,)
+    return tmp_op_cell
+
+
+def unsigned(cell: RealCell):
+    """transform the cell into the unsigned format, equal to the $unsigned() in verilog
+
+    Args:
+        cell (RealCell): the signal transformed
+    """
+    tmp_op_cell = Cell(OperatorNode("sign_op"))
+    tmp_op_cell.__node__.assign_list = (cell.__node__,)
+    tmp_op_cell.__node__.op_info = (False,)
     return tmp_op_cell
 
 
@@ -294,8 +316,8 @@ def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
 
     Example:::
 
-        Dec(1)  -> 1'd1(verilog)
-        Dec(10) -> 4'd10(verilog)
+        Dec(1)  -> 1'd1  # in verilog
+        Dec(10) -> 4'd10 # in verilog
     """
 
     return Num(num, width, signed, "d")
@@ -323,8 +345,8 @@ def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
 
     Example:::
 
-        Bin(0)  -> 1'b0(verilog)
-        Bin(10) -> 4'b1010(verilog)
+        Bin(0)  -> 1'b0    # in verilog
+        Bin(10) -> 4'b1010 # in verilog
     """
 
     return Num(num, width, signed, "b")
@@ -352,8 +374,8 @@ def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
 
     Example:::
 
-        Hex(0)  -> 1'h0(verilog)
-        Hex(16) -> 5'h10000(verilog)
+        Hex(0)  -> 1'h0     # in verilog
+        Hex(16) -> 5'h10000 # in verilog
     """
 
     return Num(num, width, signed, "h")
@@ -368,9 +390,7 @@ def connect(if_1: Interface, if_2: Interface):
     l2 = if_2.__node__.node_list.copy()
 
     for i in range(len(l1)):
-        if l1[i].is_input() and (
-            l1[i].assign_list is not None or l1[i].branch_driver is not None
-        ):
+        if l1[i].is_input() and (l1[i].assign_list is not None or l1[i].branch_driver is not None):
             # l1是input并且已经存在driver了，直接跳过
             ADD_DEBUG(2, if_1, if_2, l1[i], True)
             continue

@@ -16,20 +16,11 @@ from pychip.frontend.cell import Logic, Num, reg, reg_init
 
 class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
-        if (
-            name != "Container"
-            and name != "Interface"
-            and name != "Vector"
-            and name != "MixedVector"
-        ):
+        if name != "Container" and name != "Interface" and name != "Vector" and name != "MixedVector":
             if "__pre__" in attrs:
-                raise Exception(
-                    f"Cannot override the func '__pre__' in class '{name}' "
-                )
+                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
-                raise Exception(
-                    f"Cannot override the func '__post__' in class '{name}' "
-                )
+                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
 
         return type.__new__(cls, name, base, attrs)
 
@@ -161,9 +152,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
                 ADD_ERROR(4, self, node)
                 return False
             else:
-                other_node_name_lst = tuple(
-                    map(lambda x: x.get_name_in_container(node), node.node_list)
-                )
+                other_node_name_lst = tuple(map(lambda x: x.get_name_in_container(node), node.node_list))
                 if self_node_name_lst != other_node_name_lst:
                     ADD_ERROR(14, self.__node__, node)
                     ADD_DEBUG(1, self.__node__, node)
@@ -198,14 +187,10 @@ class Container(BaseCell, metaclass=ContainerMeta):
                 if other.__node__ is ZeroNode:
                     for i in range(len(self.__node__.node_list)):
                         self.__node__.node_list[i].assign_list = (ResetZero(),)
-                    self.__node__.assign_list = (
-                        gen_reset_node(get_default_zero(self)),
-                    )
+                    self.__node__.assign_list = (gen_reset_node(get_default_zero(self)),)
                     return self
                 for i in range(len(self.__node__.node_list)):
-                    self.__node__.node_list[i].assign_list = (
-                        other.__node__.node_list[i],
-                    )
+                    self.__node__.node_list[i].assign_list = (other.__node__.node_list[i],)
                 self.__node__.assign_list = (other.__node__,)
             else:
                 ADD_ERROR(14, self.__node__, other.__node__)

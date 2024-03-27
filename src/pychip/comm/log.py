@@ -188,12 +188,8 @@ class PLogger:
         loader_name = loader.get_full_name_in_module()
         driver_name = driver.get_full_name_in_module()
 
-        loader_list = "\n".join(
-            map(lambda x: x.get_name_in_container(loader), loader.node_list)
-        )
-        driver_list = "\n".join(
-            map(lambda x: x.get_name_in_container(driver), driver.node_list)
-        )
+        loader_list = "\n".join(map(lambda x: x.get_name_in_container(loader), loader.node_list))
+        driver_list = "\n".join(map(lambda x: x.get_name_in_container(driver), driver.node_list))
 
         return f"DEBUG Container [{loader_name}] in {module_name}:\n \
             cells in {loader_name}:\n{loader_list}\ncells in {driver_name}:\n{driver_list}"

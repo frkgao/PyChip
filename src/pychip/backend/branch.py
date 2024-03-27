@@ -80,20 +80,12 @@ class BranchTree(Tree):
             branch_str_list.append(tree_level + 1)
         elif self.expression is None:
             # 不是叶子节点,递归的遍历所有子节点
-            branch_str_list.extend(
-                self.first_child.get_right_expression(
-                    obj, load, tree_level + 1, assign_str
-                )
-            )
+            branch_str_list.extend(self.first_child.get_right_expression(obj, load, tree_level + 1, assign_str))
         branch_str_list.append(tap_str * tree_level)
         branch_str_list.append("end\n")
         # 启动兄弟节点的遍历
         if self.next_sibling is not None:
-            branch_str_list.extend(
-                self.next_sibling.get_right_expression(
-                    obj, load, tree_level, assign_str
-                )
-            )
+            branch_str_list.extend(self.next_sibling.get_right_expression(obj, load, tree_level, assign_str))
 
         return branch_str_list
 

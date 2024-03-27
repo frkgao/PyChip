@@ -10,9 +10,7 @@ from pychip.comm.log import INFO
 
 
 class Obj:
-    def __init__(
-        self, module_name: str, file_path: str, default_clk=None, default_rst=None
-    ):
+    def __init__(self, module_name: str, file_path: str, default_clk=None, default_rst=None):
         """
         输入：
             module_name : 模块名称，表示模块的类型

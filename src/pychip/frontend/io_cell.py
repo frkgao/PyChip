@@ -18,9 +18,8 @@ class InputCell(Logic):
     def as_reg(self):
         raise Exception("Cannot transform the input port into a reg")
 
-    def as_reg_init(self,init):
+    def as_reg_init(self, init):
         raise Exception("Cannot transform the input port into a reg")
-
 
 
 class OutputCell(Logic):

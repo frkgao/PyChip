@@ -35,6 +35,8 @@ from .frontend.syntax import (
     concat,
     connect,
     repeat,
+    signed,
+    unsigned,
 )
 from .frontend.top import Top
 from .frontend.vector import mixed_vector, vector
@@ -74,4 +76,6 @@ __all__ = [
     "LogLevel",
     "ram",
     "repeat",
+    "signed",
+    "unsigned",
 ]

@@ -111,9 +111,7 @@ class WireNode(BaseNode):
         elif self.parent_container is container:
             return self.cell_name
         else:
-            return "_".join(
-                (self.parent_container.get_name_in_container(container), self.cell_name)
-            )
+            return "_".join((self.parent_container.get_name_in_container(container), self.cell_name))
 
     def get_full_name_in_module(self) -> str:
         """
@@ -123,9 +121,7 @@ class WireNode(BaseNode):
             if self.parent_container is None:
                 self.full_path_in_module = self.cell_name
             else:
-                self.full_path_in_module = "_".join(
-                    [self.parent_container.get_full_name_in_module(), self.cell_name]
-                )
+                self.full_path_in_module = "_".join([self.parent_container.get_full_name_in_module(), self.cell_name])
             return self.full_path_in_module
         else:
             return self.full_path_in_module
@@ -165,9 +161,7 @@ class WireNode(BaseNode):
                     if node is self:
                         continue
                     # 寻找可能的子模块
-                    if (node.get_parent_module() is not None) and (
-                        not node.have_same_parent_module(obj)
-                    ):
+                    if (node.get_parent_module() is not None) and (not node.have_same_parent_module(obj)):
                         # diver_node的父模块非本模块且不为空，则一定是子模块
                         if node.is_output():
                             # 此时driver_node的类型必须为Output
@@ -177,21 +171,14 @@ class WireNode(BaseNode):
                                 # 将该模块加入子模块列表中
                                 tmp_cnt = obj.get_tmp_obj_cnt()
                                 node.get_parent_module().set_obj_name(
-                                    GetUsrTmpModuleName()
-                                    + str(tmp_cnt)
-                                    + "_"
-                                    + node.get_parent_module().module_name
+                                    GetUsrTmpModuleName() + str(tmp_cnt) + "_" + node.get_parent_module().module_name
                                 )
                                 obj.son_obj_list.append(node.get_parent_module())
                                 if input_scan_flag:
                                     # 子模块input检查
-                                    for (
-                                        input_node
-                                    ) in node.get_parent_module().input_list:
+                                    for input_node in node.get_parent_module().input_list:
                                         input_node.cell_init_completed = False
-                                        input_node.init_all_user_tmp_var(
-                                            obj, input_scan_flag
-                                        )
+                                        input_node.init_all_user_tmp_var(obj, input_scan_flag)
                         else:
                             ADD_ERROR(1, self, node, obj)
                         # 子模块的Output一定完成了临时变量的遍历，无需重复
@@ -208,9 +195,7 @@ class WireNode(BaseNode):
 
     def width_gen(self) -> int:
         if self.branch_driver is not None:
-            branch_width = max(
-                map(lambda x: x.width, self.branch_driver.leaf_node_list)
-            )
+            branch_width = max(map(lambda x: x.width, self.branch_driver.leaf_node_list))
         else:
             branch_width = 0
         # 只能有一个driver
@@ -283,10 +268,7 @@ class RegNode(WireNode):
                 and other.default_rst is self.default_rst
             )
         else:
-            return (
-                other.clk_posedge == self.clk_posedge
-                or other.default_clk is self.default_clk
-            )
+            return other.clk_posedge == self.clk_posedge or other.default_clk is self.default_clk
 
     def copy_from_wire(self, other: WireNode) -> "RegNode":
         self.branch_driver = other.branch_driver
@@ -364,11 +346,7 @@ class ContainerNode(RegNode):
         for member in self._node_list:
             if member.io_type == io_type:
                 io_list.append(member)
-            elif (
-                member.is_container()
-                and member._is_io
-                and member.io_type == IOType.Null
-            ):
+            elif member.is_container() and member._is_io and member.io_type == IOType.Null:
                 io_list.extend(member.get_io_unit(io_type))
         return io_list
 
@@ -397,11 +375,7 @@ class ContainerNode(RegNode):
             return None
         else:
             tmp_list = []
-            tmp_list.extend(
-                node.get_dependent_node
-                for node in self._node_list
-                if not node.independent_flag
-            )
+            tmp_list.extend(node.get_dependent_node for node in self._node_list if not node.independent_flag)
             return filter(lambda x: x is not None, tmp_list)
 
     @property
@@ -443,9 +417,7 @@ class ContainerNode(RegNode):
         else:
             for node in self.node_list:
                 if not node.is_io():
-                    ERROR(
-                        99, "TypeError, cannot declare internal cell in interface file"
-                    )
+                    ERROR(99, "TypeError, cannot declare internal cell in interface file")
 
 
 class OperatorNode(BaseNode):
@@ -482,6 +454,8 @@ class OperatorNode(BaseNode):
             return self.concatenate(obj)
         elif self.op_type == "repeat":
             return self.repeat(obj)
+        elif self.op_type == "sign_op":
+            return self.sign_op(obj)
         elif self.op_type == "reduce":
             return self.Reduce(obj)
         else:
@@ -573,12 +547,16 @@ class OperatorNode(BaseNode):
     def concatenate(self, obj):
         return f"{{{self.bin_op_gen(obj)}}}"
 
-
-    def repeat(self,obj):
+    def repeat(self, obj):
         n = self.op_info[0]
         cell_name = self.assign_list[0].get_name_in_module(obj)
         return f"{{{n}{{{cell_name}}}}}"
 
+    def sign_op(self, obj):
+        if self.op_info[0]:
+            return f"$signed({self.assign_list[0].get_name_in_module(obj)})"
+        else:
+            return f"$unsigned({self.assign_list[0].get_name_in_module(obj)})"
 
     def Reduce(self, obj):
         if self.op_info in ("|", "&", "^", "~", "!"):
@@ -662,6 +640,8 @@ class OperatorNode(BaseNode):
                     return clog2(tmp_width)
                 else:
                     return 0
+        elif self.op_type == "sign_op":
+            return self.assign_list[0].width
         else:
             raise TypeError("Illegal operator in width gen")
 
@@ -692,9 +672,7 @@ class OperatorNode(BaseNode):
                     18,
                     f"Slice bit position in expression [{self.get_name_in_module(obj)}] is negative.",
                 )
-        elif self.op_type == "bit_mux" and (
-            2 ** self.assign_list[1].width < self.assign_list[0].width
-        ):
+        elif self.op_type == "bit_mux" and (2 ** self.assign_list[1].width < self.assign_list[0].width):
             WARNING(
                 6,
                 f"width of [{self.assign_list[1].get_name_in_module(obj)}] is {self.assign_list[1].width}, "

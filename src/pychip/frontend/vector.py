@@ -72,9 +72,7 @@ class Vector(Container):
         # TODO, 重载索引检查的打印信息，方便调试
         if isinstance(key, int):
             if key >= self.__len__() or key < 0:
-                raise IndexError(
-                    f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]"
-                )
+                raise IndexError(f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]")
             else:
                 return self.__vec__[key]
         elif isinstance(key, slice):
@@ -87,10 +85,7 @@ class Vector(Container):
             else:
                 raise TypeError("Slice Type to Vector is Not Int")
         elif isinstance(key, Cell):
-            case_list = [
-                Is(Dec(i)._set_depend(key)) == self.__vec__[i]
-                for i in range(self.__len__())
-            ]
+            case_list = [Is(Dec(i)._set_depend(key)) == self.__vec__[i] for i in range(self.__len__())]
             case_list.append(Default == self.__vec__[-1])
             ADD_CHECK(1, self, key.__node__)
             result = Case(key)(*case_list)
@@ -116,15 +111,11 @@ class Vector(Container):
                     self.__vec__[i] = value.__vec__[i - min_idx]
                     self.__vec__[i].__node__.as_independent_cell()
                     if (assign_node := value.__node__.assign_list) is not None:
-                        self.__vec__[i].__node__.assign_list = (
-                            assign_node[0]._node_list[i - min_idx],
-                        )
+                        self.__vec__[i].__node__.assign_list = (assign_node[0]._node_list[i - min_idx],)
                     if (branch_driver := value.__node__.branch_driver) is not None:
                         tmp_branch = branch_driver.replicate()
                         for j in range(len(tmp_branch.leaf_node_list)):
-                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[
-                                i - min_idx
-                            ]
+                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[i - min_idx]
                             tmp_branch.leaf_node_list[j] = tmp_leaf_node
                         self.__vec__[i].__node__.branch_driver = tmp_branch
             else:
@@ -134,13 +125,9 @@ class Vector(Container):
                 driver_cell = value[1]
                 if self.__len__() > 0:
                     if type(self.__vec__[0]) == type(driver_cell):
-                        if not vector_equal_check(
-                            self.__vec__[0].__node__, driver_cell.__node__
-                        ):
+                        if not vector_equal_check(self.__vec__[0].__node__, driver_cell.__node__):
                             # 只检查第一个元素，如果是mix_vec，则依靠后续的检查
-                            ADD_ERROR(
-                                14, self.__vec__[0].__node__, driver_cell.__node__
-                            )
+                            ADD_ERROR(14, self.__vec__[0].__node__, driver_cell.__node__)
                             return
                     elif isinstance(driver_cell, Branch):
                         # 依靠Container类中的检查
@@ -193,13 +180,9 @@ class MixedVector(Vector):
 def vector(n: int, cell: Union[Logic, Container]):
     if isinstance(cell, Container):
         if cell._get_init_cnt > 1:
-            raise Exception(
-                "Found a container that was be change the type, please check the cell"
-            )
+            raise Exception("Found a container that was be change the type, please check the cell")
     elif not isinstance(cell, Logic):
-        raise Exception(
-            "Found a cell that is not a Logic which is forbidden when initializing the vector"
-        )
+        raise Exception("Found a cell that is not a Logic which is forbidden when initializing the vector")
 
     return Vector(n, cell)
 

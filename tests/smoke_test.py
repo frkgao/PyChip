@@ -26,7 +26,7 @@ class ALU(Module):
         self.i_a      = Input(width)
         self.i_b      = Input(width)
         self.i_op     = Input(10)
-        self.o_data   = Output(width).as_reg_init()
+        self.o_data   = Output(width).as_reg_init().as_signed()
         self.iq_a_i   = IQ(16).as_input()
         self.iq_b_i   = IQ(16).as_input()
         self.iq_comb0_o= IQ(16).as_output()
@@ -48,7 +48,7 @@ class ALU(Module):
         self.adder_2.i_c  @= (self.i_op == Bin(1))
 
         self.o_data @=  If(self.i_op <= Bin(1))(
-                            self.adder.o_sum
+                            signed(self.adder.o_sum)
                         ).Elif(self.i_op == Bin(2))(
                             self.i_a * self.i_b
                         ).Elif(self.i_op == Bin(3))(

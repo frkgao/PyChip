@@ -1,36 +1,36 @@
 module ALU(
-    input  logic                clock,
-    input  logic                reset_n,
-    input  logic [31:0]         i_a,
-    input  logic [31:0]         i_b,
-    input  logic [9:0]          i_op,
-    output logic [31:0]         o_data,
-    input  logic [15:0]         iq_a_i_data_i,
-    input  logic [15:0]         iq_a_i_data_q,
-    input  logic [15:0]         iq_b_i_data_i,
-    input  logic [15:0]         iq_b_i_data_q,
-    output logic [15:0]         iq_comb0_o_data_i,
-    output logic [15:0]         iq_comb0_o_data_q,
-    output logic [15:0]         iq_comb1_o_data_data_i,
-    output logic [15:0]         iq_comb1_o_data_data_q,
-    output logic                iq_comb1_o_data_vld,
-    output logic [15:0]         iq_comb2_o_data_data_i,
-    output logic [15:0]         iq_comb2_o_data_data_q,
-    output logic                iq_comb2_o_data_vld
+    input  logic                    clock,
+    input  logic                    reset_n,
+    input  logic         [31:0]     i_a,
+    input  logic         [31:0]     i_b,
+    input  logic         [9:0]      i_op,
+    output logic signed  [31:0]     o_data,
+    input  logic         [15:0]     iq_a_i_data_i,
+    input  logic         [15:0]     iq_a_i_data_q,
+    input  logic         [15:0]     iq_b_i_data_i,
+    input  logic         [15:0]     iq_b_i_data_q,
+    output logic         [15:0]     iq_comb0_o_data_i,
+    output logic         [15:0]     iq_comb0_o_data_q,
+    output logic         [15:0]     iq_comb1_o_data_data_i,
+    output logic         [15:0]     iq_comb1_o_data_data_q,
+    output logic                    iq_comb1_o_data_vld,
+    output logic         [15:0]     iq_comb2_o_data_data_i,
+    output logic         [15:0]     iq_comb2_o_data_data_q,
+    output logic                    iq_comb2_o_data_vld
 );
 
-logic                adder_clock;
-logic                adder_reset_n;
-logic [31:0]         adder_i_a;
-logic [31:0]         adder_i_b;
-logic [31:0]         adder_i_c;
-logic [31:0]         adder_o_sum;
-logic                adder_2_clock;
-logic                adder_2_reset_n;
-logic [15:0]         adder_2_i_a;
-logic [15:0]         adder_2_i_b;
-logic [15:0]         adder_2_i_c;
-logic [15:0]         adder_2_o_sum;
+logic                        adder_clock;
+logic                        adder_reset_n;
+logic        [31:0]          adder_i_a;
+logic        [31:0]          adder_i_b;
+logic        [31:0]          adder_i_c;
+logic        [31:0]          adder_o_sum;
+logic                        adder_2_clock;
+logic                        adder_2_reset_n;
+logic        [15:0]          adder_2_i_a;
+logic        [15:0]          adder_2_i_b;
+logic        [15:0]          adder_2_i_c;
+logic        [15:0]          adder_2_o_sum;
 
 assign adder_clock = clock;
 assign adder_reset_n = reset_n;
@@ -65,7 +65,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         o_data <= '0;
     end
     else if (i_op <= 10'b1) begin
-        o_data <= adder_o_sum;
+        o_data <= $signed(adder_o_sum);
     end
     else if (i_op == 10'b10) begin
         o_data <= i_a * i_b;

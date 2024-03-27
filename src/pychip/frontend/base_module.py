@@ -34,17 +34,11 @@ class ModuleMeta(type):
         if name != "BaseModule" and name != "Module" and name != "BlackBox":
             # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
-                raise Exception(
-                    f"Cannot override the func '__pre__' in class '{name}' "
-                )
+                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
-                raise Exception(
-                    f"Cannot override the func '__post__' in class '{name}' "
-                )
+                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
             if "__obj__" in attrs:
-                raise Exception(
-                    f"Cannot override the func '__obj__' in class '{name}' "
-                )
+                raise Exception(f"Cannot override the func '__obj__' in class '{name}' ")
 
         return type.__new__(cls, name, base, attrs)
 
@@ -259,10 +253,7 @@ class Module(BaseModule):
                 and module.io_list[0].assign_list is None
             ):
                 module.io_list[0].assign_list = (self.__obj__.default_clk,)
-            elif (
-                module.default_clk is not None
-                and module.default_clk.assign_list is None
-            ):
+            elif module.default_clk is not None and module.default_clk.assign_list is None:
                 module.default_clk.assign_list = (self.__obj__.default_clk,)
 
             if (
@@ -271,10 +262,7 @@ class Module(BaseModule):
                 and module.io_list[1].assign_list is None
             ):
                 module.io_list[1].assign_list = (self.__obj__.default_rst,)
-            elif (
-                module.default_rst is not None
-                and module.default_rst.assign_list is None
-            ):
+            elif module.default_rst is not None and module.default_rst.assign_list is None:
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 
@@ -303,9 +291,7 @@ class BlackBox(BaseModule):
     def __post__(self, kwargs, filepath):
         super().__post__(kwargs, filepath)
         if self.__bb_path is None:
-            raise NotImplementedError(
-                f"Must set file path for Block Box: {self.__obj__.module_name}!"
-            )
+            raise NotImplementedError(f"Must set file path for Block Box: {self.__obj__.module_name}!")
         else:
             """
             设置黑盒属性
