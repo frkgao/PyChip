@@ -165,7 +165,7 @@ def io_declare(node: WireNode):
         #          but inout type can only be declared in TOP module.")
 
     width_str = f" [{node.width-1}:0]" if node.width > 1 else ""
-    sign_str = f"signed" if node.signed else "      "
+    sign_str = "signed" if node.signed else "      "
     return (
         f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module()}",
         ",\n",
@@ -178,7 +178,7 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
     if node.is_memory():
         return memory_declare(node)
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
-    sign_str = f"signed" if node.signed else "      "
+    sign_str = "signed" if node.signed else "      "
     return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj)};\n",)
 
 
