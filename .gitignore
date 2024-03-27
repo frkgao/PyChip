@@ -26,7 +26,6 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
-ruff*
 
 # PyInstaller
 #  Usually these files are written by a python script from a template
@@ -68,6 +67,8 @@ instance/
 
 # Scrapy stuff:
 .scrapy
+
+.ruff*
 
 # Sphinx documentation
 docs/_build/
