@@ -15,6 +15,7 @@ from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Num
 from pychip.frontend.io_cell import Input
+from pychip.frontend.vector import MixedVector
 
 
 def map_args2dict(func, *args, **kwargs):
@@ -31,7 +32,11 @@ class ModuleMeta(type):
         """
         拦截类的创建
         """
-        if name != "BaseModule" and name != "Module" and name != "BlackBox":
+        module_classes_reserved = ("BaseModule",
+                                   "Module",
+                                   "BlackBox",
+                                   "Wrapper")
+        if name not in module_classes_reserved:
             # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
                 raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
@@ -97,6 +102,11 @@ class BaseModule(metaclass=ModuleMeta):
         return cls.__module_no_dic[cls_name]
 
     def __init__(self):
+        """The main process of the module, must be overridden
+
+        Raises:
+            NotImplementedError: Module Is NOT Implemented
+        """
         raise NotImplementedError("Module Is NOT Implemented")
 
     def __pre__(self, filepath, clk=None, rst=None):
@@ -113,6 +123,8 @@ class BaseModule(metaclass=ModuleMeta):
             """
             obj_son._input_check(self.__obj__)
 
+        self.__connect_clk_rst()
+
     @property
     def __obj__(self):
         return self.__obj
@@ -128,13 +140,15 @@ class BaseModule(metaclass=ModuleMeta):
         return self
 
     def __init_a_module(self, obj: Obj, name: str):
+        if not self.__obj__.is_wrapper and obj.is_wrapper:
+            raise Exception("Cannot instantiation the wrapper in a normal module")
         obj.set_obj_name(name)  # 只需要设置模块名，层次最后例化
         obj.obj_found_flag = True  # 该模块已经被索引到
         self.__obj__.son_obj_list.append(obj)
 
     def __init_son_obj(self):
         """
-        获取当前对象中类型为BaseModule的成员，初始化并将其obj加入son_obj_list
+        获取当前对象中类型为BaseModule的成员,初始化并将其obj加入son_obj_list
         """
 
         for item in vars(self):
@@ -165,16 +179,34 @@ class BaseModule(metaclass=ModuleMeta):
                     continue
                 elif cell_node.is_container():
                     cell_node.io_check()
+                elif (isinstance(tmp_var,MixedVector) and
+                      (tmp_vec := tmp_var._get_interface_vec) is not None):
+                    # 对于包含interface的MixedVector做特殊处理，
+                    # 将其中的interface加入obj的io_list中
+                    cell_node.cell_name = item
+                    cell_node.parent_module = self.__obj__
+                    for interface in tmp_vec:
+                        self.__obj__.cell_node_list_append(interface.__node__)
+                    continue
                 cell_node.cell_name = item
                 cell_node.parent_module = self.__obj__  # !实际是父模块中的OBJ
                 self.__obj__.cell_node_list_append(cell_node)
         self.__obj__._scan_all_tmp_cell()
 
-    def __mul__(self, other):
-        return m_replicate(self, other)
+    def __connect_clk_rst(self):
+        """
+        给子模块设置默认clk和reset
+        """
+        for module in self.__obj__.son_obj_list:
+            if (self.__obj__.default_clk is not None and
+                module.default_clk is not None and
+                module.default_clk.assign_list is None):
+                module.default_clk.assign_list = (self.__obj__.default_clk,)
 
-    def __rmul__(self, other):
-        return m_replicate(self, other)
+            if (self.__obj__.default_rst is not None and
+                module.default_rst is not None and
+                module.default_rst.assign_list is None):
+                module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 
 class RawModule(BaseModule):
@@ -183,11 +215,20 @@ class RawModule(BaseModule):
 
 class ModuleVector:
     def __init__(self, member_list: List[BaseModule]) -> None:
-        for inst in member_list:
+        module_id_list = []
+        for i,inst in enumerate(member_list):
+            # 检查参数合法性
+            # 必须是BaseModule的子类
+            # 不能是同一个对象例化多次
             if not isinstance(inst, BaseModule):
                 # TODO
                 raise Exception("Illegal module instance")
-        self._m_vec = member_list
+            elif id(inst) in module_id_list:
+                raise Exception("instantiation a same module for many times!")
+            else:
+                module_id_list.append(id(inst))
+
+        self.__m_vec = member_list
         self.__m_len = len(member_list)
 
     def __len__(self):
@@ -195,9 +236,9 @@ class ModuleVector:
 
     def __getitem__(self, key):
         if isinstance(key, int):
-            return self._m_vec[key]
+            return self.__m_vec[key]
         elif isinstance(key, float):
-            return self._m_vec[int(key)]
+            return self.__m_vec[int(key)]
         else:
             raise TypeError("can only index the ModuleVector with a number")
 
@@ -208,22 +249,9 @@ class ModuleVector:
     def __next__(self):
         self.__iter_idx += 1
         if self.__iter_idx < self.__m_len:
-            return self._m_vec[self.__iter_idx]
+            return self.__m_vec[self.__iter_idx]
         else:
             raise StopIteration()
-
-
-def m_replicate(member: BaseModule, number: int) -> ModuleVector:
-    if isinstance(number, int):
-        if number <= 0:
-            raise ValueError("arg:number for func[m_replicate] must be positive")
-        return ModuleVector([deepcopy(member) for _ in range(number)])
-    elif isinstance(number, float):
-        if number <= 0:
-            raise ValueError("arg:number for func[m_replicate] must be positive")
-        return ModuleVector([deepcopy(member) for _ in range(int(number))])
-    else:
-        raise TypeError("arg of number must be a Number")
 
 
 def m_group(module_list: List[BaseModule]):
@@ -231,39 +259,12 @@ def m_group(module_list: List[BaseModule]):
 
 
 class Module(BaseModule):
+    """The module with default clock and reset_n
+    """
     def __pre__(self, filepath):
         self.clock = Input(1)
         self.reset_n = Input(1)
         super().__pre__(filepath, self.clock.__node__, self.reset_n.__node__)
-
-    def __post__(self, kwargs, filepath):
-        super().__post__(kwargs, filepath)
-        self.__connect_clk_rst()
-
-    def __connect_clk_rst(self):
-        """
-        给子模块设置默认clk
-        优先给名为clock和reset_n的信号连接
-        如果没有,则找default clk和reset
-        """
-        for module in self.__obj__.son_obj_list:
-            if (
-                module.io_list[0].cell_name == "clock"
-                and module.io_list[0].is_input()
-                and module.io_list[0].assign_list is None
-            ):
-                module.io_list[0].assign_list = (self.__obj__.default_clk,)
-            elif module.default_clk is not None and module.default_clk.assign_list is None:
-                module.default_clk.assign_list = (self.__obj__.default_clk,)
-
-            if (
-                module.io_list[1].cell_name == "reset_n"
-                and module.io_list[1].is_input()
-                and module.io_list[1].assign_list is None
-            ):
-                module.io_list[1].assign_list = (self.__obj__.default_rst,)
-            elif module.default_rst is not None and module.default_rst.assign_list is None:
-                module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 
 class BBParameter:

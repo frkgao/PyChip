@@ -1,11 +1,11 @@
 module A(
-    input  logic                clock,
-    input  logic                reset_n,
-    input  logic [3:0]          io_i_a,
-    input  logic [3:0]          io_i_b,
-    output logic [3:0]          io_o_a,
-    input  logic                io_i_c_a,
-    input  logic                io_i_c_b
+    input  logic                    clock,
+    input  logic                    reset_n,
+    input  logic         [3:0]      io_i_a,
+    input  logic         [3:0]      io_i_b,
+    output logic         [3:0]      io_o_a,
+    input  logic                    io_i_c_a,
+    input  logic                    io_i_c_b
 );
 
 

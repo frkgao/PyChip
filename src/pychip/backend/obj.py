@@ -10,6 +10,33 @@ from pychip.comm.log import INFO
 
 
 class Obj:
+
+    __slots__ = (
+        "obj_name",
+        "module_name",
+        "file_path",
+        "hierarchy_in_design",
+        "full_path_in_design",
+        "son_obj_list",
+        "internal_node_list",
+        "io_list",
+        "tmp_node_cnt",
+        "tmp_obj_cnt",
+        "obj_found_flag",
+        "args_no",
+        "module_no_list",
+        "module_no",
+        "default_clk",
+        "default_rst",
+        "_input_list",
+        "_output_list",
+        "_inout_list",
+        "rtl_gen_enable",
+        "parameter_list",
+        "top_module",
+        "is_wrapper",
+    )
+
     def __init__(self, module_name: str, file_path: str, default_clk=None, default_rst=None):
         """
         输入：
@@ -41,6 +68,7 @@ class Obj:
         self.parameter_list: Optional[List] = None
 
         self.top_module: bool = False
+        self.is_wrapper: bool = False
 
     def set_obj_name(self, obj_name: str):
         """

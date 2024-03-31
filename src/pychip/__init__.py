@@ -13,7 +13,6 @@ from .frontend.base_module import (
     Module,
     RawModule,
     m_group,
-    m_replicate,
 )
 from .frontend.case import Default, Is
 
@@ -39,6 +38,7 @@ from .frontend.syntax import (
     unsigned,
 )
 from .frontend.top import Top
+from .frontend.wrapper import Wrapper
 from .frontend.vector import mixed_vector, vector
 
 __all__ = [
@@ -67,7 +67,6 @@ __all__ = [
     "BlackBox",
     "BBParameter",
     "Top",
-    "m_replicate",
     "m_group",
     "Interface",
     "Container",
@@ -78,4 +77,5 @@ __all__ = [
     "repeat",
     "signed",
     "unsigned",
+    "Wrapper",
 ]

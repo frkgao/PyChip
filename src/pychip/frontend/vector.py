@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from copy import deepcopy
+from copy import copy, deepcopy
 from typing import Iterable, Literal, Union
 
 from pychip.backend.branch import Branch
@@ -13,6 +13,7 @@ from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell, DefaultZero, comm_op_wrapper
 from pychip.frontend.case import Default
 from pychip.frontend.container import Container, Logic, gen_reset_node, get_default_zero
+from pychip.frontend.interface import Interface
 from pychip.frontend.syntax import Case, Dec, If, Is
 
 
@@ -169,12 +170,33 @@ class MixedVector(Vector):
     def __init__(self, elements: Iterable[BaseCell]):
         self._Container__vec = []
         self._Container__vec_len = 0
+        self.__interface_vec = None
+
+        is_interface_func = lambda x:isinstance(x,Interface)
+        is_interface_vec = map(is_interface_func,elements)
+        if any(is_interface_vec):
+            if all(is_interface_vec):
+                self.__interface_vec = copy(elements)
+            else:
+                raise Exception("Found error when initializing the mixed-vector,\
+                                if there is a interface, \
+                                all elements must be interface")
+
         for ele in elements:
             ele.__node__.cell_name = str(self._Container__vec_len)
             ele.__node__.parent_container = self.__node__
             self._Container__vec.append(ele)
             self.__node__._node_list.append(ele.__node__)
             self._Container__vec_len += 1
+            # 针对interface需要特别处理
+
+            if isinstance(ele,MixedVector) and ele.__interface_vec is not None:
+                # 禁止在多维向量中例化interface
+                raise Exception("Cannot create a multi-dimension vector for interface")
+
+    @property
+    def _get_interface_vec(self):
+        return copy(self.__interface_vec)
 
 
 def vector(n: int, cell: Union[Logic, Container]):

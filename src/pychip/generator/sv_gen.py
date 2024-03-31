@@ -53,22 +53,68 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
         # 生成Module头和IO列表和内部信号列表
         f.writelines(module_begin(obj))
         # 生成cell的表达式
-        f.writelines(node_list_expression_gen(obj, obj.internal_node_list))
+        f.writelines(internal_expression_gen(obj, obj.internal_node_list))
         for sub_module in obj.son_obj_list:
             if len(sub_module.input_list) == 0:
                 WARNING(9, f"{sub_module.get_module_name()} doesn't have input port")
-            f.writelines(node_list_expression_gen(obj, sub_module.input_list))
-            f.writelines(node_list_expression_gen(obj, sub_module.inout_list))
-            f.writelines(sub_module_gen(sub_module))
+            f.writelines(input_expression_gen(obj, sub_module.input_list))
+            f.writelines(input_expression_gen(obj, sub_module.inout_list))
+            f.writelines(sub_module_gen(sub_module,obj))
         if len(obj.output_list) == 0 and len(obj.inout_list) == 0:
             WARNING(8, f"{obj.get_module_name()} doesn't have output port")
-        f.writelines(node_list_expression_gen(obj, obj.output_list))
+        f.writelines(output_expression_gen(obj, obj.output_list))
         f.write(f"\n\nendmodule\n//End {obj.get_module_name()}\n")
 
 
 def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):
     tmp_list = []
     for node in node_list:
+        tmp_list.extend(node_expression_gen(obj, node))
+    return tmp_list
+
+def input_expression_gen(obj: Obj, node_list: List[WireNode]):
+    """生成子模块中input的表达式, obj为父模块
+    """
+    tmp_list = []
+    for node in node_list:
+        if (node.branch_driver is None and
+            isinstance(node.assign_list,tuple) and
+            not node.assign_list[0].is_operator()):
+            # 如果发现driver里只有直接赋值，且赋值的对象是一个普通的cell
+            # 则不需要额外打印assign语句
+            continue
+        tmp_list.extend(node_expression_gen(obj, node))
+    return tmp_list
+
+
+def output_expression_gen(obj: Obj, node_list: List[WireNode]):
+    """生成本模块中output的表达式,obj为本模块
+    """
+    tmp_list = []
+    for node in node_list:
+        # 对于满足下面要求的output来说，可以不生成表达式
+        # 1. 没有branch driver
+        # 2. driver是一个output
+        # 3. driver有且只有一个loader
+        if (node.branch_driver is None and
+            isinstance(node.assign_list,tuple) and
+            node.assign_list[0].is_output() and
+            node.assign_list[0].loaders is not None and
+            len(node.assign_list[0].loaders) == 1):
+            continue
+
+        tmp_list.extend(node_expression_gen(obj, node))
+    return tmp_list
+
+
+def internal_expression_gen(obj: Obj, node_list: List[WireNode]):
+    """生成本模块中internal的表达式,obj为本模块
+    """
+    tmp_list = []
+    for node in node_list:
+        if node.is_container() and node.auto:
+            # 对于自动连线产生的container，不需要生成表达式，可以直接连到output或input
+            continue
         tmp_list.extend(node_expression_gen(obj, node))
     return tmp_list
 
@@ -101,7 +147,7 @@ def module_begin(module: Obj) -> List:
     return wr_list
 
 
-def sub_module_gen(module: Obj) -> List:
+def sub_module_gen(module: Obj, parent_module:Obj) -> List:
     """
     例化子模块
     """
@@ -129,7 +175,7 @@ def sub_module_gen(module: Obj) -> List:
     sub_module_list.append("(\n")
 
     for node in module.io_list:
-        sub_module_list.extend(instance_declare(node))
+        sub_module_list.extend(instance_declare(parent_module,node))
 
     if len(module.io_list) > 0:
         sub_module_list[-1] = "\n"
@@ -177,6 +223,19 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
         return unpack_container_signal(signal_declare, node.node_list, obj)
     if node.is_memory():
         return memory_declare(node)
+
+    # 对于子模块的io来说，如果可以确认其driver和loader为单一cell
+    # 则可以不在上层声明该信号
+    if ((node.is_input() or node.is_inout()) and
+        node.branch_driver is None and
+        isinstance(node.assign_list,tuple) and
+        not node.assign_list[0].is_operator()):
+        return ""
+    elif (node.is_output() and
+          node.loaders is not None and
+          len(node.loaders) == 1):
+        return ""
+
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
     return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj)};\n",)
@@ -187,15 +246,41 @@ def memory_declare(node: WireNode):
     width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
     return (f"logic {width_str:<15}{cell_name} [{node.mem_depth}];\n",)
 
+def io_declare_in_upper_module(obj: Obj,node: WireNode) -> str:
+    if ((node.is_input() or node.is_inout()) and
+        node.branch_driver is None and
+        isinstance(node.assign_list,tuple) and
+        not node.assign_list[0].is_operator()):
 
-def instance_declare(node: WireNode) -> Iterable[str]:
-    if node.is_container():
-        return unpack_container_signal(instance_declare, node.node_list)
+        if node.assign_list[0].get_parent_module() is obj:
+            return (
+                f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_full_name_in_module()})",
+                ",\n",
+            )
+        else:
+            raise Exception("The input driver is not from parent module")
+    elif (node.is_output() and
+          node.loaders is not None and
+          len(node.loaders) == 1):
+        if node.loaders[0].get_parent_module() is obj:
+            return (
+                f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_full_name_in_module()})",
+                ",\n",
+            )
+        else:
+            raise Exception("The output loader is not from parent module")
+
     else:
         return (
             f"    .{node.get_full_name_in_module():<24} ({node.get_name_in_upper_module()})",
             ",\n",
         )
+
+def instance_declare(obj: Obj, node: WireNode) -> Iterable[str]:
+    if node.is_container():
+        return unpack_container_signal(io_declare_in_upper_module, node.node_list,obj)
+    else:
+        return io_declare_in_upper_module(obj,node)
 
 
 def wire_expression_gen(obj: Obj, node: WireNode):

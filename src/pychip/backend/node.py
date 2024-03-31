@@ -29,6 +29,7 @@ class WireNode(BaseNode):
         "parent_module",
         "full_path_in_module",
         "independent_flag",
+        "loaders",
     )
 
     def __init__(self) -> None:
@@ -44,6 +45,7 @@ class WireNode(BaseNode):
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
         self.independent_flag: bool = False  # container生成语句时使用
+        self.loaders = None
 
     def as_independent_cell(self):
         self.independent_flag = True
@@ -138,7 +140,7 @@ class WireNode(BaseNode):
     def set_user_tmp_node(self, obj: Obj):
         """
         在cell遍历过程中初始化tmp_cell
-        如果是container中的cell，则需要递归到root_container中设置
+        如果是container中的cell, 则需要递归到root_container中设置
         """
         if self.parent_container is None:
             tmp_cnt = obj.get_tmp_node_cnt()
@@ -306,14 +308,18 @@ def convert_to_wire(node: WireNode):
 
 
 class ContainerNode(RegNode):
-    __slots__ = ("_node_list", "_is_io", "__flatten_list")
+    __slots__ = (
+                "_node_list",
+                "__flatten_list",
+                "auto",
+    )
 
     def __init__(self) -> None:
         super().__init__()
         self._node_type = NodeType.container
         self._node_list: List[WireNode] = []
-        self._is_io = False
         self.__flatten_list: List[WireNode] = None
+        self.auto = False
 
     def node_list_clear(self):
         if self.__flatten_list is None:
@@ -332,21 +338,24 @@ class ContainerNode(RegNode):
         for node in self._node_list:
             node.set_output()
 
+    def is_interface(self) -> bool:
+        return False
+
     def is_io(self) -> bool:
-        return super().is_io() or self._is_io
+        return super().is_io() or self.is_interface()
 
     def get_io_unit(self, io_type: IOType) -> Iterable[WireNode]:
         if self.io_type == io_type:
             return (self,)
-        elif not self._is_io:
-            # 说明是其它类型的io
+        elif not self.is_interface():
+            # 说明必定是interface
             return ()
-        # 必定是interface
+
         io_list = []
         for member in self._node_list:
             if member.io_type == io_type:
                 io_list.append(member)
-            elif member.is_container() and member._is_io and member.io_type == IOType.Null:
+            elif member.is_container() and member.is_interface() and member.io_type == IOType.Null:
                 io_list.extend(member.get_io_unit(io_type))
         return io_list
 
@@ -418,6 +427,89 @@ class ContainerNode(RegNode):
             for node in self.node_list:
                 if not node.is_io():
                     ERROR(99, "TypeError, cannot declare internal cell in interface file")
+
+    def convert_to_wire(self):
+        new_container = ContainerNode()
+        for member in self._node_list:
+            if not member.is_container():
+                new_member = WireNode()
+            else:
+                new_member = member.convert_to_wire()
+
+            new_member.cell_init_completed = True
+            new_member.cell_name = member.cell_name
+            new_member._width = member._width
+            new_member.parent_container = new_container
+
+            new_container._node_list.append(new_member)
+
+        return new_container
+
+
+class InterfaceNode(ContainerNode):
+
+    __slots__ = (
+                "interface_id",
+                "flipped",
+                "origin",
+                "pair",
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.interface_id : int = 0
+        self.flipped = False
+        self.origin : Optional[InterfaceNode] = None
+        self.pair : Optional[InterfaceNode] = None
+
+    def get_interface_key(self) -> int:
+        return self.interface_id
+
+    def is_interface(self) -> bool:
+        return True
+
+    def interface_connect_check(self,other:"InterfaceNode"):
+        if len(self.node_list) != len(other.node_list):
+            raise Exception("The number of members in interface is different with its pair")
+
+        if not (self.flipped ^ other.flipped):
+            raise Exception("Cannot connect the two interface with same direction")
+
+        local_name_list = map(lambda x : x.get_name_in_container(self),self.node_list)
+        other_name_list = map(lambda x : x.get_name_in_container(other),other.node_list)
+
+        if tuple(local_name_list) != tuple(other_name_list):
+            raise Exception("found 2 interfaces with same type but different members")
+
+    def interface_connect(self,other:"InterfaceNode"):
+        for i,node in enumerate(self.node_list):
+            other_node = other.node_list[i]
+            if node.is_input():
+                node.assign_list = (other_node,)
+                node.as_independent_cell()
+            else:
+                other_node.assign_list = (node,)
+                other_node.as_independent_cell()
+                node.loaders = (other_node,)
+
+    def connect_to_parent_interface(self,other:"InterfaceNode"):
+        """两个相同方向的interface连接, 子模块和顶层之间
+        """
+        for i,node in enumerate(self.node_list):
+            other_node = other.node_list[i]
+            if node.is_input():
+                node.assign_list = (other_node,)
+                node.as_independent_cell()
+            else:
+                other_node.assign_list = (node,)
+                other_node.as_independent_cell()
+                node.loaders = (other_node,)
+
+    def get_origin(self):
+        if self.origin is None:
+            return self
+        else:
+            return self.origin
 
 
 class OperatorNode(BaseNode):

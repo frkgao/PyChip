@@ -1,30 +1,30 @@
 module InterfaceTest(
-    input  logic                clock,
-    input  logic                reset_n,
-    input  logic [31:0]         i_a,
-    input  logic [31:0]         i_b,
-    input  logic [31:0]         i_c
+    input  logic                    clock,
+    input  logic                    reset_n,
+    input  logic         [31:0]     i_a,
+    input  logic         [31:0]     i_b,
+    input  logic         [31:0]     i_c
 );
 
-logic [15:0]         a;
-logic [31:0]         b;
-logic [31:0]         c;
-logic                m_a_clock;
-logic                m_a_reset_n;
-logic [3:0]          m_a_io_i_a;
-logic [3:0]          m_a_io_i_b;
-logic [3:0]          m_a_io_o_a;
-logic                m_a_io_i_c_a;
-logic                m_a_io_i_c_b;
-logic                m_b_clock;
-logic                m_b_reset_n;
-logic [3:0]          m_b_io_a_if_i_a;
-logic [3:0]          m_b_io_a_if_i_b;
-logic [3:0]          m_b_io_a_if_o_a;
-logic                m_b_io_a_if_i_c_a;
-logic                m_b_io_a_if_i_c_b;
-logic                m_b_io_enable;
-logic [3:0]          m_b_io_data_out;
+logic        [15:0]          a;
+logic        [31:0]          b;
+logic        [31:0]          c;
+logic                        m_a_clock;
+logic                        m_a_reset_n;
+logic        [3:0]           m_a_io_i_a;
+logic        [3:0]           m_a_io_i_b;
+logic        [3:0]           m_a_io_o_a;
+logic                        m_a_io_i_c_a;
+logic                        m_a_io_i_c_b;
+logic                        m_b_clock;
+logic                        m_b_reset_n;
+logic        [3:0]           m_b_io_a_if_i_a;
+logic        [3:0]           m_b_io_a_if_i_b;
+logic        [3:0]           m_b_io_a_if_o_a;
+logic                        m_b_io_a_if_i_c_a;
+logic                        m_b_io_a_if_i_c_b;
+logic                        m_b_io_enable;
+logic        [3:0]           m_b_io_data_out;
 
 assign a = i_a + i_b;
 assign b = (((a + i_b) + m_a_io_o_a) + i_c) + i_b;

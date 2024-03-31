@@ -19,41 +19,29 @@ module ALU(
     output logic                    iq_comb2_o_data_vld
 );
 
-logic                        adder_clock;
-logic                        adder_reset_n;
-logic        [31:0]          adder_i_a;
-logic        [31:0]          adder_i_b;
 logic        [31:0]          adder_i_c;
 logic        [31:0]          adder_o_sum;
-logic                        adder_2_clock;
-logic                        adder_2_reset_n;
 logic        [15:0]          adder_2_i_a;
 logic        [15:0]          adder_2_i_b;
 logic        [15:0]          adder_2_i_c;
 logic        [15:0]          adder_2_o_sum;
 
-assign adder_clock = clock;
-assign adder_reset_n = reset_n;
-assign adder_i_a = i_a;
-assign adder_i_b = i_b;
 assign adder_i_c = i_op == 10'b1;
 Adder adder(
-    .clock                    (adder_clock),
-    .reset_n                  (adder_reset_n),
-    .i_a                      (adder_i_a),
-    .i_b                      (adder_i_b),
+    .clock                    (clock),
+    .reset_n                  (reset_n),
+    .i_a                      (i_a),
+    .i_b                      (i_b),
     .i_c                      (adder_i_c),
     .o_sum                    (adder_o_sum)
 );
 
-assign adder_2_clock = clock;
-assign adder_2_reset_n = reset_n;
 assign adder_2_i_a = i_a[15:0];
 assign adder_2_i_b = i_b[15:0];
 assign adder_2_i_c = i_op == 10'b1;
 Adder1 adder_2(
-    .clock                    (adder_2_clock),
-    .reset_n                  (adder_2_reset_n),
+    .clock                    (clock),
+    .reset_n                  (reset_n),
     .i_a                      (adder_2_i_a),
     .i_b                      (adder_2_i_b),
     .i_c                      (adder_2_i_c),

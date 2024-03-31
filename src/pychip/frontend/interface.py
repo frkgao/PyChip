@@ -4,16 +4,19 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from pychip.frontend.container import Container
+from pychip.backend.node import InterfaceNode
 
 
 class Interface(Container):
+    """the base class for user to create their own interface type
+    """
     def __pre__(self) -> None:
         super().__pre__()
-        self.__node__._is_io = True
+        super(Container,self).__init__(InterfaceNode())
+        self.__node__.interface_id = id(self.__class__)
 
     def __post__(self):
         super().__post__()
-        self.__flipped = False
 
     def flipped(self):
         """return a interface that the direction of all members are flipped
@@ -22,10 +25,10 @@ class Interface(Container):
             Interface: the new interface
         """
 
-        if self.__flipped:
+        if self.__node__.flipped:
             raise Exception("a interface cannot be flipped twice!")
 
-        self.__flipped = not self.__flipped
+        self.__node__.flipped = not self.__node__.flipped
         for cell in self:
             if cell.is_input:
                 cell.as_output()
@@ -37,6 +40,7 @@ class Interface(Container):
 
         return self
 
-    # def __io_check(self):
-    #
-    #    pass
+    # def set_interface_id(self,interface_id:int):
+    # 不实现该方法，可以用type方式达成一样的效果
+    # interface_id只能在module_vector中使用，
+
