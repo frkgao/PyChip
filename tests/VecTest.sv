@@ -1,88 +1,80 @@
 module VecTest(
-    input  logic                clock,
-    input  logic                reset_n,
-    input  logic [3:0]          i_0,
-    input  logic [3:0]          i_1,
-    input  logic [3:0]          i_2,
-    input  logic [7:0]          i_3,
-    output logic [3:0]          o_1
+    input  logic                    clock,
+    input  logic                    reset_n,
+    input  logic         [3:0]      i_0,
+    input  logic         [3:0]      i_1,
+    input  logic         [3:0]      i_2,
+    input  logic         [7:0]      i_3,
+    output logic         [3:0]      o_1
 );
 
-logic [1:0]          v_0_0;
-logic [1:0]          v_0_1;
-logic [1:0]          v_0_2;
-logic [1:0]          v_0_3;
-logic [1:0]          v_1_0;
-logic [1:0]          v_1_1;
-logic [1:0]          v_2_0;
-logic [1:0]          v_2_1;
-logic [1:0]          v_2_2;
-logic [1:0]          v_2_3;
-logic [2:0]          v_3_0;
-logic [2:0]          v_3_1;
-logic [2:0]          v_3_2;
-logic [3:0]          vv_1_0_0;
-logic [3:0]          vv_1_0_1;
-logic [3:0]          vv_1_0_2;
-logic [3:0]          vv_1_0_3;
-logic [3:0]          vv_1_1_0;
-logic [3:0]          vv_1_1_1;
-logic [3:0]          vv_1_1_2;
-logic [3:0]          vv_1_1_3;
-logic [1:0]          m_vec_0_0;
-logic [1:0]          m_vec_1_0;
-logic [1:0]          m_vec_1_1;
-logic [1:0]          m_vec_2_0;
-logic [1:0]          m_vec_2_1;
-logic [1:0]          m_vec_2_2;
-logic                v_c_0_0_a;
-logic [1:0]          v_c_0_0_b;
-logic [2:0]          v_c_0_0_c;
-logic                v_c_0_1_a;
-logic [1:0]          v_c_0_1_b;
-logic [2:0]          v_c_0_1_c;
-logic [2:0]          v_err_0_0;
-logic [2:0]          v_err_0_1;
-logic [2:0]          v_err_1_0;
-logic [2:0]          v_err_1_1;
-logic [2:0]          v_err_2_0;
-logic [2:0]          v_err_2_1;
-logic [2:0]          v_err_3_0;
-logic [2:0]          v_err_3_1;
-logic [2:0]          v_err_4_0;
-logic [2:0]          v_err_4_1;
-logic [2:0]          v_err_5_0;
-logic [2:0]          v_err_5_1;
-logic [2:0]          v_err_6_0;
-logic [2:0]          v_err_6_1;
-logic [2:0]          v_err_7_0;
-logic [2:0]          v_err_7_1;
-logic [2:0]          v0_err_0;
-logic [2:0]          v0_err_1;
-logic [2:0]          v1_err_0_0;
-logic [2:0]          v1_err_0_1;
-logic [2:0]          v1_err_1_0;
-logic [2:0]          v1_err_1_1;
-logic [2:0]          v3_err_0;
-logic [2:0]          v3_err_1;
-logic [2:0]          w0_err;
+logic        [1:0]           v_0_0;
+logic        [1:0]           v_0_1;
+logic        [1:0]           v_0_2;
+logic        [1:0]           v_0_3;
+logic        [1:0]           v_1_0;
+logic        [1:0]           v_1_1;
+logic        [1:0]           v_2_0;
+logic        [1:0]           v_2_1;
+logic        [1:0]           v_2_2;
+logic        [1:0]           v_2_3;
+logic        [2:0]           v_3_0;
+logic        [2:0]           v_3_1;
+logic        [2:0]           v_3_2;
+logic        [3:0]           vv_1_0_0;
+logic        [3:0]           vv_1_0_1;
+logic        [3:0]           vv_1_0_2;
+logic        [3:0]           vv_1_0_3;
+logic        [3:0]           vv_1_1_0;
+logic        [3:0]           vv_1_1_1;
+logic        [3:0]           vv_1_1_2;
+logic        [3:0]           vv_1_1_3;
+logic        [1:0]           m_vec_0_0;
+logic        [1:0]           m_vec_1_0;
+logic        [1:0]           m_vec_1_1;
+logic        [1:0]           m_vec_2_0;
+logic        [1:0]           m_vec_2_1;
+logic        [1:0]           m_vec_2_2;
+logic                        v_c_0_0_a;
+logic        [1:0]           v_c_0_0_b;
+logic        [2:0]           v_c_0_0_c;
+logic                        v_c_0_1_a;
+logic        [1:0]           v_c_0_1_b;
+logic        [2:0]           v_c_0_1_c;
+logic        [2:0]           v_err_0_0;
+logic        [2:0]           v_err_0_1;
+logic        [2:0]           v_err_1_0;
+logic        [2:0]           v_err_1_1;
+logic        [2:0]           v_err_2_0;
+logic        [2:0]           v_err_2_1;
+logic        [2:0]           v_err_3_0;
+logic        [2:0]           v_err_3_1;
+logic        [2:0]           v_err_4_0;
+logic        [2:0]           v_err_4_1;
+logic        [2:0]           v_err_5_0;
+logic        [2:0]           v_err_5_1;
+logic        [2:0]           v_err_6_0;
+logic        [2:0]           v_err_6_1;
+logic        [2:0]           v_err_7_0;
+logic        [2:0]           v_err_7_1;
+logic        [2:0]           v0_err_0;
+logic        [2:0]           v0_err_1;
+logic        [2:0]           v1_err_0_0;
+logic        [2:0]           v1_err_0_1;
+logic        [2:0]           v1_err_1_0;
+logic        [2:0]           v1_err_1_1;
+logic        [2:0]           v3_err_0;
+logic        [2:0]           v3_err_1;
+logic        [2:0]           w0_err;
 
 always_ff @(posedge clock ) begin
     v_0_0 <= i_0;
 end
-
 always_ff @(posedge clock ) begin
     v_0_1 <= i_1;
 end
-
-always_ff @(posedge clock ) begin
-    v_0_2 <= i_2;
-end
-
-always_ff @(posedge clock ) begin
-    v_0_3 <= i_3;
-end
-
+assign v_0_2 = i_2;
+assign v_0_3 = i_3;
 always_ff @(posedge clock ) begin
     v_1_0 <= v_0_3;
     v_1_1 <= v_0_2;
@@ -90,19 +82,15 @@ end
 always_ff @(posedge clock ) begin
     v_2_0 <= i_2;
 end
-
 always_ff @(posedge clock ) begin
     v_2_1 <= v_1_0;
 end
-
 always_ff @(posedge clock ) begin
     v_2_2 <= v_1_1;
 end
-
 always_ff @(posedge clock ) begin
     v_2_3 <= i_3;
 end
-
 always_ff @(posedge clock ) begin
     v_3_0 <= v_0_1;
     v_3_1 <= v_0_2;
@@ -119,7 +107,6 @@ assign vv_1_1_3 = v_2_3;
 always_ff @(posedge clock ) begin
     m_vec_0_0 <= v_0_0;
 end
-
 always_ff @(posedge clock ) begin
     m_vec_1_0 <= v_1_0;
     m_vec_1_1 <= v_1_1;
@@ -267,5 +254,7 @@ always_ff @(posedge clock ) begin
     endcase
 end
 assign o_1 = (v_0_0 + v_1_1) + vv_1_0_1;
+
+
 endmodule
 //End VecTest

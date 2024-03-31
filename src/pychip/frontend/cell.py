@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Optional
+from typing import NoReturn, Optional
 
 from pychip.backend.node import NumNode, RegNode, WireNode
 from pychip.comm.comm import ValueWidth, width_type_check
@@ -22,15 +22,25 @@ class WireCell(RealCell):
 
 class Logic(WireCell):
     def as_reg(self) -> "RegCell":
-        tmp_cell = reg(self.__node__._width)
-        tmp_cell.__node__.set_output()
-        return tmp_cell
+        reg_cell = reg(self.__node__._width)
+        new_node = reg_cell.__node__
+        old_node = self.__node__
+        new_node.copy_from_wire(self.__node__)
+        if old_node.parent_container is not None:
+            old_node.parent_container._node_list[old_node.container_idx] = new_node
+        super(WireCell,self).__init__(new_node)
+        return reg_cell
+
 
     def as_reg_init(self, init: Optional["Num"] = None) -> "RegInitCell":
-        tmp_cell = reg_init(self.__node__._width, init)
-        tmp_cell.__node__.set_output()
-        return tmp_cell
-
+        reg_cell = reg_init(self.__node__._width, init)
+        new_node = reg_cell.__node__
+        old_node = self.__node__
+        new_node.copy_from_wire(self.__node__)
+        if old_node.parent_container is not None:
+            old_node.parent_container._node_list[old_node.container_idx] = new_node
+        super(WireCell,self).__init__(new_node)
+        return reg_cell
 
 class RegCell(WireCell):
     """

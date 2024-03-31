@@ -29,6 +29,7 @@ class WireNode(BaseNode):
         "parent_module",
         "full_path_in_module",
         "independent_flag",
+        "container_idx",
         "loaders",
     )
 
@@ -45,6 +46,7 @@ class WireNode(BaseNode):
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
         self.independent_flag: bool = False  # container生成语句时使用
+        self.container_idx = None
         self.loaders = None
 
     def as_independent_cell(self):

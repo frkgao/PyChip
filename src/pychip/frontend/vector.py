@@ -32,22 +32,20 @@ class Vector(Container):
         if isinstance(cell, list):  # 创建临时Vector，getitem使用
             self._Container__vec = cell
             for m_cell in cell:
-                self.__add_node_to_list(m_cell)
+                self.__node__._node_list.append(m_cell.__node__)
         elif isinstance(cell, BaseCell):
             self.__init_vector(n, cell)
         else:
             raise TypeError("Illegal Cell Type in init() of Vector")
-
-    def __add_node_to_list(self, cell):
-        self.__node__._node_list.append(cell.__node__)
 
     def __init_vector(self, n: int, cell: BaseCell):
         for i in range(n):
             tmp_cell = deepcopy(cell)
             tmp_cell.__node__.cell_name = str(i)
             tmp_cell.__node__.parent_container = self.__node__
+            tmp_cell.__node__.container_idx = i
             self._Container__vec.append(tmp_cell)
-            self.__add_node_to_list(tmp_cell)
+            self.__node__._node_list.append(tmp_cell.__node__)
 
     def __post__(self):
         pass
@@ -172,8 +170,10 @@ class MixedVector(Vector):
         self._Container__vec_len = 0
         self.__interface_vec = None
 
+        tmp_elements = tuple(elements)
+
         is_interface_func = lambda x:isinstance(x,Interface)
-        is_interface_vec = map(is_interface_func,elements)
+        is_interface_vec = tuple(map(is_interface_func,tmp_elements))
         if any(is_interface_vec):
             if all(is_interface_vec):
                 self.__interface_vec = copy(elements)
@@ -182,9 +182,10 @@ class MixedVector(Vector):
                                 if there is a interface, \
                                 all elements must be interface")
 
-        for ele in elements:
+        for ele in tmp_elements:
             ele.__node__.cell_name = str(self._Container__vec_len)
             ele.__node__.parent_container = self.__node__
+            ele.__node__.container_idx = self._Container__vec_len
             self._Container__vec.append(ele)
             self.__node__._node_list.append(ele.__node__)
             self._Container__vec_len += 1

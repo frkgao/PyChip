@@ -79,15 +79,18 @@ class Container(BaseCell, metaclass=ContainerMeta):
     def __scan_node(self):
         self.__vec: List[BaseCell] = []
         self.__node__.node_list_clear()
+        i = 0
         for item in vars(self):
             tmp_var = EvalMember(self, item, BaseCell)
             if tmp_var is None or isinstance(tmp_var, Num):
                 continue
             tmp_var.__node__.cell_name = item
             tmp_var.__node__.parent_container = self.__node__
+            tmp_var.__node__.container_idx = i
             self.__node__._node_list.append(tmp_var.__node__)
             self.__vec.append(tmp_var)
-        self.__vec_len = len(self.__vec)
+            i +=1
+        self.__vec_len = i
 
     def __pre__(self):
         super().__init__(ContainerNode())
