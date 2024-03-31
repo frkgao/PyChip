@@ -433,11 +433,7 @@ class ContainerNode(RegNode):
     def convert_to_wire(self):
         new_container = ContainerNode()
         for member in self._node_list:
-            if not member.is_container():
-                new_member = WireNode()
-            else:
-                new_member = member.convert_to_wire()
-
+            new_member = WireNode() if not member.is_container() else member.convert_to_wire()
             new_member.cell_init_completed = True
             new_member.cell_name = member.cell_name
             new_member._width = member._width

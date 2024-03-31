@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import NoReturn, Optional
+from typing import Optional
 
 from pychip.backend.node import NumNode, RegNode, WireNode
 from pychip.comm.comm import ValueWidth, width_type_check

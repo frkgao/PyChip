@@ -229,9 +229,7 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
     if ((node.is_input() or node.is_inout()) and
         node.branch_driver is None and
         isinstance(node.assign_list,tuple) and
-        not node.assign_list[0].is_operator()):
-        return ""
-    elif (node.is_output() and
+        not node.assign_list[0].is_operator()) or (node.is_output() and
           node.loaders is not None and
           len(node.loaders) == 1):
         return ""

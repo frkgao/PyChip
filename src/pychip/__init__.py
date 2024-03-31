@@ -3,13 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from .comm.log import (
-    PYCHIP_ERROR,
-    PYCHIP_WARNING,
-    PYCHIP_INFO,
-    PYCHIP_DEBUG
-)
-
+from .comm.log import PYCHIP_DEBUG, PYCHIP_ERROR, PYCHIP_INFO, PYCHIP_WARNING
 from .frontend.base_cell import DefaultZero
 
 # class
@@ -44,8 +38,8 @@ from .frontend.syntax import (
     unsigned,
 )
 from .frontend.top import Top
-from .frontend.wrapper import Wrapper
 from .frontend.vector import mixed_vector, vector
+from .frontend.wrapper import Wrapper
 
 __all__ = [
     "reg",

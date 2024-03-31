@@ -172,8 +172,7 @@ class MixedVector(Vector):
 
         tmp_elements = tuple(elements)
 
-        is_interface_func = lambda x:isinstance(x,Interface)
-        is_interface_vec = tuple(map(is_interface_func,tmp_elements))
+        is_interface_vec = tuple(map(lambda x:isinstance(x,Interface),tmp_elements))
         if any(is_interface_vec):
             if all(is_interface_vec):
                 self.__interface_vec = copy(elements)

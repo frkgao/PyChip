@@ -19,17 +19,7 @@ from pychip.comm.comm import (
     get_tmp_dir_path,
     make_tmp_dir,
 )
-from pychip.comm.log import (
-    ERROR,
-    INFO,
-    PYCHIP_DEBUG,
-    PYCHIP_ERROR,
-    PYCHIP_INFO,
-    PYCHIP_WARNING,
-    PLogger,
-    log_config
-)
-
+from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import rtl_engine
 
@@ -47,7 +37,9 @@ class Top:
             - log_file (str, optional):
                 set the file path of the log. Defaults to None(no log file).
 
-            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged. Defaults to PYCHIP_INFO.
+            - log_level (LogLevel, optional):
+                The minimal error level of the information that need to be logged.
+                Defaults to PYCHIP_INFO.
 
                     PYCHIP_ERROR
 

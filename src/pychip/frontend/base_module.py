@@ -3,7 +3,6 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from copy import deepcopy
 from inspect import getfile, signature
 from pathlib import Path
 from typing import List
@@ -216,7 +215,7 @@ class RawModule(BaseModule):
 class ModuleVector:
     def __init__(self, member_list: List[BaseModule]) -> None:
         module_id_list = []
-        for i,inst in enumerate(member_list):
+        for inst in member_list:
             # 检查参数合法性
             # 必须是BaseModule的子类
             # 不能是同一个对象例化多次

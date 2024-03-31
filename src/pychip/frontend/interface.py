@@ -3,8 +3,8 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from pychip.frontend.container import Container
 from pychip.backend.node import InterfaceNode
+from pychip.frontend.container import Container
 
 
 class Interface(Container):

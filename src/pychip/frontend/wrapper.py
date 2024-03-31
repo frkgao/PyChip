@@ -5,6 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from copy import deepcopy
 from typing import Dict
+
 from pychip.backend.node import InterfaceNode
 from pychip.frontend.base_module import RawModule
 
