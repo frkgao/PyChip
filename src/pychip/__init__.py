@@ -3,7 +3,13 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from .comm.log import LogLevel
+from .comm.log import (
+    PYCHIP_ERROR,
+    PYCHIP_WARNING,
+    PYCHIP_INFO,
+    PYCHIP_DEBUG
+)
+
 from .frontend.base_cell import DefaultZero
 
 # class
@@ -72,7 +78,10 @@ __all__ = [
     "Container",
     "logic",
     "DefaultZero",
-    "LogLevel",
+    "PYCHIP_ERROR",
+    "PYCHIP_WARNING",
+    "PYCHIP_INFO",
+    "PYCHIP_DEBUG",
     "ram",
     "repeat",
     "signed",

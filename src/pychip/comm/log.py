@@ -23,6 +23,11 @@ class LogLevel(Enum):
     Error = 40
     Fatal = 50
 
+PYCHIP_ERROR = LogLevel.Error
+PYCHIP_WARNING = LogLevel.Warning
+PYCHIP_INFO = LogLevel.Info
+PYCHIP_DEBUG = LogLevel.Debug
+
 
 class Log:
     def __init__(self, level: LogLevel, no: int, *args) -> None:

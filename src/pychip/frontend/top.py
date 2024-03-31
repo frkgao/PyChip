@@ -19,7 +19,17 @@ from pychip.comm.comm import (
     get_tmp_dir_path,
     make_tmp_dir,
 )
-from pychip.comm.log import ERROR, INFO, LogLevel, PLogger, log_config
+from pychip.comm.log import (
+    ERROR,
+    INFO,
+    PYCHIP_DEBUG,
+    PYCHIP_ERROR,
+    PYCHIP_INFO,
+    PYCHIP_WARNING,
+    PLogger,
+    log_config
+)
+
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import rtl_engine
 
@@ -28,7 +38,7 @@ class Top:
     def __init__(
         self,
         log_file: str = None,
-        log_level: LogLevel = LogLevel.Info,
+        log_level = PYCHIP_INFO,
         log_capacity: int = 2048,
     ):
         """initialize the PyChip Top execution environment
@@ -37,8 +47,15 @@ class Top:
             - log_file (str, optional):
                 set the file path of the log. Defaults to None(no log file).
 
-            - log_level (LogLevel, optional):
-                The minimal error level of the information that need to be logged. Defaults to LogLevel.Info.
+            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged. Defaults to PYCHIP_INFO.
+
+                    PYCHIP_ERROR
+
+                    PYCHIP_WARNING
+
+                    PYCHIP_INFO
+
+                    PYCHIP_DEBUG
 
             - log_capacity (int, optional):
                 the maximal number of the information that will be logged. Defaults to 2048.
