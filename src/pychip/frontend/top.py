@@ -5,12 +5,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from copy import copy
 from datetime import datetime
-from inspect import getfile
 from os import remove
 from pathlib import Path
 from typing import List, Literal
 
-from pychip.backend.obj import Obj
 from pychip.comm.comm import (
     BB_FLIST_NAME,
     FLIST_NAME,

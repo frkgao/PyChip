@@ -8,9 +8,7 @@ from typing import Iterable, List, Optional
 
 from pychip.backend.base_node import BaseNode, IOType, NodeType
 from pychip.backend.branch import BranchTree
-
 from pychip.backend.obj import Obj
-
 from pychip.comm.comm import (
     GetUsrTmpCellName,
     GetUsrTmpModuleName,
