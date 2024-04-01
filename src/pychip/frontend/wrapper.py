@@ -7,6 +7,7 @@ from copy import deepcopy
 from typing import Dict
 
 from pychip.backend.node import InterfaceNode
+from pychip.comm.log import WARNING
 from pychip.frontend.base_module import RawModule
 
 
@@ -39,16 +40,13 @@ class Wrapper(RawModule):
                         pair_node = self.__interface_pool.pop(key)
                         # 进行检查
                         pair_node.interface_connect_check(io)
+                        io.check_repetitive_interfaces()
 
                         # 建立中间变量
                         internal_node = pair_node.convert_to_wire()
                         internal_node.auto = True
                         internal_node.cell_name = "_".join(("_AUTO_CONNECT",
-                                                            pair_node.get_parent_module().obj_name,
-                                                            pair_node.cell_name,
-                                                            "WITH",
-                                                            io.get_parent_module().obj_name,
-                                                            io.cell_name,))
+                                                           pair_node.interface_name))
 
                         internal_node.parent_module = self.__obj__
                         self.__obj__.cell_node_list_append(internal_node)
@@ -59,16 +57,18 @@ class Wrapper(RawModule):
                         pair_node.get_origin().pair = io
                         io.get_origin().pair = pair_node
                     else:
+                        io.check_repetitive_interfaces()
                         self.__interface_pool[key] = io
                 else:
-                    raise Exception("Found normal io cells in submodule of wrapper!")
+                    if not ((io is sub_module.default_clk and self.__obj__.default_clk is not None) or (
+                        io is sub_module.default_rst and self.__obj__.default_rst is not None)):
+                        WARNING(0,"Found normal io cells in submodule of wrapper!")
 
         for unconnected_node in self.__interface_pool.values():
             # 将未连接的io提升到上层模块
             node_to_upper = deepcopy(unconnected_node)
             node_to_upper.auto = True
-            node_to_upper.cell_name = "_".join((node_to_upper.parent_module.obj_name,
-                                                node_to_upper.cell_name,))
+            node_to_upper.cell_name = unconnected_node.interface_name
             node_to_upper.parent_module = self.__obj__
             node_to_upper.origin = unconnected_node.get_origin()
             self.__obj__.io_list.append(node_to_upper)

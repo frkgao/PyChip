@@ -451,7 +451,10 @@ class InterfaceNode(ContainerNode):
                 "flipped",
                 "origin",
                 "pair",
+                "interface_name"
     )
+
+    interface_dicts = {}
 
     def __init__(self) -> None:
         super().__init__()
@@ -459,6 +462,7 @@ class InterfaceNode(ContainerNode):
         self.flipped = False
         self.origin : Optional[InterfaceNode] = None
         self.pair : Optional[InterfaceNode] = None
+        self.interface_name = None
 
     def get_interface_key(self) -> int:
         return self.interface_id
@@ -509,6 +513,15 @@ class InterfaceNode(ContainerNode):
         else:
             return self.origin
 
+    def check_repetitive_interfaces(self):
+        if self.origin is None:
+            if self.interface_id in InterfaceNode.interface_dicts:
+                if InterfaceNode.interface_dicts[self.interface_id] >= 2:
+                    raise Exception(f"connect a same interface[{self.interface_name}] more than 2 times")
+                else:
+                    InterfaceNode.interface_dicts[self.interface_id] +=1
+            else:
+                InterfaceNode.interface_dicts[self.interface_id] = 1
 
 class OperatorNode(BaseNode):
     __slots__ = ("op_type", "op_info")

@@ -24,7 +24,9 @@ class AClk(Interface):
         self.rst_n = Input(1)
 
 
-class ModuleA(RawModule):
+# new_type = type("A_B",(Interface,),{}) # ERROR
+
+class ModuleA(Module):
     def __init__(self):
         self.a_b = A_B()
 
@@ -33,6 +35,7 @@ class ModuleA(RawModule):
 class ModuleB(RawModule):
     def __init__(self):
         self.a_b = A_B().flipped()
+        # self.a_D = A_B() # ERROR
 
         self.a_b.a @= Bin(1)
         self.a_b.b @= Bin(2) # TODO, 这个应该报错，因为2bit数字赋值到了1bit信号上
@@ -40,8 +43,23 @@ class ModuleB(RawModule):
 class WrapperA(Wrapper):
     def __init__(self):
         self.a_cr = AClk()
+        self.set_default_clk(self.a_cr.clk)
+        self.set_default_rst(self.a_cr.rst_n)
         self.u_a = ModuleA()
         self.u_b = ModuleB()
 
+class WrapperB(Wrapper):
+    def __init__(self):
+        self.u_b = ModuleB()
+
+class WrapperC(Wrapper):
+    def __init__(self):
+        self.a_cr = AClk()
+        self.set_default_clk(self.a_cr.clk)
+        self.set_default_rst(self.a_cr.rst_n)
+        self.u_a = ModuleA()
+        self.w_b = WrapperB()
+
 if __name__ == "__main__":
-    top = Top().module_gen(WrapperA())
+    # top = Top().module_gen(WrapperA())
+    top = Top().module_gen(WrapperC())

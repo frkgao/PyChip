@@ -14,6 +14,7 @@ class Interface(Container):
         super().__pre__()
         super(Container,self).__init__(InterfaceNode())
         self.__node__.interface_id = id(self.__class__)
+        self.__node__.interface_name = self.__class__.__name__
 
     def __post__(self):
         super().__post__()

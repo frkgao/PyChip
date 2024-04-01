@@ -13,6 +13,7 @@ from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Logic, Num, reg, reg_init
 
+_container_type_names = []
 
 class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
@@ -21,6 +22,11 @@ class ContainerMeta(type):
                 raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
                 raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
+
+        if name in _container_type_names:
+            raise Exception(f"Found duplicated container type defined: {name}")
+        else:
+            _container_type_names.append(name)
 
         return type.__new__(cls, name, base, attrs)
 
