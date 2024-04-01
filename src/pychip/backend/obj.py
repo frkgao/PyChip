@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from copy import copy
-from typing import List, Optional
+from typing import List, Literal, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
 from pychip.comm.log import INFO
@@ -231,3 +231,30 @@ class Obj:
             rpt_list.extend(submodule.report_interface_connections())
 
         return rpt_list
+
+    def get_io(self,io_type:Literal["i","o","io"]) -> Tuple[Tuple[str,int]]:
+        """get the list of io cell in a wrapper
+
+        Args:
+            io_type (Literal[&quot;i&quot;,&quot;o&quot;,&quot;io&quot;]): the io type
+
+        Returns:
+            Tuple[Tuple[port_name,width]]: the tuple made up of the elements containing
+                                   the names and width of each io port
+        """
+        io_list = []
+        if io_type == "i":
+            node_list = self.input_list
+        elif io_type == "o":
+            node_list = self.output_list
+        elif io_type == "io":
+            node_list = self.inout_list
+        else:
+            raise Exception(f"Illegal io_type {io_type}, must be [i, o, io]")
+
+        for node in node_list:
+            if node.is_container():
+                io_list.extend(node.node_list)
+            else:
+                io_list.append(node)
+        return tuple(map(lambda x : (x.get_full_name_in_module(),x.width),io_list))

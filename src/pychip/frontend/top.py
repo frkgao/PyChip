@@ -189,6 +189,19 @@ class Top:
             PLogger.log_statistic_clr()
         self.__top_obj.print_all_module_hierarchy()
 
+    def print_top_io(self):
+        if not self.__top_parsed:
+            raise Exception("Cannot print the top module which has not been parsed!")
+
+        for name,width in self.__top_obj.get_io("i"):
+            print(f"input:  {name:<40} width: {width}")
+
+        for name,width in self.__top_obj.get_io("o"):
+            print(f"output: {name:<40} width: {width}")
+
+        for name,width in self.__top_obj.get_io("io"):
+            print(f"output: {name:<40} width: {width}")
+
     def auto_connect_report(self):
         """output the auto-connection results into a report file allocated at current work dir
            with the name of 'auto_connect.rpt'

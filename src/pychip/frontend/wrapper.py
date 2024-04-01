@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from copy import deepcopy
-from typing import Dict, Literal, Tuple
+from typing import Dict
 
 from pychip.backend.node import InterfaceNode
 from pychip.comm.log import WARNING
@@ -76,31 +76,3 @@ class Wrapper(RawModule):
             self.__obj__.io_list.append(node_to_upper)
             # 将顶层的接口连接到子模块上
             unconnected_node.connect_to_parent_interface(node_to_upper)
-
-
-    def get_all_io(self,io_type:Literal["i","o","io"]) -> Tuple[Tuple[str,int]]:
-        """get the list of io cell in a wrapper
-
-        Args:
-            io_type (Literal[&quot;i&quot;,&quot;o&quot;,&quot;io&quot;]): the io type
-
-        Returns:
-            Tuple[Tuple[port_name,width]]: the tuple made up of the elements containing
-                                   the names and width of each io port
-        """
-        io_list = []
-        if io_type == "i":
-            node_list = self.__obj__.input_list
-        elif io_type == "o":
-            node_list = self.__obj__.output_list
-        elif io_type == "io":
-            node_list = self.__obj__.inout_list
-        else:
-            raise Exception(f"Illegal io_type {io_type}, must be [i, o, io]")
-
-        for node in node_list:
-            if node.is_container():
-                io_list.extend(node.node_list)
-            else:
-                io_list.append(node)
-        return tuple(map(lambda x : (x.get_full_name_in_module(),x.width),io_list))
