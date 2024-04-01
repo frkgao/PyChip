@@ -3,6 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from copy import copy
 from typing import List, Optional
 
 from pychip.backend.base_node import BaseNode, IOType
@@ -76,7 +77,7 @@ class Obj:
         """
         self.obj_name = obj_name
 
-    def set_hierarchy(self, hierarchy: str):
+    def set_hierarchy(self, hierarchy: List):
         """
         设置本对象在设计中的层次\n
         模块层次以List形式储存
@@ -91,7 +92,7 @@ class Obj:
         """
         if self.full_path_in_design == []:
             if self.hierarchy_in_design is not None:
-                self.full_path_in_design.append(self.hierarchy_in_design)
+                self.full_path_in_design.extend(self.hierarchy_in_design)
             if self.obj_name != "":
                 self.full_path_in_design.append(self.obj_name)
 
@@ -169,23 +170,22 @@ class Obj:
 
     def init_hierarchy(self):
         for obj in self.son_obj_list:
-            if len(self.get_full_path) != 0:
-                obj.set_hierarchy(".".join(self.get_full_path))
+            new_hierarchy = copy(self.hierarchy_in_design)
+            new_hierarchy.append(self.obj_name)
+            obj.set_hierarchy(new_hierarchy)
             obj.init_hierarchy()
 
-    def print_full_path(self):
+    def get_full_path_str(self,separator:str=".") -> str:
         """
         以字符串形式打印对象在设计中的层次
         """
-
-        tmpStr = "."
-        INFO(0, tmpStr.join(self.get_full_path))
+        return separator.join(self.get_full_path)
 
     def print_all_module_hierarchy(self):
         """
         打印自身的以及所有子成员的层次
         """
-        self.print_full_path()
+        INFO(0,self.get_full_path_str())
         for son_obj in self.son_obj_list:
             son_obj.print_all_module_hierarchy()
 
@@ -204,3 +204,30 @@ class Obj:
             return self.module_name
         else:
             return self.module_name + str(self.module_no)
+
+    def report_interface_connections(self) -> List[str]:
+        rpt_list = []
+        place = self.get_full_path_str('/')
+        if self.is_wrapper:
+            # 遍历internal
+            for node in self.internal_node_list:
+                # 内部连接
+                pair_node1 = node.assign_list[0]
+                pair_node2 = node.assign_list[1]
+                rpt_list.append(f"{place}: connect interfaces: {pair_node1.interface_name}\n")
+                rpt_list.append(f"    source1:{pair_node1.get_full_name_in_module()} \
+                                from {pair_node1.get_parent_module().get_full_path_str('/')}\n")
+                rpt_list.append(f"    source2:{pair_node2.get_full_name_in_module()} \
+                                from {pair_node2.get_parent_module().get_full_path_str('/')}\n")
+
+        for node in self.io_list:
+            # 对所有module遍历interface
+            if node.is_container() and node.is_interface() and node.origin is not None:
+                origin_node = node.get_origin()
+                rpt_list.append(f"{place}: unconnected interfaces: {origin_node.interface_name}\n")
+                rpt_list.append(f"    source:{origin_node.get_full_name_in_module()}\n")
+
+        for submodule in self.son_obj_list:
+            rpt_list.extend(submodule.report_interface_connections())
+
+        return rpt_list

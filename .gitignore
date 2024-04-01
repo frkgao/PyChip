@@ -140,6 +140,7 @@ dmypy.json
 .VSCodeCounter
 .vscode
 old_ut/
+*.rpt
 # /tests/*.v
 # /tests/*.sv
 

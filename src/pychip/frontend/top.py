@@ -6,7 +6,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from copy import copy
 from datetime import datetime
 from inspect import getfile
-from os import path, remove
+from os import remove
+from pathlib import Path
 from typing import List, Literal
 
 from pychip.backend.obj import Obj
@@ -95,6 +96,8 @@ class Top:
 
     def __top_obj_init(self, top_module: BaseModule):
         self.__virtual_top = Obj("Top", getfile(top_module.__class__))
+        self.__virtual_top.hierarchy_in_design = []
+        self.__virtual_top.obj_name = "Top"
 
         # 初始化顶层信息
         self.__top_obj = top_module.__obj__
@@ -114,7 +117,8 @@ class Top:
         self.__bb_file_list = []
 
         self.__tmpdir = get_tmp_dir_path()
-        if path.exists(self.__tmpdir):
+        self.__tmpdir_path = Path(self.__tmpdir)
+        if self.__tmpdir_path.exists():
             self.__rtl_clr(self.__tmpdir)
         else:
             make_tmp_dir(self.__tmpdir)
@@ -123,15 +127,16 @@ class Top:
         # self.__top_obj.gen_obj_rtl(self.file_list,self.bb_file_list)
         rtl_engine[rtl_type](self.__top_obj, self.__file_list, self.__bb_file_list)
 
-        file_list_path = path.join(self.__tmpdir, FLIST_NAME())
-        bb_file_list_path = path.join(self.__tmpdir, BB_FLIST_NAME())
 
-        with open(file_list_path, "w") as f:
+        file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME())
+        bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME())
+
+        with file_list_path.open("w") as f:
             f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
 
         if len(self.__bb_file_list) == 0:
             return
-        with open(bb_file_list_path, "w") as f:
+        with bb_file_list_path.open("w") as f:
             f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
 
     def gen_file_list(self):
@@ -143,10 +148,10 @@ class Top:
             PLogger.log_statistic_clr()
             return
 
-        flist_name = self.__top_obj.module_name + ".f"
-        file_list_path = path.join(self.__top_file_dir, flist_name)
+        flist_name = f"{self.__top_obj.module_name}.f"
+        file_list_path = Path(self.__top_file_dir).joinpath(flist_name)
 
-        with open(file_list_path, "w") as f:
+        with file_list_path.open("w") as f:
             f.write("// Design file list\n")
             f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
             f.write("\n")
@@ -168,17 +173,18 @@ class Top:
         """
         根据file_list清理历史版本的RTL
         """
-        file_list_name = path.join(dir_path, FLIST_NAME())
+
+        file_list_path = Path(dir_path).joinpath(FLIST_NAME()).resolve()
         old_file_list = []
 
-        if path.exists(file_list_name):
-            old_file_list = file_list_parse(file_list_name)
+        if file_list_path.exists():
+            old_file_list = file_list_parse(str(file_list_path))
         else:
             INFO(0, "History file_list not found!")
 
         for f in old_file_list:
-            if path.exists(f):
-                remove(f)
+            if Path(f).exists():
+                remove(str(f))
                 INFO(0, "Remove History file : %s" % (f))
             else:
                 INFO(0, "Warning! RTL_CLR(): Cannot not find file [%s]" % (f))
@@ -187,4 +193,12 @@ class Top:
         if not self.__top_parsed:
             ERROR(0, "Warning, Top module have not parsed!")
             PLogger.log_statistic_clr()
-        self.__virtual_top.son_obj_list[0].print_all_module_hierarchy()
+        self.__top_obj.print_all_module_hierarchy()
+
+    def auto_connect_report(self):
+        """output the auto-connection results into a report file allocated at current work dir
+           with the name of 'auto_connect.rpt'
+        """
+        rpt_path = Path().cwd().resolve().joinpath("auto_connect.rpt")
+        with rpt_path.open("w") as f:
+            f.writelines(self.__top_obj.report_interface_connections())
