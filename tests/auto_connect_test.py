@@ -38,7 +38,7 @@ class ModuleB(RawModule):
         # self.a_D = A_B() # ERROR
 
         self.a_b.a @= Bin(1)
-        self.a_b.b @= Bin(2) # TODO, 这个应该报错，因为2bit数字赋值到了1bit信号上
+        self.a_b.b @= Bin(2)
 
 class WrapperA(Wrapper):
     def __init__(self):

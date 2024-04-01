@@ -825,7 +825,7 @@ class NumNode(BaseNode):
     def width_gen(self) -> int:
         if (self.assign_list is None) or (self.assign_list[0] is None):
             return self.min_width
-        elif (tmp_width := self.assign_list[0].width) > 0:
+        elif (tmp_width := self.assign_list[0].width) > 0 and tmp_width >= self.min_width:
             return tmp_width
         else:
             return self.min_width

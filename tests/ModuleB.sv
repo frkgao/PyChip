@@ -6,7 +6,7 @@ module ModuleB(
 
 
 assign a_b_a = 1'b1;
-assign a_b_b = 1'b10;
+assign a_b_b = 2'b10;
 
 
 endmodule
