@@ -95,9 +95,6 @@ class Top:
         return self
 
     def __top_obj_init(self, top_module: BaseModule):
-        self.__virtual_top = Obj("Top", getfile(top_module.__class__))
-        self.__virtual_top.hierarchy_in_design = []
-        self.__virtual_top.obj_name = "Top"
 
         # 初始化顶层信息
         self.__top_obj = top_module.__obj__
@@ -105,12 +102,11 @@ class Top:
         self.__top_obj.set_obj_name(top_module.__class__.__name__)
 
         self.__top_obj.top_module = True
-
-        self.__virtual_top.son_obj_list.append(self.__top_obj)
+        self.__top_obj.hierarchy_in_design = []
+        self.__top_obj.init_hierarchy()
 
         self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
         # 初始化所有模块层次
-        self.__virtual_top.init_hierarchy()
 
     def __file_init(self):
         self.__file_list = []
