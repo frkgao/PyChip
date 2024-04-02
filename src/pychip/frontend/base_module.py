@@ -14,7 +14,7 @@ from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Num
 from pychip.frontend.io_cell import Input
-from pychip.frontend.vector import MixedVector
+from pychip.frontend.vector import Vector
 
 
 def map_args2dict(func, *args, **kwargs):
@@ -176,9 +176,7 @@ class BaseModule(metaclass=ModuleMeta):
                     self.__obj__.cell_node_list_append(new_node)
                     ADD_ERROR(13, new_node)
                     continue
-                elif cell_node.is_container():
-                    cell_node.io_check()
-                elif (isinstance(tmp_var,MixedVector) and
+                elif (isinstance(tmp_var,Vector) and
                       (tmp_vec := tmp_var._get_interface_vec) is not None):
                     # 对于包含interface的MixedVector做特殊处理，
                     # 将其中的interface加入obj的io_list中
@@ -187,6 +185,8 @@ class BaseModule(metaclass=ModuleMeta):
                     for interface in tmp_vec:
                         self.__obj__.cell_node_list_append(interface.__node__)
                     continue
+                elif cell_node.is_container():
+                    cell_node.io_check()
                 cell_node.cell_name = item
                 cell_node.parent_module = self.__obj__  # !实际是父模块中的OBJ
                 self.__obj__.cell_node_list_append(cell_node)

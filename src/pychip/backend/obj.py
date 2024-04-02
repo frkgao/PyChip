@@ -214,7 +214,8 @@ class Obj:
                 # 内部连接
                 pair_node1 = node.assign_list[0]
                 pair_node2 = node.assign_list[1]
-                rpt_list.append(f"{place}: connect interfaces: {pair_node1.interface_name}\n")
+                interface_name = "_".join((pair_node1.interface_name,str(pair_node1.sub_id)))
+                rpt_list.append(f"{place}: connect interfaces: {interface_name}\n")
                 rpt_list.append(f"    source1:{pair_node1.get_full_name_in_module()} \
                                 from {pair_node1.get_parent_module().get_full_path_str('/')}\n")
                 rpt_list.append(f"    source2:{pair_node2.get_full_name_in_module()} \
@@ -224,7 +225,8 @@ class Obj:
             # 对所有module遍历interface
             if node.is_container() and node.is_interface() and node.origin is not None:
                 origin_node = node.get_origin()
-                rpt_list.append(f"{place}: unconnected interfaces: {origin_node.interface_name}\n")
+                interface_name = "_".join((origin_node.interface_name,str(origin_node.sub_id)))
+                rpt_list.append(f"{place}: unconnected interfaces: {interface_name}\n")
                 rpt_list.append(f"    source:{origin_node.get_full_name_in_module()}\n")
 
         for submodule in self.son_obj_list:

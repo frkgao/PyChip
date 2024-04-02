@@ -4,12 +4,9 @@ from pychip import *
 """
     测试自动连线功能
     1. 基本的点对点interface连线
-    2. ModuleVector中的interface连线
-    3. MixedVector中interface的连线
-    4. 多对多和一对多连线
-    5. 拓扑测试: crossbar和mesh
-    6. 非对称层次的连线
-    7. 连线报告
+    2. 拓扑测试: crossbar和mesh
+    3. 非对称层次的连线
+    4. 连线报告
 """
 
 class A_B(Interface):
@@ -50,6 +47,8 @@ class WrapperA(Wrapper):
 
 class WrapperB(Wrapper):
     def __init__(self):
+        self.add_interface_guard(A_B)
+        # self.add_interface_guard(AClk)
         self.u_b = ModuleB()
 
 class WrapperC(Wrapper):

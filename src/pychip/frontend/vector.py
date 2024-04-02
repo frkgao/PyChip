@@ -29,14 +29,23 @@ class Vector(Container):
         if n <= 0:
             raise ValueError("n must be a positive number")
         self._Container__vec_len = n
+        self.__interface_vec = None
         if isinstance(cell, list):  # 创建临时Vector，getitem使用
             self._Container__vec = cell
             for m_cell in cell:
                 self.__node__._node_list.append(m_cell.__node__)
         elif isinstance(cell, BaseCell):
             self.__init_vector(n, cell)
+            if isinstance(cell,Interface):
+                self.__interface_vec = copy(self._Container__vec)
+            elif isinstance(cell,Vector) and cell._get_interface_vec is not None:
+                raise
         else:
             raise TypeError("Illegal Cell Type in init() of Vector")
+
+    @property
+    def _get_interface_vec(self):
+        return self.__interface_vec
 
     def __init_vector(self, n: int, cell: BaseCell):
         for i in range(n):
@@ -91,7 +100,6 @@ class Vector(Container):
             result._getitem_flag = True
             result._setitem_driver = self
             return result
-
         else:
             raise TypeError("Illegal Type found in getitem of Vector")
 
@@ -168,14 +176,14 @@ class MixedVector(Vector):
     def __init__(self, elements: Iterable[BaseCell]):
         self._Container__vec = []
         self._Container__vec_len = 0
-        self.__interface_vec = None
+        self._Vector__interface_vec = None
 
         tmp_elements = tuple(elements)
 
         is_interface_vec = tuple(map(lambda x:isinstance(x,Interface),tmp_elements))
         if any(is_interface_vec):
             if all(is_interface_vec):
-                self.__interface_vec = copy(elements)
+                self._Vector__interface_vec = copy(elements)
             else:
                 raise Exception("Found error when initializing the mixed-vector,\
                                 if there is a interface, \
@@ -190,13 +198,9 @@ class MixedVector(Vector):
             self._Container__vec_len += 1
             # 针对interface需要特别处理
 
-            if isinstance(ele,MixedVector) and ele.__interface_vec is not None:
+            if isinstance(ele,Vector) and ele._get_interface_vec is not None:
                 # 禁止在多维向量中例化interface
                 raise Exception("Cannot create a multi-dimension vector for interface")
-
-    @property
-    def _get_interface_vec(self):
-        return copy(self.__interface_vec)
 
 
 def vector(n: int, cell: Union[Logic, Container]):

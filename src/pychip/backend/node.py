@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from copy import deepcopy
-from typing import Iterable, List, Optional
+from typing import Iterable, List, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType, NodeType
 from pychip.backend.branch import BranchTree
@@ -451,7 +451,8 @@ class InterfaceNode(ContainerNode):
                 "flipped",
                 "origin",
                 "pair",
-                "interface_name"
+                "interface_name",
+                "sub_id",
     )
 
     interface_dicts = {}
@@ -463,25 +464,29 @@ class InterfaceNode(ContainerNode):
         self.origin : Optional[InterfaceNode] = None
         self.pair : Optional[InterfaceNode] = None
         self.interface_name = None
+        self.sub_id = 0
 
-    def get_interface_key(self) -> int:
-        return self.interface_id
+    def get_interface_key(self) -> Tuple[int,int]:
+        return (self.interface_id,self.sub_id)
 
     def is_interface(self) -> bool:
         return True
 
-    def interface_connect_check(self,other:"InterfaceNode"):
+    def interface_connect_check(self,other:"InterfaceNode") -> bool:
+        # TODO, 需要将异常改为log，因此需要返回bool类型
+        if not (self.flipped ^ other.flipped):
+            raise Exception("Found two interfaces with same direction, which is not illegal")
+
         if len(self.node_list) != len(other.node_list):
             raise Exception("The number of members in interface is different with its pair")
-
-        if not (self.flipped ^ other.flipped):
-            raise Exception("Cannot connect the two interface with same direction")
 
         local_name_list = map(lambda x : x.get_name_in_container(self),self.node_list)
         other_name_list = map(lambda x : x.get_name_in_container(other),other.node_list)
 
         if tuple(local_name_list) != tuple(other_name_list):
             raise Exception("found 2 interfaces with same type but different members")
+
+        return True
 
     def interface_connect(self,other:"InterfaceNode"):
         for i,node in enumerate(self.node_list):
@@ -512,16 +517,6 @@ class InterfaceNode(ContainerNode):
             return self
         else:
             return self.origin
-
-    def check_repetitive_interfaces(self):
-        if self.origin is None:
-            if self.interface_id in InterfaceNode.interface_dicts:
-                if InterfaceNode.interface_dicts[self.interface_id] >= 2:
-                    raise Exception(f"connect a same interface[{self.interface_name}] more than 2 times")
-                else:
-                    InterfaceNode.interface_dicts[self.interface_id] +=1
-            else:
-                InterfaceNode.interface_dicts[self.interface_id] = 1
 
 class OperatorNode(BaseNode):
     __slots__ = ("op_type", "op_info")

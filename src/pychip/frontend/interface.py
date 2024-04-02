@@ -41,6 +41,9 @@ class Interface(Container):
 
         return self
 
+    def set_sub_id(self,id:int):
+        self.__node__.sub_id = id
+
     # def set_interface_id(self,interface_id:int):
     # 不实现该方法，可以用type方式达成一样的效果
     # interface_id只能在module_vector中使用，
