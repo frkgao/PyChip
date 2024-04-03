@@ -11,27 +11,28 @@ from pychip.comm.log import WARNING
 from pychip.frontend.base_module import RawModule
 from pychip.frontend.interface import Interface
 
+__all__ = []
+
 
 class Wrapper(RawModule):
-    """The wrapper that will automatically connect the all interface of its member modules
-    """
+    """The wrapper that will automatically connect the all interface of its member modules"""
 
     def __pre__(self, filepath, clk=None, rst=None):
         super().__pre__(filepath, clk, rst)
         self.__obj__.is_wrapper = True
-        self.__interface_guards :Set[str] = set()
+        self.__interface_guards: Set[str] = set()
 
     def __post__(self, kwargs, filepath):
         super().__post__(kwargs, filepath)
         self.__auto_connection()
 
-    def add_interface_guard(self,interface_type:type):
-        if issubclass(interface_type,Interface):
+    def add_interface_guard(self, interface_type: type):
+        if issubclass(interface_type, Interface):
             self.__interface_guards.add(interface_type.__name__)
         else:
             raise Exception(f"set a illegal type: {interface_type.__name__} which is not the subclass of Interface")
 
-    def __interface_guard_check(self, unconnected_nodes:Iterable[InterfaceNode]):
+    def __interface_guard_check(self, unconnected_nodes: Iterable[InterfaceNode]):
         if len(self.__interface_guards) > 0:
             tmp_set = copy(self.__interface_guards)
             for node in unconnected_nodes:
@@ -45,24 +46,25 @@ class Wrapper(RawModule):
                 names = "\n".join([x for x in tmp_set])
                 raise Exception(f"Found remaining interfaces that not appear at the current level: {names}")
 
-
     def __auto_connection(self):
         """take off the auto-connection for all interfaces in sub-modules
 
         wrapper only search for the interface declared in sub modules,
         ignore all other signals like clock and reset_n
         """
-        self.__interface_pool : Dict[int,InterfaceNode]  = {}
-        connected_pairs : List[Tuple[int,int]] = [] # 保存已经完成配对的接口，用于后续的检查
+        self.__interface_pool: Dict[int, InterfaceNode] = {}
+        connected_pairs: List[Tuple[int, int]] = []  # 保存已经完成配对的接口，用于后续的检查
         for sub_module in self.__obj__.son_obj_list:
             for io in sub_module.io_list:
                 if io.is_container() and io.is_interface():
                     key = io.get_interface_key()
                     if key in connected_pairs:
-                        raise Exception("Find repetitive interfaces when taking auto-connect operation,\
-                                         please check")
+                        raise Exception(
+                            "Find repetitive interfaces when taking auto-connect operation,\
+                                         please check"
+                        )
                     if key in self.__interface_pool:
-                        #interface id 和 sub_id 匹配成功
+                        # interface id 和 sub_id 匹配成功
                         pair_node = self.__interface_pool.pop(key)
                         # 进行检查
                         # 1. 检查成员内容(数量和名称)是否一致
@@ -72,16 +74,16 @@ class Wrapper(RawModule):
                         # 检查成功后，建立中间变量
                         internal_node = pair_node.convert_to_wire()
                         internal_node.auto = True
-                        internal_node.cell_name = "_".join(("_AUTO_CONNECT",
-                                                           pair_node.interface_name,
-                                                           str(pair_node.sub_id)))
+                        internal_node.cell_name = "_".join(
+                            ("_AUTO_CONNECT", pair_node.interface_name, str(pair_node.sub_id))
+                        )
 
                         internal_node.parent_module = self.__obj__
-                        internal_node.assign_list = (pair_node.get_origin(),io.get_origin())
+                        internal_node.assign_list = (pair_node.get_origin(), io.get_origin())
 
                         self.__obj__.cell_node_list_append(internal_node)
 
-                        #使用中间变量连接两个接口
+                        # 使用中间变量连接两个接口
                         pair_node.interface_connect(internal_node)
                         io.interface_connect(internal_node)
                         pair_node.get_origin().pair = io
@@ -92,9 +94,11 @@ class Wrapper(RawModule):
                     else:
                         self.__interface_pool[key] = io
                 else:
-                    if not ((io is sub_module.default_clk and self.__obj__.default_clk is not None) or (
-                        io is sub_module.default_rst and self.__obj__.default_rst is not None)):
-                        WARNING(0,"Found normal io cells in submodule of wrapper!")
+                    if not (
+                        (io is sub_module.default_clk and self.__obj__.default_clk is not None)
+                        or (io is sub_module.default_rst and self.__obj__.default_rst is not None)
+                    ):
+                        WARNING(0, "Found normal io cells in submodule of wrapper!")
 
         unconnected_nodes = self.__interface_pool.values()
         self.__interface_guard_check(unconnected_nodes)
@@ -102,8 +106,7 @@ class Wrapper(RawModule):
             # 将未连接的io提升到上层模块
             node_to_upper = deepcopy(node)
             node_to_upper.auto = True
-            node_to_upper.cell_name = "_".join((node.interface_name,
-                                                str(node.sub_id)))
+            node_to_upper.cell_name = "_".join((node.interface_name, str(node.sub_id)))
             node_to_upper.parent_module = self.__obj__
             node_to_upper.origin = node.get_origin()
             self.__obj__.io_list.append(node_to_upper)

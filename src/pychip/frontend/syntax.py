@@ -13,6 +13,8 @@ from pychip.frontend.case import CaseTree, Is
 from pychip.frontend.cell import Num
 from pychip.frontend.interface import Interface
 
+__all__ = []
+
 
 class ElseBranch(Branch):
     pass

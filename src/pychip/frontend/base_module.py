@@ -16,6 +16,8 @@ from pychip.frontend.cell import Num
 from pychip.frontend.io_cell import Input
 from pychip.frontend.vector import Vector
 
+__all__ = []
+
 
 def map_args2dict(func, *args, **kwargs):
     """
@@ -31,10 +33,7 @@ class ModuleMeta(type):
         """
         拦截类的创建
         """
-        module_classes_reserved = ("BaseModule",
-                                   "Module",
-                                   "BlackBox",
-                                   "Wrapper")
+        module_classes_reserved = ("BaseModule", "Module", "BlackBox", "Wrapper")
         if name not in module_classes_reserved:
             # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
@@ -176,8 +175,7 @@ class BaseModule(metaclass=ModuleMeta):
                     self.__obj__.cell_node_list_append(new_node)
                     ADD_ERROR(13, new_node)
                     continue
-                elif (isinstance(tmp_var,Vector) and
-                      (tmp_vec := tmp_var._get_interface_vec) is not None):
+                elif isinstance(tmp_var, Vector) and (tmp_vec := tmp_var._get_interface_vec) is not None:
                     # 对于包含interface的MixedVector做特殊处理，
                     # 将其中的interface加入obj的io_list中
                     cell_node.cell_name = item
@@ -197,14 +195,18 @@ class BaseModule(metaclass=ModuleMeta):
         给子模块设置默认clk和reset
         """
         for module in self.__obj__.son_obj_list:
-            if (self.__obj__.default_clk is not None and
-                module.default_clk is not None and
-                module.default_clk.assign_list is None):
+            if (
+                self.__obj__.default_clk is not None
+                and module.default_clk is not None
+                and module.default_clk.assign_list is None
+            ):
                 module.default_clk.assign_list = (self.__obj__.default_clk,)
 
-            if (self.__obj__.default_rst is not None and
-                module.default_rst is not None and
-                module.default_rst.assign_list is None):
+            if (
+                self.__obj__.default_rst is not None
+                and module.default_rst is not None
+                and module.default_rst.assign_list is None
+            ):
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 
 
@@ -258,8 +260,8 @@ def m_group(module_list: List[BaseModule]):
 
 
 class Module(BaseModule):
-    """The module with default clock and reset_n
-    """
+    """The module with default clock and reset_n"""
+
     def __pre__(self, filepath):
         self.clock = Input(1)
         self.reset_n = Input(1)

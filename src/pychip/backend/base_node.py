@@ -7,6 +7,8 @@ from abc import abstractmethod
 from enum import Enum
 from typing import Any, Iterable, Optional
 
+__all__ = []
+
 
 class NodeType(Enum):
     null = 10_000_000

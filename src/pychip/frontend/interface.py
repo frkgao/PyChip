@@ -6,13 +6,15 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from pychip.backend.node import InterfaceNode
 from pychip.frontend.container import Container
 
+__all__ = []
+
 
 class Interface(Container):
-    """the base class for user to create their own interface type
-    """
+    """the base class for user to create their own interface type"""
+
     def __pre__(self) -> None:
         super().__pre__()
-        super(Container,self).__init__(InterfaceNode())
+        super(Container, self).__init__(InterfaceNode())
         self.__node__.interface_id = id(self.__class__)
         self.__node__.interface_name = self.__class__.__name__
 
@@ -41,10 +43,9 @@ class Interface(Container):
 
         return self
 
-    def set_sub_id(self,id:int):
+    def set_sub_id(self, id: int):
         self.__node__.sub_id = id
 
     # def set_interface_id(self,interface_id:int):
     # 不实现该方法，可以用type方式达成一样的效果
     # interface_id只能在module_vector中使用，
-

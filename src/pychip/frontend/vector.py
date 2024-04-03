@@ -16,6 +16,8 @@ from pychip.frontend.container import Container, Logic, gen_reset_node, get_defa
 from pychip.frontend.interface import Interface
 from pychip.frontend.syntax import Case, Dec, If, Is
 
+__all__ = []
+
 
 class Vector(Container):
     def __init__(self, n: int, cell):
@@ -36,9 +38,9 @@ class Vector(Container):
                 self.__node__._node_list.append(m_cell.__node__)
         elif isinstance(cell, BaseCell):
             self.__init_vector(n, cell)
-            if isinstance(cell,Interface):
+            if isinstance(cell, Interface):
                 self.__interface_vec = copy(self._Container__vec)
-            elif isinstance(cell,Vector) and cell._get_interface_vec is not None:
+            elif isinstance(cell, Vector) and cell._get_interface_vec is not None:
                 raise
         else:
             raise TypeError("Illegal Cell Type in init() of Vector")
@@ -180,14 +182,16 @@ class MixedVector(Vector):
 
         tmp_elements = tuple(elements)
 
-        is_interface_vec = tuple(map(lambda x:isinstance(x,Interface),tmp_elements))
+        is_interface_vec = tuple(map(lambda x: isinstance(x, Interface), tmp_elements))
         if any(is_interface_vec):
             if all(is_interface_vec):
                 self._Vector__interface_vec = copy(elements)
             else:
-                raise Exception("Found error when initializing the mixed-vector,\
+                raise Exception(
+                    "Found error when initializing the mixed-vector,\
                                 if there is a interface, \
-                                all elements must be interface")
+                                all elements must be interface"
+                )
 
         for ele in tmp_elements:
             ele.__node__.cell_name = str(self._Container__vec_len)
@@ -198,7 +202,7 @@ class MixedVector(Vector):
             self._Container__vec_len += 1
             # 针对interface需要特别处理
 
-            if isinstance(ele,Vector) and ele._get_interface_vec is not None:
+            if isinstance(ele, Vector) and ele._get_interface_vec is not None:
                 # 禁止在多维向量中例化interface
                 raise Exception("Cannot create a multi-dimension vector for interface")
 

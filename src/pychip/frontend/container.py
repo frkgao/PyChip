@@ -13,7 +13,11 @@ from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Logic, Num, reg, reg_init
 
+__all__ = []
+
+
 _container_type_names = []
+
 
 class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
@@ -95,7 +99,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
             tmp_var.__node__.container_idx = i
             self.__node__._node_list.append(tmp_var.__node__)
             self.__vec.append(tmp_var)
-            i +=1
+            i += 1
         self.__vec_len = i
 
     def __pre__(self):

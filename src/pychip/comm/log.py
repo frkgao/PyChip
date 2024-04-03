@@ -14,6 +14,8 @@ from typing import List
 CHK_FAIL = True
 CHK_PASS = False
 
+__all__ = []
+
 
 class LogLevel(Enum):
     # 对应到logging的级别
@@ -22,6 +24,7 @@ class LogLevel(Enum):
     Warning = 30
     Error = 40
     Fatal = 50
+
 
 PYCHIP_ERROR = LogLevel.Error
 PYCHIP_WARNING = LogLevel.Warning

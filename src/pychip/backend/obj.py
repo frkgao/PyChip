@@ -9,9 +9,10 @@ from typing import List, Literal, Optional, Tuple
 from pychip.backend.base_node import BaseNode, IOType
 from pychip.comm.log import INFO
 
+__all__ = []
+
 
 class Obj:
-
     __slots__ = (
         "obj_name",
         "module_name",
@@ -175,7 +176,7 @@ class Obj:
             obj.set_hierarchy(new_hierarchy)
             obj.init_hierarchy()
 
-    def get_full_path_str(self,separator:str=".") -> str:
+    def get_full_path_str(self, separator: str = ".") -> str:
         """
         以字符串形式打印对象在设计中的层次
         """
@@ -185,7 +186,7 @@ class Obj:
         """
         打印自身的以及所有子成员的层次
         """
-        INFO(0,self.get_full_path_str())
+        INFO(0, self.get_full_path_str())
         for son_obj in self.son_obj_list:
             son_obj.print_all_module_hierarchy()
 
@@ -207,14 +208,14 @@ class Obj:
 
     def report_interface_connections(self) -> List[str]:
         rpt_list = []
-        place = self.get_full_path_str('/')
+        place = self.get_full_path_str("/")
         if self.is_wrapper:
             # 遍历internal
             for node in self.internal_node_list:
                 # 内部连接
                 pair_node1 = node.assign_list[0]
                 pair_node2 = node.assign_list[1]
-                interface_name = "_".join((pair_node1.interface_name,str(pair_node1.sub_id)))
+                interface_name = "_".join((pair_node1.interface_name, str(pair_node1.sub_id)))
                 rpt_list.append(f"{place}: connect interfaces: {interface_name}\n")
                 rpt_list.append(f"    source1:{pair_node1.get_full_name_in_module()} \
                                 from {pair_node1.get_parent_module().get_full_path_str('/')}\n")
@@ -225,7 +226,7 @@ class Obj:
             # 对所有module遍历interface
             if node.is_container() and node.is_interface() and node.origin is not None:
                 origin_node = node.get_origin()
-                interface_name = "_".join((origin_node.interface_name,str(origin_node.sub_id)))
+                interface_name = "_".join((origin_node.interface_name, str(origin_node.sub_id)))
                 rpt_list.append(f"{place}: unconnected interfaces: {interface_name}\n")
                 rpt_list.append(f"    source:{origin_node.get_full_name_in_module()}\n")
 
@@ -234,7 +235,7 @@ class Obj:
 
         return rpt_list
 
-    def get_io(self,io_type:Literal["i","o","io"]) -> Tuple[Tuple[str,int]]:
+    def get_io(self, io_type: Literal["i", "o", "io"]) -> Tuple[Tuple[str, int]]:
         """get the list of io cell in a wrapper
 
         Args:
@@ -259,4 +260,4 @@ class Obj:
                 io_list.extend(node.node_list)
             else:
                 io_list.append(node)
-        return tuple(map(lambda x : (x.get_full_name_in_module(),x.width),io_list))
+        return tuple(map(lambda x: (x.get_full_name_in_module(), x.width), io_list))

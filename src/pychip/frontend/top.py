@@ -22,12 +22,14 @@ from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import rtl_engine
 
+__all__ = []
+
 
 class Top:
     def __init__(
         self,
         log_file: str = None,
-        log_level = PYCHIP_INFO,
+        log_level=PYCHIP_INFO,
         log_capacity: int = 2048,
     ):
         """initialize the PyChip Top execution environment
@@ -93,7 +95,6 @@ class Top:
         return self
 
     def __top_obj_init(self, top_module: BaseModule):
-
         # 初始化顶层信息
         self.__top_obj = top_module.__obj__
 
@@ -120,7 +121,6 @@ class Top:
     def __file_gen(self, rtl_type: Literal["sv", "v"]):
         # self.__top_obj.gen_obj_rtl(self.file_list,self.bb_file_list)
         rtl_engine[rtl_type](self.__top_obj, self.__file_list, self.__bb_file_list)
-
 
         file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME())
         bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME())
@@ -193,18 +193,18 @@ class Top:
         if not self.__top_parsed:
             raise Exception("Cannot print the top module which has not been parsed!")
 
-        for name,width in self.__top_obj.get_io("i"):
+        for name, width in self.__top_obj.get_io("i"):
             print(f"input:  {name:<40} width: {width}")
 
-        for name,width in self.__top_obj.get_io("o"):
+        for name, width in self.__top_obj.get_io("o"):
             print(f"output: {name:<40} width: {width}")
 
-        for name,width in self.__top_obj.get_io("io"):
+        for name, width in self.__top_obj.get_io("io"):
             print(f"output: {name:<40} width: {width}")
 
     def auto_connect_report(self):
         """output the auto-connection results into a report file allocated at current work dir
-           with the name of 'auto_connect.rpt'
+        with the name of 'auto_connect.rpt'
         """
         rpt_path = Path().cwd().resolve().joinpath("auto_connect.rpt")
         with rpt_path.open("w") as f:

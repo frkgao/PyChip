@@ -9,6 +9,8 @@ from pychip.comm.comm import width_type_check
 from pychip.comm.log import ERROR
 from pychip.frontend.cell import Logic
 
+__all__ = []
+
 
 class InputCell(Logic):
     def __init__(self):

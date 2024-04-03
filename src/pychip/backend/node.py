@@ -19,6 +19,8 @@ from pychip.comm.comm import (
 )
 from pychip.comm.log import ADD_ERROR, ERROR, WARNING
 
+__all__ = []
+
 
 class WireNode(BaseNode):
     __slots__ = (
@@ -311,9 +313,9 @@ def convert_to_wire(node: WireNode):
 
 class ContainerNode(RegNode):
     __slots__ = (
-                "_node_list",
-                "__flatten_list",
-                "auto",
+        "_node_list",
+        "__flatten_list",
+        "auto",
     )
 
     def __init__(self) -> None:
@@ -445,34 +447,33 @@ class ContainerNode(RegNode):
 
 
 class InterfaceNode(ContainerNode):
-
     __slots__ = (
-                "interface_id",
-                "flipped",
-                "origin",
-                "pair",
-                "interface_name",
-                "sub_id",
+        "interface_id",
+        "flipped",
+        "origin",
+        "pair",
+        "interface_name",
+        "sub_id",
     )
 
     interface_dicts = {}
 
     def __init__(self) -> None:
         super().__init__()
-        self.interface_id : int = 0
+        self.interface_id: int = 0
         self.flipped = False
-        self.origin : Optional[InterfaceNode] = None
-        self.pair : Optional[InterfaceNode] = None
+        self.origin: Optional[InterfaceNode] = None
+        self.pair: Optional[InterfaceNode] = None
         self.interface_name = None
         self.sub_id = 0
 
-    def get_interface_key(self) -> Tuple[int,int]:
-        return (self.interface_id,self.sub_id)
+    def get_interface_key(self) -> Tuple[int, int]:
+        return (self.interface_id, self.sub_id)
 
     def is_interface(self) -> bool:
         return True
 
-    def interface_connect_check(self,other:"InterfaceNode") -> bool:
+    def interface_connect_check(self, other: "InterfaceNode") -> bool:
         # TODO, 需要将异常改为log，因此需要返回bool类型
         if not (self.flipped ^ other.flipped):
             raise Exception("Found two interfaces with same direction, which is not illegal")
@@ -480,16 +481,16 @@ class InterfaceNode(ContainerNode):
         if len(self.node_list) != len(other.node_list):
             raise Exception("The number of members in interface is different with its pair")
 
-        local_name_list = map(lambda x : x.get_name_in_container(self),self.node_list)
-        other_name_list = map(lambda x : x.get_name_in_container(other),other.node_list)
+        local_name_list = map(lambda x: x.get_name_in_container(self), self.node_list)
+        other_name_list = map(lambda x: x.get_name_in_container(other), other.node_list)
 
         if tuple(local_name_list) != tuple(other_name_list):
             raise Exception("found 2 interfaces with same type but different members")
 
         return True
 
-    def interface_connect(self,other:"InterfaceNode"):
-        for i,node in enumerate(self.node_list):
+    def interface_connect(self, other: "InterfaceNode"):
+        for i, node in enumerate(self.node_list):
             other_node = other.node_list[i]
             if node.is_input():
                 node.assign_list = (other_node,)
@@ -499,10 +500,9 @@ class InterfaceNode(ContainerNode):
                 other_node.as_independent_cell()
                 node.loaders = (other_node,)
 
-    def connect_to_parent_interface(self,other:"InterfaceNode"):
-        """两个相同方向的interface连接, 子模块和顶层之间
-        """
-        for i,node in enumerate(self.node_list):
+    def connect_to_parent_interface(self, other: "InterfaceNode"):
+        """两个相同方向的interface连接, 子模块和顶层之间"""
+        for i, node in enumerate(self.node_list):
             other_node = other.node_list[i]
             if node.is_input():
                 node.assign_list = (other_node,)
@@ -517,6 +517,7 @@ class InterfaceNode(ContainerNode):
             return self
         else:
             return self.origin
+
 
 class OperatorNode(BaseNode):
     __slots__ = ("op_type", "op_info")

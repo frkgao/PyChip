@@ -10,6 +10,8 @@ from pychip.comm.comm import ValueWidth, width_type_check
 from pychip.comm.log import ADD_ERROR, ADD_WARNING
 from pychip.frontend.base_cell import Cell, RealCell
 
+__all__ = []
+
 
 class WireCell(RealCell):
     """
@@ -28,9 +30,8 @@ class Logic(WireCell):
         new_node.copy_from_wire(self.__node__)
         if old_node.parent_container is not None:
             old_node.parent_container._node_list[old_node.container_idx] = new_node
-        super(WireCell,self).__init__(new_node)
+        super(WireCell, self).__init__(new_node)
         return reg_cell
-
 
     def as_reg_init(self, init: Optional["Num"] = None) -> "RegInitCell":
         reg_cell = reg_init(self.__node__._width, init)
@@ -39,8 +40,9 @@ class Logic(WireCell):
         new_node.copy_from_wire(self.__node__)
         if old_node.parent_container is not None:
             old_node.parent_container._node_list[old_node.container_idx] = new_node
-        super(WireCell,self).__init__(new_node)
+        super(WireCell, self).__init__(new_node)
         return reg_cell
+
 
 class RegCell(WireCell):
     """
