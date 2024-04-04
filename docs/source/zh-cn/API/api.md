@@ -10,8 +10,106 @@
 用户应该通过继承Public类型的方式对电路的接口和功能进行抽象和封装
 :::
 
+#### BaseModule
+
+````{py:class} BaseModule()
+所有模块的基类
+```{py:method} __init__() -> BaseModule:
+模块初始化，**用户必须重载该方法**
+```
+```{py:method} set_default_clk(clk: RealCell) -> NoReturn
+设置模块内部的全局默认时钟
+:param RealCell clk: 被设置为默认时钟的信号
+```
+```{py:method} set_default_rst(rst: RealCell) -> NoReturn
+设置模块内部的全局默认复位
+:param RealCell rst: 被设置为默认复位的信号
+```
+````
+
+#### RawModule
+
+同 [BaseModule](#BaseModule)
+
+#### Module
+
+````{py:class} Module(BaseModule)
+自带默认时钟和复位的模块基类
+
+基类: [BaseModule](#BaseModule)
+```{py:attribute} clock
+:type: InputCell
+模块的默认时钟
+```
+```{py:attribute} reset_n
+:type: InputCell
+模块的默认复位
+```
+````
+
 ### Private
 
 ::: {attention}
 用户在任何时候都只应该通过PyChip提供的函数来获取某个Private类的实例，不能直接例化或继承某个Private类型
 :::
+
+
+````{py:class} Cell(BaseCell)
+所有信号和运算操作的基类。
+
+```{py:method} reduce(operator: Literal["+", "&", "|", "^"]):
+
+对当前信号种每个bit执行指定的运算并返回结果，支持加法、与、和异或操作
+
+其中 + 操作相当于计算多bit信号种1的个数
+
+:param str operator: 运算类型，只能在["+", "&", "|", "^"]种选择
+:rtype: Cell
+:return: reduce操作的结果
+```
+```{py:method} andR() -> Cell
+相当于执行reduce("&")
+:param None None:
+:return: 所有bit与到一起的结果
+:rtype: Cell
+```
+```{py:method} orR() -> Cell
+相当于执行reduce("|")
+:param None None:
+:return: 所有bit或到一起的结果
+:rtype: Cell
+```
+```{py:method} xorR() -> Cell
+相当于执行reduce("^")
+:param None None:
+:return: 所有bit异或到一起的结果
+:rtype: Cell
+```
+````
+
+
+
+````{py:class} RealCell(Cell)
+所有信号的基类
+```{py:method} match(*args: Union[Cell, str, Iterable[Cell], Iterable[str]])
+
+对信号进行匹配操作
+
+:param  *args:
+
+    1. 可以是数字
+    2. 可以是另一个信号
+    3. 可以是字符串代表的数字
+    4. 上述多种参数：最终的结果为对每个参数做匹配的结果的逻辑与
+
+:rtype: Cell
+:return: 匹配表达式
+```
+
+```{py:method} as_signed() -> RealCell
+设置模块内部的全局默认复位
+:param None None:
+:return: Self
+:rtype: RealCell
+```
+````

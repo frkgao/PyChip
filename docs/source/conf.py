@@ -32,7 +32,6 @@ root_doc = "index"
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
-    "sphinx_rtd_theme",
     "myst_parser",
     "sphinx_design",
     "autodoc2",
@@ -89,19 +88,44 @@ html_theme_options = {
 html_static_path = ['_static']
 
 #------- Configuration for myST --------------------
-myst_enable_extensions = ["colon_fence"]
+myst_enable_extensions = [
+    "colon_fence",
+    "attrs_inline",
+    "fieldlist",
+    "attrs_block",
+]
 
+myst_heading_anchors = 4
 
-#------- Configuration for autodoc2  --------------------
-
+# ------- Configuration for autodoc2  --------------------
 autodoc2_packages = [
     "../../src/pychip",
 ]
 
-autodoc2_render_plugin = "myst"
+autodoc2_render_plugin = "md"
 
-autodoc2_module_all_regexes = [
-    r"pychip\..*",
+# autodoc2_module_all_regexes = [
+#     r"pychip\..*",
+# ]
+
+autodoc2_skip_module_regexes = [
+    "pychip.backend",
+    "pychip.generator",
+    "pychip.comm"
 ]
 
-autodoc2_output_dir = "./zh-cn/API"
+autodoc2_hidden_objects = [
+    "private",
+    "dunder",
+    "inherited"
+]
+
+autodoc2_output_dir = "../_autodoc"
+
+autodoc2_replace_annotations = [
+    ("pychip.frontend","pychip"),
+]
+
+autodoc2_replace_bases = [
+    ("pychip.frontend","pychip"),
+]

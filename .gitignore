@@ -152,3 +152,5 @@ old_ut/
 docs/source/*.bak
 docs/build
 docs/picture/*.drawio*
+docs/autodoc.db.json
+docs/_autodoc

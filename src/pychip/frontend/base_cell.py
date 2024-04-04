@@ -146,11 +146,11 @@ class Cell(BaseCell):
     def __init__(self, node):
         super().__init__(node)
 
-    def reduce(self, operator: Literal["+", "-", "&", "|", "^"]):
+    def reduce(self, operator: Literal["+", "&", "|", "^"]):
         """
-        reduce operator, support operator [+, -, &, |, ^]
+        reduce operator, support operator [+, &, |, ^]
         """
-        if operator not in ("+", "-", "&", "|", "^"):
+        if operator not in ("+", "&", "|", "^"):
             ADD_ERROR(11, self.__node__, operator)
         else:
             return reduce_op(self, operator)
@@ -519,20 +519,6 @@ class RealCell(Cell):
                 raise TypeError("cannot match the cell or pattern{args[i]}")
             tmp_op_cell.__node__.assign_list.append(tmp_cell.__node__)
         return tmp_op_cell
-
-    def as_input(self):
-        """
-        将Cell类型转换为Input类型
-        """
-        self.__node__.set_input()
-        return self
-
-    def as_output(self):
-        """
-        将Cell类型转换为Output类型
-        """
-        self.__node__.set_output()
-        return self
 
     def as_signed(self):
         """declare a singed cell

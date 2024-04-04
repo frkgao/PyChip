@@ -43,6 +43,19 @@ class Logic(WireCell):
         super(WireCell, self).__init__(new_node)
         return reg_cell
 
+    def as_input(self):
+        """
+        将Cell类型转换为Input类型
+        """
+        self.__node__.set_input()
+        return self
+
+    def as_output(self):
+        """
+        将Cell类型转换为Output类型
+        """
+        self.__node__.set_output()
+        return self
 
 class RegCell(WireCell):
     """
