@@ -2,6 +2,26 @@
 
 ## 函数
 
+### Input
+
+```{py:function} Input(width:int)
+模块输入的构造函数，用于定义模块的输入端口
+:param width: 输入端口的位宽，必须为正数
+:type width: int
+:return: An new input
+:rtype: InputCell
+```
+
+### Output
+
+```{py:function} Output(width:int = None)
+模块输出的构造函数，用于定义模块的输出端口
+:param width: 输出端口的位宽，必须为正数。默认值为None，意味着如果用户不设置位宽，PyChip会进行自动推断该信号的位宽
+:type width: int | None
+:return: An new output
+:rtype: OutputCell
+```
+
 ## 类
 
 ### Public
@@ -56,12 +76,10 @@
 
 ````{py:class} Cell(BaseCell)
 所有信号和运算操作的基类。
-
 ```{py:method} reduce(operator: Literal["+", "&", "|", "^"]):
-
 对当前信号种每个bit执行指定的运算并返回结果，支持加法、与、和异或操作
 
-其中 + 操作相当于计算多bit信号种1的个数
+其中 "+" 操作相当于计算多bit信号中1的个数
 
 :param str operator: 运算类型，只能在["+", "&", "|", "^"]种选择
 :rtype: Cell
@@ -88,7 +106,6 @@
 ````
 
 
-
 ````{py:class} RealCell(Cell)
 所有信号的基类
 ```{py:method} match(*args: Union[Cell, str, Iterable[Cell], Iterable[str]])
@@ -107,7 +124,7 @@
 ```
 
 ```{py:method} as_signed() -> RealCell
-设置模块内部的全局默认复位
+声明该信号为signed信号
 :param None None:
 :return: Self
 :rtype: RealCell
