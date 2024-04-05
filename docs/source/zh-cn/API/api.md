@@ -2,51 +2,25 @@
 
 ## 函数
 
-### Input
+### logic
 
-```{py:function} Input(width:int) -> InPort
-模块输入的构造函数，用于定义模块的输入端口
-:param width: 输入端口的位宽，必须为正数
-:type width: int
-:return: the new input port
-:rtype: InPort
+```{py:function} logic(width:int = None) -> Logic
+Logic的构造函数，用于定义Container中的成员
+:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+:return: 新的Logic对象
+:rtype: Logic
 ```
-
-### Output
-
-```{py:function} Output(width:int = None) -> OutPort
-模块输出的构造函数，用于定义模块的输出端口
-:param width: 输出端口的位宽，必须为正数。默认值为None，意味着如果用户不设置位宽，PyChip会进行自动推断该信号的位宽
-:type width: int | None
-:return: the new output port
-:rtype: OutPort
-```
-
-### InOut
-
-```{py:function} InOut(width:int) -> InOutPort
-模块输出的构造函数，用于定义模块的输出端口
-:param width: IO端口的位宽，必须为正数。
-:type width: int
-:return: the new in-out port
-:rtype: InOutPort
-```
-
 
 ## 类
 
 ### Public
-
-::: {attention}
-用户应该通过继承Public类型的方式对电路的接口和功能进行抽象和封装
-:::
 
 #### BaseModule
 
 ````{py:class} BaseModule()
 所有模块的基类
 ```{py:method} __init__() -> BaseModule:
-模块初始化，**用户必须重载该方法**
+模块初始化，**用户必须覆盖该方法**
 ```
 ```{py:method} set_default_clk(clk: RealCell) -> NoReturn
 设置模块内部的全局默认时钟
@@ -57,6 +31,10 @@
 :param RealCell rst: 被设置为默认复位的信号
 ```
 ````
+
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+:::
 
 #### RawModule
 
@@ -75,6 +53,132 @@
 ```{py:attribute} reset_n
 :type: InputCell
 模块的默认复位
+```
+````
+
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+:::
+
+#### Wire
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+````{py:class} Wire(RealCell)
+线网类型，对应verilog中的wire类型
+
+Base: [](#RealCell)
+:final:
+```{py:method} __init__(width: int = None)
+初始化wire信号
+:param int|None width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+```
+````
+
+#### Reg
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+````{py:class} Reg(RealCell)
+无复位寄存器
+
+Base: [](#RealCell)
+:final:
+```{py:method} __init__(width: int = None)
+初始化Reg
+:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+```
+```{py:method} set_clock(clock: RealCell)
+为当前寄存器设置时钟pin
+:param RealCell clock: 连接到寄存器的时钟pin上的信号
+:return: Self
+:rtype: Reg
+```
+```{py:method} set_clock_edge(edge: bool)
+设置当前寄存器的触发沿
+:param bool edge:`True`： 上升沿;`False`：下降沿
+:return: Self
+:rtype: Reg
+```
+````
+
+#### RegInit
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+````{py:class} RegInit(RealCell)
+带异步复位的寄存器
+
+Base: [](#RealCell)
+:final:
+```{py:method} __init__(width: int = None, init: Num = None)
+初始化RegInit
+:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+:param Num init: 复位值。默认值为0
+```
+```{py:method} set_clock(clock: RealCell)
+为当前寄存器设置时钟pin
+:param RealCell clock: 连接到寄存器的时钟pin上的信号
+:return: Self
+:rtype: RegInit
+```
+```{py:method} set_clock_edge(edge: bool)
+设置当前寄存器的触发沿
+:param bool edge:`True`： 上升沿;`False`：下降沿
+:return: Self
+:rtype: RegInit
+```
+````
+
+#### Input
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+````{py:class} Input(Logic)
+输入端口
+
+Base: [](#Logic)
+:final:
+```{py:method} __init__(width:int)
+模块输入的构造函数，用于定义模块的输入端口
+:param width: 输入端口的位宽，必须为正数
+:type width: int
+```
+```{py:method} as_reg()
+**raises Exception**: 输入端口无法被转换成寄存器
+```
+```{py:method} as_reg_init(init: Optional[Num] = None)
+**raises Exception**: 输入端口无法被转换成寄存器
+```
+````
+
+::: {warning}
+和Verilog类似，PyChip中的Input对象无法被转换成寄存器，因此调用其as_reg()和as_reg_init()会触发异常
+:::
+
+#### Output
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+````{py:class} Output(Logic)
+输入端口
+
+Base: [](#Logic)
+:final:
+```{py:method} __init__(width:int)
+模块输入的构造函数，用于定义模块的输入端口
+:param width: 输入端口的位宽，必须为正数
+:type width: int
 ```
 ````
 
@@ -110,32 +214,25 @@
 
 Base: [](#BaseCell)
 
-```{py:method} reduce(operator: Literal["+", "&", "|", "^"]) -> Cell:
+```{py:method} reduce(operator: Literal["+", "&", "|", "^"]) -> Cell
 对当前信号种每个bit执行指定的运算并返回结果，支持加法、与、和异或操作
 
 其中 "+" 操作相当于计算多bit信号中1的个数
 
 :param str operator: 运算类型，只能在["+", "&", "|", "^"]种选择
-:rtype: Cell
 :return: reduce操作的结果
 ```
 ```{py:method} andR() -> Cell
 相当于执行`reduce("&")`
-:param None None:
 :return: 所有bit与的结果
-:rtype: Cell
 ```
 ```{py:method} orR() -> Cell
 相当于执行`reduce("|")`
-:param None None:
 :return: 所有bits或的结果
-:rtype: Cell
 ```
 ```{py:method} xorR() -> Cell
 相当于执行`reduce("^")`
-:param None None:
 :return: 所有bit异或的结果
-:rtype: Cell
 ```
 ````
 
@@ -145,7 +242,7 @@ Base: [](#BaseCell)
 
 Base: [](#Cell)
 
-```{py:method} match(*args: Union[Cell, str, Iterable[Cell], Iterable[str]])
+```{py:method} match(*args: Union[Cell, str, Iterable[Cell], Iterable[str]]) -> Cell
 
 对信号进行匹配操作
 
@@ -156,41 +253,47 @@ Base: [](#Cell)
     3. 可以是字符串代表的数字
     4. 上述多种参数：最终的结果为对每个参数做匹配的结果的逻辑与
 
-:rtype: Cell
 :return: 匹配表达式
 ```
 
 ```{py:method} as_signed() -> RealCell
 声明该信号为signed信号
-:param None None:
 :return: Self
-:rtype: RealCell
 ```
 ````
 
-````{py:class} Wire(RealCell)
-
-线网类型，对应verilog中的wire类型
+````{py:class} Logic(RealCell)
+Logic类型，用于定义Container的成员，对应SystemVerilog中的logic类型，默认为wire
 
 Base: [](#RealCell)
-````
 
-````{py:class} Logic(Wire)
-
-Logic类型，对应SystemVerilog中的logic类型，默认为wire
-
-Base: [](#Wire)
-
-```{py:method} as_reg() -> RegCell
+```{py:method} as_reg() -> Reg
 将该信号转换为Reg类型
 :return: 转换为Reg之后的信号
-:rtype: RegCell
 ```
-
-```{py:method} as_reg_init(init: Optional[Num] = None) -> RegCell
+```{py:method} as_reg_init(init: Optional[Num] = None) -> RegInit
 将该信号转换为RegInit类型
+:param Num init: 寄存器复位值，默认为0
 :return: 转换为RegInit之后的信号
-:rtype: RegInitCell
 ```
+```{py:method} as_input() -> Logic
+将自身转换为Input端口
+:return: Self
+```
+```{py:method} as_output() -> Logic
+将自身转换为Output端口
+:return: Self
+```
+````
 
+````{py:class} Num(Cell)
+Base: [](#Cell)
+
+硬件数值类型，表示RTL中的数字，可以参与算术或逻辑运算
+
+不支持的运算和操作
+
+* 切片`[]`
+* 赋值`@=`
+* reduce操作，包括：`reduce()`, `andR()`, `orR()`, `xorR()`
 ````

@@ -34,7 +34,7 @@ root_doc = "index"
 extensions = [
     "myst_parser",
     "sphinx_design",
-    "autodoc2",
+    # "autodoc2",
 ]
 
 # Add any paths that contain templates here, relative to this directory.

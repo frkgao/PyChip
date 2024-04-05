@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from types import MethodType
-from typing import Optional, final
+from typing import final
 
 from pychip.backend.node import NumNode, RegNode, WireNode
 from pychip.comm.comm import ValueWidth, width_type_check
@@ -16,11 +16,11 @@ __all__ = []
 
 @final
 class Wire(RealCell):
-    def __init__(self, width: Optional[int] = None):
+    def __init__(self, width: int = None):
         """Get a wire cell, the logic attached on it will be combinational
 
         Args:
-          - width (Optional[int], optional):
+          - width (int):
 
                 the width of the wire, must be a POSITIVE integer if it is set;
 
@@ -57,11 +57,11 @@ class Reg(RealCell):
     """
     The Class of Registers without Asynchronous Reset
     """
-    def __init__(self,width: Optional[int] = None):
+    def __init__(self,width: int = None):
         """Get a register without the Asynchronous Reset pin
 
         Args:
-          - width (Optional[int], optional):
+          - width (int):
 
                 the width of the register, must be a POSITIVE integer if it is set;
 
@@ -88,11 +88,11 @@ class RegInit(RealCell):
     """
     The Class of Registers with Asynchronous Reset
     """
-    def __init__(self, width: Optional[int] = None, init: "Num" = None):
+    def __init__(self, width: int = None, init: "Num" = None):
         """Get a register with the Asynchronous Reset pin
 
         Args:
-          - width (Optional[int], optional):
+          - width (int):
 
                 the width of the register, must be a POSITIVE integer if it is set;
 

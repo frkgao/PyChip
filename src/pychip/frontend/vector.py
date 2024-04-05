@@ -208,7 +208,33 @@ class MixedVector(Vector):
                 raise Exception("Cannot create a multi-dimension vector for interface")
 
 
-def vector(n: int, cell: Union[Logic, Container]):
+def vector(n: int, cell: Union[Logic, Container]) -> Vector:
+    """generate a new vector for a same cell
+
+    Args:
+        n (int): the number of members in vector, must be positive
+        cell (Union[Logic, Container]): the logic repetitively stored in the vector
+
+        Must be the instance of Logic or Container
+
+    Example::
+
+        # declare a vector with wires
+        a = vector(2,logic(8))  ->  logic [7:0] a_0;
+                                    logic [7:0] a_1;
+
+        # declare a vector with registers
+        a = vector(2,logic(8)).as_reg()
+        a = vector(2,logic(8)).as_reg_init()
+
+        # declare a vector with Container
+        a = vector(5,ContainerXXX())
+
+        # declare a vector with Interface
+        a = vector(12,InterfaceXXX())
+
+    """
+
     if isinstance(cell, Container):
         if cell._get_init_cnt > 1:
             raise Exception("Found a container that was be change the type, please check the cell")
@@ -218,5 +244,24 @@ def vector(n: int, cell: Union[Logic, Container]):
     return Vector(n, cell)
 
 
-def mixed_vector(elements: Iterable[Union[Logic, Container]]):
+def mixed_vector(elements: Iterable[Union[Logic, Container]]) -> MixedVector:
+    """get a new vector for different cells
+
+    Args:
+        elements: The cells stored in mixed-vector. Must be the Iterable of instance of Logic or Container
+
+    Example::
+
+        # construct a mixed-vector by wires with different widths
+        a = mixed_vector([logic(i) for i in range(1,5)])
+        ->
+        logic       a_0;
+        logic [1:0] a_1;
+        logic [2:0] a_2;
+        logic [3:0] a_3;
+
+        # construct a mixed-vector by interface with different parameters
+        a = mixed_vector([InterfaceXXX(i) for i in range(1,5)])
+
+    """
     return MixedVector(elements)
