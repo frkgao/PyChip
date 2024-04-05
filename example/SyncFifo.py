@@ -34,11 +34,11 @@ class SyncFifo(Module):
         addr_width = log2(depth)
 
         # 存储器地址控制
-        self.wr_addr = reg_init(addr_width+1)
-        self.rd_addr = reg_init(addr_width+1)
+        self.wr_addr = RegInit(addr_width+1)
+        self.rd_addr = RegInit(addr_width+1)
 
-        self.wr_enable = wire()
-        self.rd_enable = wire()
+        self.wr_enable = Wire()
+        self.rd_enable = Wire()
 
         self.wr_enable @=  ~self.full | (self.full & self.fifo_rd)
 
@@ -60,7 +60,7 @@ class SyncFifo(Module):
 
 
         # 存储器读写控制
-        self.fifo_mem = vector(depth,reg_init(width))
+        self.fifo_mem = vector(depth,RegInit(width))
 
         self.fifo_mem[self.wr_addr[addr_width-1:0]] @=  If(self.wr_enable & self.fifo_wr)(
                                                             self.fifo_din
@@ -72,4 +72,4 @@ class SyncFifo(Module):
 
 
 if __name__ == "__main__":
-    top = Top(log_level=LogLevel.Debug).module_gen(SyncFifo())
+    top = Top(log_level=PYCHIP_DEBUG).module_gen(SyncFifo())

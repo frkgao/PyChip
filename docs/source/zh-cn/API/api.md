@@ -4,23 +4,34 @@
 
 ### Input
 
-```{py:function} Input(width:int)
+```{py:function} Input(width:int) -> InPort
 模块输入的构造函数，用于定义模块的输入端口
 :param width: 输入端口的位宽，必须为正数
 :type width: int
-:return: An new input
-:rtype: InputCell
+:return: the new input port
+:rtype: InPort
 ```
 
 ### Output
 
-```{py:function} Output(width:int = None)
+```{py:function} Output(width:int = None) -> OutPort
 模块输出的构造函数，用于定义模块的输出端口
 :param width: 输出端口的位宽，必须为正数。默认值为None，意味着如果用户不设置位宽，PyChip会进行自动推断该信号的位宽
 :type width: int | None
-:return: An new output
-:rtype: OutputCell
+:return: the new output port
+:rtype: OutPort
 ```
+
+### InOut
+
+```{py:function} InOut(width:int) -> InOutPort
+模块输出的构造函数，用于定义模块的输出端口
+:param width: IO端口的位宽，必须为正数。
+:type width: int
+:return: the new in-out port
+:rtype: InOutPort
+```
+
 
 ## 类
 
@@ -73,10 +84,33 @@
 用户在任何时候都只应该通过PyChip提供的函数来获取某个Private类的实例，不能直接例化或继承某个Private类型
 :::
 
+````{py:class} BaseCell()
+所有Cell的基类
+
+```{py:method} is_input() -> bool
+当前信号是否为input port
+:return: 当前信号是input port：`True`，否则为`False`
+:rtype: bool
+```
+```{py:method} is_output() -> bool
+当前信号是否为output port
+:return: 当前信号是output port：`True`，否则为`False`
+:rtype: bool
+```
+```{py:method} is_io() -> bool
+当前信号是否为IO port
+:return: 当前信号是input/output/inout port：`True`，否则为`False`
+:rtype: bool
+```
+````
+
 
 ````{py:class} Cell(BaseCell)
 所有信号和运算操作的基类。
-```{py:method} reduce(operator: Literal["+", "&", "|", "^"]):
+
+Base: [](#BaseCell)
+
+```{py:method} reduce(operator: Literal["+", "&", "|", "^"]) -> Cell:
 对当前信号种每个bit执行指定的运算并返回结果，支持加法、与、和异或操作
 
 其中 "+" 操作相当于计算多bit信号中1的个数
@@ -86,21 +120,21 @@
 :return: reduce操作的结果
 ```
 ```{py:method} andR() -> Cell
-相当于执行reduce("&")
+相当于执行`reduce("&")`
 :param None None:
-:return: 所有bit与到一起的结果
+:return: 所有bit与的结果
 :rtype: Cell
 ```
 ```{py:method} orR() -> Cell
-相当于执行reduce("|")
+相当于执行`reduce("|")`
 :param None None:
-:return: 所有bit或到一起的结果
+:return: 所有bits或的结果
 :rtype: Cell
 ```
 ```{py:method} xorR() -> Cell
-相当于执行reduce("^")
+相当于执行`reduce("^")`
 :param None None:
-:return: 所有bit异或到一起的结果
+:return: 所有bit异或的结果
 :rtype: Cell
 ```
 ````
@@ -108,6 +142,9 @@
 
 ````{py:class} RealCell(Cell)
 所有信号的基类
+
+Base: [](#Cell)
+
 ```{py:method} match(*args: Union[Cell, str, Iterable[Cell], Iterable[str]])
 
 对信号进行匹配操作
@@ -129,4 +166,31 @@
 :return: Self
 :rtype: RealCell
 ```
+````
+
+````{py:class} Wire(RealCell)
+
+线网类型，对应verilog中的wire类型
+
+Base: [](#RealCell)
+````
+
+````{py:class} Logic(Wire)
+
+Logic类型，对应SystemVerilog中的logic类型，默认为wire
+
+Base: [](#Wire)
+
+```{py:method} as_reg() -> RegCell
+将该信号转换为Reg类型
+:return: 转换为Reg之后的信号
+:rtype: RegCell
+```
+
+```{py:method} as_reg_init(init: Optional[Num] = None) -> RegCell
+将该信号转换为RegInit类型
+:return: 转换为RegInit之后的信号
+:rtype: RegInitCell
+```
+
 ````

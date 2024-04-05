@@ -4,17 +4,16 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from types import MethodType
-from typing import Iterable, List, Literal, Optional
+from typing import Iterable, List, Literal
 
 from pychip.backend.branch import Branch
 from pychip.backend.node import ContainerNode, NumNode, ResetZero, ZeroNode
-from pychip.comm.comm import EvalMember, width_type_check
+from pychip.comm.comm import EvalMember
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
-from pychip.frontend.cell import Logic, Num, reg, reg_init
+from pychip.frontend.cell import Num, Reg, RegInit
 
 __all__ = []
-
 
 _container_type_names = []
 
@@ -44,37 +43,6 @@ class ContainerMeta(type):
         new_container.__post__()
 
         return new_container
-
-
-def logic(width: Optional[int] = None):
-    """Get a logic cell which is the alias of the and is only used in containers
-
-
-    Args:
-      - width (Optional[int], optional):
-
-            the width of the wire, must be a POSITIVE integer if it is set;
-
-            it will be inferred automatically if unset.
-
-    Example::
-
-        class ABC(Container):
-            def __init__(self):
-                self.a = logic(1)
-                self.b = logic(2)
-                self.c = logic(3)
-
-        #OR
-
-        vec_a = vector(8,logic(16))
-
-    """
-
-    tmp_cell = Logic()
-    tmp_cell.__node__._width = width_type_check(width, tmp_cell)
-
-    return tmp_cell
 
 
 class Container(BaseCell, metaclass=ContainerMeta):
@@ -251,7 +219,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
             else:
                 old_cell = vec_member
                 cell_name = old_cell.__node__.cell_name
-                new_cell = reg_init(old_cell.__node__._width) if has_reset else reg(old_cell.__node__._width)
+                new_cell = RegInit(old_cell.__node__._width) if has_reset else Reg(old_cell.__node__._width)
                 new_cell.__node__.io_type = old_cell.__node__.io_type
                 new_cell.__node__.parent_container = self.__node__
                 new_cell.__node__.cell_name = cell_name

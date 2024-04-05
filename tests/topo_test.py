@@ -23,7 +23,7 @@ class E(Module):
     def __init__(self,sub_id:int):
         self.EF_INTF = EF(sub_id)
 
-        self.dff = reg_init(1)
+        self.dff = RegInit(1)
         self.dff @= self.EF_INTF.a
         self.EF_INTF.b @= self.dff
 

@@ -3,7 +3,8 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Optional
+from types import MethodType
+from typing import Optional, final
 
 from pychip.backend.node import NumNode, RegNode, WireNode
 from pychip.comm.comm import ValueWidth, width_type_check
@@ -13,82 +14,120 @@ from pychip.frontend.base_cell import Cell, RealCell
 __all__ = []
 
 
-class WireCell(RealCell):
-    """
-    wire 信号
-    """
+@final
+class Wire(RealCell):
+    def __init__(self, width: Optional[int] = None):
+        """Get a wire cell, the logic attached on it will be combinational
 
-    def __init__(self):
+        Args:
+          - width (Optional[int], optional):
+
+                the width of the wire, must be a POSITIVE integer if it is set;
+
+                it will be inferred automatically if unset.
+
+        Example::
+
+            sigA = wire(1) -> logic sigA        ; # sigA is a wire in verilog
+            sigB = wire(1) -> logic sigB        ; # sigB is a wire in verilog
+            sigA @= sigB   -> assign sigA = SigB; # combinational logic
+        """
         super().__init__(WireNode())
+        self.__node__._width = width_type_check(width, self)
 
 
-class Logic(WireCell):
-    def as_reg(self) -> "RegCell":
-        reg_cell = reg(self.__node__._width)
-        new_node = reg_cell.__node__
-        old_node = self.__node__
-        new_node.copy_from_wire(self.__node__)
-        if old_node.parent_container is not None:
-            old_node.parent_container._node_list[old_node.container_idx] = new_node
-        super(WireCell, self).__init__(new_node)
-        return reg_cell
+'''
+Classes of Register
+'''
 
-    def as_reg_init(self, init: Optional["Num"] = None) -> "RegInitCell":
-        reg_cell = reg_init(self.__node__._width, init)
-        new_node = reg_cell.__node__
-        old_node = self.__node__
-        new_node.copy_from_wire(self.__node__)
-        if old_node.parent_container is not None:
-            old_node.parent_container._node_list[old_node.container_idx] = new_node
-        super(WireCell, self).__init__(new_node)
-        return reg_cell
+def set_clock(self, clock: RealCell):
+    if self.__node__.default_clk is not clock.__node__:
+        self.__node__.default_clk = clock.__node__
+        self.__node__.as_independent_cell()
+    return self
 
-    def as_input(self):
-        """
-        将Cell类型转换为Input类型
-        """
-        self.__node__.set_input()
-        return self
+def set_clock_edge(self, edge: bool):
+    if self.__node__.clk_posedge != edge:
+        self.__node__.as_independent_cell()
+        self.__node__.clk_posedge = edge
+    return self
 
-    def as_output(self):
-        """
-        将Cell类型转换为Output类型
-        """
-        self.__node__.set_output()
-        return self
-
-class RegCell(WireCell):
+@final
+class Reg(RealCell):
     """
-    无复位（同步复位）寄存器
+    The Class of Registers without Asynchronous Reset
     """
+    def __init__(self,width: Optional[int] = None):
+        """Get a register without the Asynchronous Reset pin
 
-    def __init__(self):
-        super(WireCell, self).__init__(RegNode())
+        Args:
+          - width (Optional[int], optional):
 
-    def set_clock(self, clock: RealCell):
-        if self.__node__.default_clk is not clock.__node__:
-            self.__node__.default_clk = clock.__node__
-            self.__node__.as_independent_cell()
+                the width of the register, must be a POSITIVE integer if it is set;
 
-        return self
+                it will be inferred automatically if unset.
 
-    def set_clock_edge(self, edge: bool):
-        if self.__node__.clk_posedge != edge:
-            self.__node__.as_independent_cell()
-            self.__node__.clk_posedge = edge
+        Example::
 
-        return self
+            sigA = reg(1) -> logic sigA  ; # sigA is a reg in verilog
+            sigB = reg(1) -> logic sigB  ; # sigB is a reg in verilog
+
+            sigA @= sigB
+                ->
+              always(posedge clock) begin
+                  sigA <= sigB;
+              end
+        """
+        super().__init__(RegNode())
+        self.set_clock = MethodType(set_clock, self)
+        self.set_clock_edge = MethodType(set_clock_edge, self)
+        self.__node__._width = width_type_check(width, self)
 
 
-class RegInitCell(RegCell):
+class RegInit(RealCell):
     """
-    异步复位寄存器
-    tip: 同步复位请使用RegCell
+    The Class of Registers with Asynchronous Reset
     """
+    def __init__(self, width: Optional[int] = None, init: "Num" = None):
+        """Get a register with the Asynchronous Reset pin
 
-    def __init__(self):
-        super().__init__()
+        Args:
+          - width (Optional[int], optional):
+
+                the width of the register, must be a POSITIVE integer if it is set;
+
+                it will be inferred automatically if unset.
+
+          - init (Optional[Num], optional):
+
+                the reset value of the register, if it is unset, the default value (0) will be used.
+
+        Example::
+
+            sigA = reg_init(1) -> logic sigA  ; # sigA is a reg with reset pin in verilog
+            sigB = reg_init(1) -> logic sigB  ; # sigB is a reg with reset pin in verilog
+
+            sigA @= sigB
+                ->
+              always(posedge clock or negedge reset_n) begin
+                  if(reset_n == 1'b0) begin
+                      sigA <= 1'b0;
+                  end
+                  else begin
+                      sigA <= sigB;
+                  end
+              end
+        """
+        super().__init__(RegNode())
         self.__node__.reset_flag = True
+        self.set_clock = MethodType(set_clock, self)
+        self.set_clock_edge = MethodType(set_clock_edge, self)
+        self.__node__._width = width_type_check(width, self)
+        if init is None:
+            # take的概率大很多，因此将其放到前面
+            self.__node__.set_reset_value(init)
+        else:
+            self.__node__.set_reset_value(init.__node__)
 
     def set_reset(self, reset: RealCell):
         """
@@ -127,14 +166,13 @@ class RegInitCell(RegCell):
         self.__node__.as_independent_cell()
         return self
 
-
+@final
 class Num(Cell):
     """
-    硬件Number
+    Hardware representation of Numbers
     """
-
     def __init__(self, value: int, width: int = None, signed: bool = None, base: str = "d"):
-        self.__node = NumNode()
+        super().__init__(NumNode())
         self.__node__.base = base
         self.__node__.signed = signed
 
@@ -198,103 +236,3 @@ class Num(Cell):
     def _set_depend(self, cell: Cell):
         self.__node__.assign_list = (cell.__node__,)
         return self
-
-    @property
-    def __node__(self):
-        """
-        获取Cell中的Node
-        """
-        return self.__node
-
-
-def wire(width: Optional[int] = None):
-    """Get a wire cell, the logic attached on it will be combinational
-
-
-    Args:
-      - width (Optional[int], optional):
-
-            the width of the wire, must be a POSITIVE integer if it is set;
-
-            it will be inferred automatically if unset.
-
-    Example::
-
-        sigA = wire(1) -> logic sigA        ; # sigA is a wire in verilog
-        sigB = wire(1) -> logic sigB        ; # sigB is a wire in verilog
-        sigA @= sigB   -> assign sigA = SigB; # combinational logic
-    """
-
-    tmp_cell = WireCell()
-    tmp_cell.__node__._width = width_type_check(width, tmp_cell)
-
-    return tmp_cell
-
-
-def reg(width: Optional[int] = None):
-    """Get a register WITHOUT the Reset pin
-
-    Args:
-      - width (Optional[int], optional):
-
-            the width of the register, must be a POSITIVE integer if it is set;
-
-            it will be inferred automatically if unset.
-
-    Example::
-
-        sigA = reg(1) -> logic sigA  ; # sigA is a reg in verilog
-        sigB = reg(1) -> logic sigB  ; # sigB is a reg in verilog
-
-        sigA @= sigB
-            ->
-          always(posedge clock) begin
-              sigA <= sigB;
-          end
-    """
-
-    tmp_cell = RegCell()
-    tmp_cell.__node__._width = width_type_check(width, tmp_cell)
-
-    return tmp_cell
-
-
-def reg_init(width: Optional[int] = None, init: Num = None):
-    """Get a register WITH the Reset pin
-
-    Args:
-      - width (Optional[int], optional):
-
-            the width of the register, must be a POSITIVE integer if it is set;
-
-            it will be inferred automatically if unset.
-
-      - init (Optional[Num], optional):
-
-            the reset value of the register, if it is unset, the default value (0) will be used.
-
-    Example::
-
-        sigA = reg_init(1) -> logic sigA  ; # sigA is a reg with reset pin in verilog
-        sigB = reg_init(1) -> logic sigB  ; # sigB is a reg with reset pin in verilog
-
-        sigA @= sigB
-            ->
-          always(posedge clock or negedge reset_n) begin
-              if(reset_n == 1'b0) begin
-                  sigA <= 1'b0;
-              end
-              else begin
-                  sigA <= sigB;
-              end
-          end
-    """
-
-    tmp_cell = RegInitCell()
-    tmp_cell.__node__._width = width_type_check(width, tmp_cell)
-    if init is None:
-        # take的概率大很多，因此将其放到前面
-        tmp_cell.__node__.set_reset_value(init)
-    else:
-        tmp_cell.__node__.set_reset_value(init.__node__)
-    return tmp_cell

@@ -9,8 +9,8 @@ class CaseTest(Module):
         self.o_a = Output()
 
 
-        self.addr = wire(2)
-        self.data = wire(3)
+        self.addr = Wire(2)
+        self.data = Wire(3)
 
         self.data @= Case(self.addr)(
                         Is(Bin(0))  == self.i_a * self.i_d,
@@ -34,10 +34,10 @@ class CaseTest(Module):
         self.iter_case_test()
 
     def case_test_1(self):
-        self.tc_1_0 = wire(12)
-        self.tc_1_1 = wire(2)
-        self.tc_1_3 = wire(4)
-        self.tc_1_4 = reg_init()
+        self.tc_1_0 = Wire(12)
+        self.tc_1_1 = Wire(2)
+        self.tc_1_3 = Wire(4)
+        self.tc_1_4 = RegInit()
 
         self.tc_1_4 @=  Case(self.addr)(
                             Is(Bin(0)) == self.i_a,
@@ -58,7 +58,7 @@ class CaseTest(Module):
         '''
         测试分支添加时能否检测default分支
         '''
-        self.tc_2_1 = reg_init()
+        self.tc_2_1 = RegInit()
         self.tc_2_1 @= Case(self.i_b)(
                         Is(Bin(0))  == self.i_a * self.i_d,
                         Is(Bin(1))  == self.i_b,
@@ -67,7 +67,7 @@ class CaseTest(Module):
         self.tc_2_1 @= Bin(0)
 
     def iter_case_test(self):
-        self.tc_3_1 = reg()
+        self.tc_3_1 = Reg()
 
         l1 = [1,2,4,6]
 

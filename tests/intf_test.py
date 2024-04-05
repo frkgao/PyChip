@@ -35,7 +35,7 @@ class B(Module):
         self.io.a_if.i_c.a @= Bin(3)
         self.io.a_if.i_c.b @= Bin(4)
 
-        self.r1 = reg(width)
+        self.r1 = Reg(width)
 
         self.r1 @= If(self.io.enable)(
                         self.io.a_if.o_a
@@ -58,14 +58,14 @@ class InterfaceTest(Module):
         connect(self.m_a.io,self.m_b.io.a_if)
 
 
-        self.a = wire(16)
+        self.a = Wire(16)
 
         self.a @= self.i_a + self.i_b
 
         tmp_cell1 = self.a + self.i_b + self.m_a.io.o_a
         tmp_cell2 = self.i_c
-        self.b = wire(32)
-        self.c = wire(32)
+        self.b = Wire(32)
+        self.c = Wire(32)
         self.b @= tmp_cell1 + tmp_cell2 + self.i_b
         self.c @= self.b
 

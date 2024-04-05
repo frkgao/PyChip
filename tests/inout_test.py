@@ -15,9 +15,9 @@ class SUB(Module):
     def __init__(self):
         self.io = InOut(1)
 
-        self.io_i = wire(1)
-        self.io_o = wire(1)
-        self.io_o_en = wire(1)
+        self.io_i = Wire(1)
+        self.io_o = Wire(1)
+        self.io_o_en = Wire(1)
 
         self.io_cell = IOCell()
         self.io_cell.io @= self.io
@@ -31,9 +31,9 @@ class IOTest(Module):
         self.io_b = InOut(1)
 
 
-        self.io_a_i = wire(1)
-        self.io_a_o = wire(1)
-        self.io_a_o_en = wire(1)
+        self.io_a_i = Wire(1)
+        self.io_a_o = Wire(1)
+        self.io_a_o_en = Wire(1)
 
         self.io_cell_1 = IOCell()
         self.io_cell_1.io @= self.io_a

@@ -23,15 +23,15 @@ class DefaultZeroTest(Module):
 
         # default test
         # 测试具有位宽的cell的0赋值
-        self.t_w1 = wire(1)
-        self.t_w2 = wire(2)
-        self.t_w3 = wire(3)
+        self.t_w1 = Wire(1)
+        self.t_w2 = Wire(2)
+        self.t_w3 = Wire(3)
         self.t_w1 @= DefaultZero()
         self.t_w2 @= DefaultZero()
         self.t_w3 @= DefaultZero()
 
         #测试自动推断位宽时的0赋值
-        self.t_w_any = wire()
+        self.t_w_any = Wire()
         self.t_w_any @= DefaultZero()
 
         # 测试分支里的0赋值

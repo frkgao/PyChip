@@ -3,22 +3,22 @@ from pychip import *
 class ContainA(Container):
     def __init__(self,width:int):
 
-        self.Cell1 = wire(width)
-        self.Cell2 = wire(width)
+        self.Cell1 = Wire(width)
+        self.Cell2 = Wire(width)
 
 class ContainerB(Container):
 
     def __init__(self,width = 4):
         self.container1 = ContainA(width)
-        self.cell1 = wire(width>>1)
-        self.cell2 = wire(width>>1)
+        self.cell1 = Wire(width>>1)
+        self.cell2 = Wire(width>>1)
 
 class ContainerC(Container):
 
     def __init__(self):
         self.container1 = ContainA(None)
-        self.cell1 = wire()
-        self.cell2 = wire()
+        self.cell1 = Wire()
+        self.cell2 = Wire()
 
 class ContainerModule(Module):
     def __init__(self,width):

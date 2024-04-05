@@ -17,10 +17,10 @@ from .frontend.base_module import (
 from .frontend.case import Default, Is
 
 # basic syntax
-from .frontend.cell import reg, reg_init, wire
-from .frontend.container import Container, logic
+from .frontend.cell import Reg, RegInit, Wire
+from .frontend.container import Container
 from .frontend.interface import Interface
-from .frontend.io_cell import InOut, Input, Output
+from .frontend.io_cell import InOut, Input, Output, logic
 from .frontend.memory import ram
 from .frontend.syntax import (
     AND,
@@ -42,9 +42,9 @@ from .frontend.vector import mixed_vector, vector
 from .frontend.wrapper import Wrapper
 
 __all__ = [
-    "reg",
-    "reg_init",
-    "wire",
+    "Reg",
+    "RegInit",
+    "Wire",
     "Bin",
     "Dec",
     "Hex",

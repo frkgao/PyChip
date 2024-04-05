@@ -68,7 +68,7 @@ class VecTest(Module):
         self.v0_err = vector(2,logic(3)).as_reg()
         self.v1_err = vector(2,vector(2,logic(3))).as_reg()
         self.v3_err = vector(2,logic(3)).as_reg()
-        self.w0_err = wire(3)
+        self.w0_err = Wire(3)
 
         self.v0_err @= self.v_err[2]  # pass
         self.v1_err @= self.v_err[4:3] # pass

@@ -6,7 +6,7 @@ class Adder2(Module):
         self.i_b = Input(width)
         self.o_d = Output(width)
 
-        self.d_reg = reg()
+        self.d_reg = Reg()
 
         self.d_reg @= self.i_a + self.i_b
         self.o_d @= self.d_reg

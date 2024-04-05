@@ -3,10 +3,10 @@ from smoke_test import Adder
 
 class ModuleTest(Module):
     def __init__(self):
-        self.a = vector(4,wire(8)).as_input()
-        self.b = vector(4,wire(8)).as_input()
-        self.c = vector(4,wire()).as_input()
-        self.o = vector(4,wire(8)).as_output()
+        self.a = vector(4,Wire(8)).as_input()
+        self.b = vector(4,Wire(8)).as_input()
+        self.c = vector(4,Wire()).as_input()
+        self.o = vector(4,Wire(8)).as_output()
 
         for i in range(4):
             self.u_addr_vec[i].i_a @= self.a[i]
