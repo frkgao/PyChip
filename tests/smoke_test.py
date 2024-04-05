@@ -128,6 +128,9 @@ class ALU(Module):
                             self.iq_b_i
                         )
 
+        self.num = RegInit()
+        self.num @= Dec(10)
+
 class TestTop():
 
     top = Adder()

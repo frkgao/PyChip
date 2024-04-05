@@ -19,6 +19,7 @@ module ALU(
     output logic                    iq_comb2_o_data_vld
 );
 
+logic        [3:0]           num;
 logic        [31:0]          adder_i_c;
 logic        [31:0]          adder_o_sum;
 logic        [15:0]          adder_2_i_a;
@@ -26,6 +27,14 @@ logic        [15:0]          adder_2_i_b;
 logic        [15:0]          adder_2_i_c;
 logic        [15:0]          adder_2_o_sum;
 
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        num <= '0;
+    end
+    else begin
+        num <= 4'd10;
+    end
+end
 assign adder_i_c = i_op == 10'b1;
 Adder adder(
     .clock                    (clock),

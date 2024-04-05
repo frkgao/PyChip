@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from inspect import getfile, signature
 from pathlib import Path
-from typing import List
+from typing import final, List
 
 from pychip.backend.node import WireNode
 from pychip.backend.obj import Obj
@@ -127,15 +127,13 @@ class BaseModule(metaclass=ModuleMeta):
     def __obj__(self):
         return self.__obj
 
-    def set_default_clk(self, clk: RealCell):
+    @final
+    def set_default_clk(self, clk: RealCell) -> None:
         self.__obj__.default_clk = clk.__node__
 
-        return self
-
-    def set_default_rst(self, reset: RealCell):
+    @final
+    def set_default_rst(self, reset: RealCell) -> None:
         self.__obj__.default_rst = reset.__node__
-
-        return self
 
     def __init_a_module(self, obj: Obj, name: str):
         if not self.__obj__.is_wrapper and obj.is_wrapper:

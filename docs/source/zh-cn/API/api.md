@@ -22,11 +22,11 @@ Logic的构造函数，用于定义Container中的成员
 ```{py:method} __init__() -> BaseModule:
 模块初始化，**用户必须覆盖该方法**
 ```
-```{py:method} set_default_clk(clk: RealCell) -> NoReturn
+```{py:method} set_default_clk(clk: RealCell) -> None
 设置模块内部的全局默认时钟
 :param RealCell clk: 被设置为默认时钟的信号
 ```
-```{py:method} set_default_rst(rst: RealCell) -> NoReturn
+```{py:method} set_default_rst(rst: RealCell) -> None
 设置模块内部的全局默认复位
 :param RealCell rst: 被设置为默认复位的信号
 ```
