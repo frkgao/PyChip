@@ -128,7 +128,7 @@ class ALU(Module):
                             self.iq_b_i
                         )
 
-        self.num = RegInit()
+        self.num = RegInit().set_reset_edge(True)
         self.num @= Dec(10)
 
 class TestTop():

@@ -2,7 +2,7 @@
 
 ```{toctree}
     :caption: 目录
-    :maxdepth: 2
+    :maxdepth: 3
 类型系统.md
 模块.md
 基本单元类型.md

@@ -84,6 +84,7 @@ class Reg(RealCell):
         self.__node__._width = width_type_check(width, self)
 
 
+@final
 class RegInit(RealCell):
     """
     The Class of Registers with Asynchronous Reset

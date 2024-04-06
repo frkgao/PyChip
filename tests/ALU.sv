@@ -27,8 +27,8 @@ logic        [15:0]          adder_2_i_b;
 logic        [15:0]          adder_2_i_c;
 logic        [15:0]          adder_2_o_sum;
 
-always_ff @(posedge clock or negedge reset_n) begin
-    if (reset_n == 1'b0) begin
+always_ff @(posedge clock or posedge reset_n) begin
+    if (reset_n == 1'b1) begin
         num <= '0;
     end
     else begin

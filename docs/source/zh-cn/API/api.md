@@ -2,7 +2,6 @@
 
 ## 函数
 
-### logic
 
 ```{py:function} logic(width:int = None) -> Logic
 Logic的构造函数，用于定义Container中的成员
@@ -15,7 +14,163 @@ Logic的构造函数，用于定义Container中的成员
 
 ### Public
 
-#### BaseModule
+
+````{py:class} RawModule()
+Base: [BaseModule](#BaseModule)
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+:::
+````
+
+````{py:class} Module(BaseModule)
+自带默认时钟和复位的模块基类
+
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+:::
+
+Base: [BaseModule](#BaseModule)
+```{py:attribute} clock
+:type: Input
+模块的默认时钟
+```
+```{py:attribute} reset_n
+:type: Input
+模块的默认复位
+```
+````
+
+
+````{py:class} Wire(RealCell)
+线网类型，对应verilog中的wire类型
+Base: [](#RealCell)
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+:final:
+```{py:method} __init__(width: int = None)
+初始化wire信号
+:param int|None width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+```
+````
+
+````{py:class} Reg(RealCell)
+无复位寄存器
+
+Base: [](#RealCell)
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+
+
+:final:
+```{py:method} __init__(width: int = None)-> Reg
+初始化Reg
+:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+```
+```{py:method} set_clock(clock: RealCell)-> Reg
+为当前寄存器设置时钟pin
+:param RealCell clock: 连接到寄存器的时钟pin上的信号
+:return: Self
+```
+```{py:method} set_clock_edge(edge: bool) -> Reg
+设置当前寄存器的触发沿
+:param bool edge:`True`： 上升沿;`False`：下降沿
+:return: Self
+```
+````
+
+````{py:class} RegInit(RealCell)
+带异步复位的寄存器
+
+Base: [](#RealCell)
+
+::: {warning}
+该类型为final 类，无法被继承
+:::
+:final:
+```{py:method} __init__(width: int = None, init: Num = None)
+初始化RegInit
+:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
+:param Num init: 复位值。默认值为0
+```
+```{py:method} set_clock(clock: RealCell) -> RegInit
+为当前寄存器设置时钟pin
+:param RealCell clock: 连接到寄存器的时钟pin上的信号
+:return: Self
+```
+```{py:method} set_clock_edge(edge: bool) -> RegInit
+设置当前寄存器的触发沿
+:param bool edge:`True`： 上升沿;`False`：下降沿
+:return: Self
+```
+```{py:method} set_reset(reset: RealCell) -> RegInit
+为当前寄存器设置复位信号
+:param RealCell clock: 连接到寄存器的复位pin上的信号
+:return: Self
+```
+```{py:method} set_reset_edge(edge: bool) -> RegInit
+设置当前寄存器复位信号的触发沿
+:param bool edge:`True`：高有效复位;`False`：低有效复位
+:return: Self
+```
+```{py:method} set_reset_value(reset_value: Num) -> RegInit
+改变寄存器的复位值
+:param Num reset_value:新的寄存器复位值
+:return: Self
+```
+````
+
+
+````{py:class} Input(Logic)
+输入端口
+
+Base: [](#Logic)
+::: {warning}
+该类型为final 类，无法被继承
+:::
+::: {warning}
+和Verilog类似，PyChip中的Input对象无法被转换成寄存器，因此调用其as_reg()和as_reg_init()会触发异常
+:::
+
+:final:
+```{py:method} __init__(width:int)
+模块输入的构造函数，用于定义模块的输入端口
+:param width: 输入端口的位宽，必须为正数
+:type width: int
+```
+```{py:method} as_reg()
+**raises Exception**: 输入端口无法被转换成寄存器
+```
+```{py:method} as_reg_init(init: Optional[Num] = None)
+**raises Exception**: 输入端口无法被转换成寄存器
+```
+````
+
+````{py:class} Output(Logic)
+输入端口
+
+Base: [](#Logic)
+::: {warning}
+该类型为final 类，无法被继承
+:::
+:final:
+```{py:method} __init__(width:int)
+模块输入的构造函数，用于定义模块的输入端口
+:param width: 输入端口的位宽，必须为正数
+:type width: int
+```
+````
+
+### Private
+
+::: {warning}
+用户在任何时候都不应该直接例化和继承PyChip中的Private类型
+:::
+
 
 ````{py:class} BaseModule()
 所有模块的基类
@@ -32,161 +187,6 @@ Logic的构造函数，用于定义Container中的成员
 ```
 ````
 
-::: {attention}
-该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
-:::
-
-#### RawModule
-
-同 [BaseModule](#BaseModule)
-
-#### Module
-
-````{py:class} Module(BaseModule)
-自带默认时钟和复位的模块基类
-
-基类: [BaseModule](#BaseModule)
-```{py:attribute} clock
-:type: InputCell
-模块的默认时钟
-```
-```{py:attribute} reset_n
-:type: InputCell
-模块的默认复位
-```
-````
-
-::: {attention}
-该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
-:::
-
-#### Wire
-
-::: {warning}
-该类型为final 类，无法被继承
-:::
-
-````{py:class} Wire(RealCell)
-线网类型，对应verilog中的wire类型
-
-Base: [](#RealCell)
-:final:
-```{py:method} __init__(width: int = None)
-初始化wire信号
-:param int|None width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
-```
-````
-
-#### Reg
-
-::: {warning}
-该类型为final 类，无法被继承
-:::
-
-````{py:class} Reg(RealCell)
-无复位寄存器
-
-Base: [](#RealCell)
-:final:
-```{py:method} __init__(width: int = None)
-初始化Reg
-:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
-```
-```{py:method} set_clock(clock: RealCell)
-为当前寄存器设置时钟pin
-:param RealCell clock: 连接到寄存器的时钟pin上的信号
-:return: Self
-:rtype: Reg
-```
-```{py:method} set_clock_edge(edge: bool)
-设置当前寄存器的触发沿
-:param bool edge:`True`： 上升沿;`False`：下降沿
-:return: Self
-:rtype: Reg
-```
-````
-
-#### RegInit
-
-::: {warning}
-该类型为final 类，无法被继承
-:::
-
-````{py:class} RegInit(RealCell)
-带异步复位的寄存器
-
-Base: [](#RealCell)
-:final:
-```{py:method} __init__(width: int = None, init: Num = None)
-初始化RegInit
-:param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
-:param Num init: 复位值。默认值为0
-```
-```{py:method} set_clock(clock: RealCell)
-为当前寄存器设置时钟pin
-:param RealCell clock: 连接到寄存器的时钟pin上的信号
-:return: Self
-:rtype: RegInit
-```
-```{py:method} set_clock_edge(edge: bool)
-设置当前寄存器的触发沿
-:param bool edge:`True`： 上升沿;`False`：下降沿
-:return: Self
-:rtype: RegInit
-```
-````
-
-#### Input
-
-::: {warning}
-该类型为final 类，无法被继承
-:::
-
-````{py:class} Input(Logic)
-输入端口
-
-Base: [](#Logic)
-:final:
-```{py:method} __init__(width:int)
-模块输入的构造函数，用于定义模块的输入端口
-:param width: 输入端口的位宽，必须为正数
-:type width: int
-```
-```{py:method} as_reg()
-**raises Exception**: 输入端口无法被转换成寄存器
-```
-```{py:method} as_reg_init(init: Optional[Num] = None)
-**raises Exception**: 输入端口无法被转换成寄存器
-```
-````
-
-::: {warning}
-和Verilog类似，PyChip中的Input对象无法被转换成寄存器，因此调用其as_reg()和as_reg_init()会触发异常
-:::
-
-#### Output
-
-::: {warning}
-该类型为final 类，无法被继承
-:::
-
-````{py:class} Output(Logic)
-输入端口
-
-Base: [](#Logic)
-:final:
-```{py:method} __init__(width:int)
-模块输入的构造函数，用于定义模块的输入端口
-:param width: 输入端口的位宽，必须为正数
-:type width: int
-```
-````
-
-### Private
-
-::: {attention}
-用户在任何时候都只应该通过PyChip提供的函数来获取某个Private类的实例，不能直接例化或继承某个Private类型
-:::
 
 ````{py:class} BaseCell()
 所有Cell的基类
