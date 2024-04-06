@@ -74,15 +74,15 @@ class ALU(Module):
                             self.iq_a_i
                         ).Elif(self.i_op == Bin(2))(
                             self.iq_b_i
-                        ).Elif(self.i_op == Bin(3))(
+                        ).Elif(self.i_op == Dec(-3))(
                             self.iq_a_i
-                        ).Elif(self.i_op == Hex(4))(
+                        ).Elif(self.i_op == Hex(-8,4))(
                             self.iq_b_i
                         ).Elif(self.i_op == Bin(5))(
                             self.iq_a_i
                         ).Elif(self.i_op == Dec(6))(
                             self.iq_b_i
-                        ).Elif(self.i_op == Bin(7))(
+                        ).Elif(self.i_op == Hex(0xffff))(
                             self.iq_a_i
                         ).Else(
                             self.iq_b_i

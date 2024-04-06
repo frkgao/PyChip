@@ -143,11 +143,11 @@ always_comb begin
         iq_comb0_o_data_i = iq_b_i_data_i;
         iq_comb0_o_data_q = iq_b_i_data_q;
     end
-    else if (i_op == 10'b11) begin
+    else if (i_op == -10'sd3) begin
         iq_comb0_o_data_i = iq_a_i_data_i;
         iq_comb0_o_data_q = iq_a_i_data_q;
     end
-    else if (i_op == 10'h4) begin
+    else if (i_op == -4'sh8) begin
         iq_comb0_o_data_i = iq_b_i_data_i;
         iq_comb0_o_data_q = iq_b_i_data_q;
     end
@@ -159,7 +159,7 @@ always_comb begin
         iq_comb0_o_data_i = iq_b_i_data_i;
         iq_comb0_o_data_q = iq_b_i_data_q;
     end
-    else if (i_op == 10'b111) begin
+    else if (i_op == 16'hFFFF) begin
         iq_comb0_o_data_i = iq_a_i_data_i;
         iq_comb0_o_data_q = iq_a_i_data_q;
     end
