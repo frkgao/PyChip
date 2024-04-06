@@ -36,9 +36,10 @@ class Wire(RealCell):
         self.__node__._width = width_type_check(width, self)
 
 
-'''
+"""
 Classes of Register
-'''
+"""
+
 
 def set_clock(self, clock: RealCell):
     if self.__node__.default_clk is not clock.__node__:
@@ -46,18 +47,21 @@ def set_clock(self, clock: RealCell):
         self.__node__.as_independent_cell()
     return self
 
+
 def set_clock_edge(self, edge: bool):
     if self.__node__.clk_posedge != edge:
         self.__node__.as_independent_cell()
         self.__node__.clk_posedge = edge
     return self
 
+
 @final
 class Reg(RealCell):
     """
     The Class of Registers without Asynchronous Reset
     """
-    def __init__(self,width: int = None):
+
+    def __init__(self, width: int = None):
         """Get a register without the Asynchronous Reset pin
 
         Args:
@@ -89,6 +93,7 @@ class RegInit(RealCell):
     """
     The Class of Registers with Asynchronous Reset
     """
+
     def __init__(self, width: int = None, init: "Num" = None):
         """Get a register with the Asynchronous Reset pin
 
@@ -167,11 +172,13 @@ class RegInit(RealCell):
         self.__node__.as_independent_cell()
         return self
 
+
 @final
 class Num(Cell):
     """
     Hardware representation of Numbers
     """
+
     def __init__(self, value: int, width: int = None, signed: bool = None, base: str = "d"):
         super().__init__(NumNode())
         self.__node__.base = base

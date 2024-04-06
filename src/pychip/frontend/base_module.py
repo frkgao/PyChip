@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from inspect import getfile, signature
 from pathlib import Path
-from typing import final, List
+from typing import List, final
 
 from pychip.backend.node import WireNode
 from pychip.backend.obj import Obj

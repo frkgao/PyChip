@@ -15,7 +15,6 @@ __all__ = []
 
 
 class Logic(RealCell):
-
     def __init__(self):
         super().__init__(WireNode())
 
@@ -53,9 +52,10 @@ class Logic(RealCell):
         self.__node__.set_output()
         return self
 
+
 @final
 class Input(Logic):
-    def __init__(self,width: int):
+    def __init__(self, width: int):
         """Get a Input port for a module
 
         Args:
@@ -72,7 +72,7 @@ class Input(Logic):
         """
         super().__init__()
         self.__node__.set_input()
-        self.__node__._width =width_type_check(width,self)
+        self.__node__._width = width_type_check(width, self)
 
     def as_reg(self):
         raise Exception("Cannot transform the input port into a reg")
@@ -142,6 +142,7 @@ class InOut(Logic):
             ERROR(99, "A inout cell can only connect with other inout signal")
 
         return None  # cannot assign again
+
 
 def logic(width: int = None):
     """Get a logic cell which is the alias of the wire and is used in Containers
