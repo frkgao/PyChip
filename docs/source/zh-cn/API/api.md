@@ -166,10 +166,52 @@ Base: [](#Logic)
 ```
 ````
 
+````{py:class} Container(BaseCell)
+容器基类
+
+Base: [](#BaseCell)
+
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法
+:::
+```{py:method} as_input() -> Container
+将容器和容器内所有成员转换为输入端口
+:return: Self
+```
+```{py:method} as_output() -> Container
+将容器和容器内所有成员转换为输出端口
+:return: Self
+```
+```{py:method} as_inout() -> Container
+将容器和容器内所有成员转换为IO端口
+:return: Self
+```
+```{py:method} as_reg() -> Container
+将容器内所有成员的类型转换为无复位寄存器
+:return: Self
+```
+```{py:method} as_reg_init() -> Container
+将容器内所有成员的类型转换为带复位的寄存器，所有成员的复位值默认为`'0`
+:return: Self
+```
+````
+
+````{py:class} Interface(Container)
+容器基类
+
+Base: [](#Container)
+
+::: {attention}
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法
+:::
+
+````
+
+
 ### Private
 
 ::: {warning}
-用户在任何时候都不应该直接例化和继承PyChip中的Private类型
+用户在任何时候都不应该直接例化和继承本章节中的类型
 :::
 
 
@@ -297,4 +339,19 @@ Base: [](#Cell)
 * 切片`[]`
 * 赋值`@=`
 * reduce操作，包括：`reduce()`, `andR()`, `orR()`, `xorR()`
+````
+
+
+````{py:class} Vector(Container)
+容器基类
+
+Base: [](#Container)
+
+````
+
+````{py:class} MixedVector(Vector)
+容器基类
+
+Base: [](#Vector)
+
 ````
