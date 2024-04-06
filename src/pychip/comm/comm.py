@@ -10,6 +10,21 @@ from typing import List, Literal, Optional
 __all__ = []
 
 
+"""
+定义常量
+"""
+
+PRINT_TAG_NUM = 4
+
+USER_TEMP_CELL_NAME = "_Tmp_Cell_"
+
+USER_TEMP_MOD_NAME = "_T_"
+
+FLIST_NAME = "file_list.f"
+
+BB_FLIST_NAME = "bb_file_list.f"
+
+
 def UValueWidth(value: int):
     """
     计算存储一个无符号数所需要的最小位宽\n
@@ -74,10 +89,7 @@ def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]
         i:int = 0
         hex_list = []
         while(i < len(tmp_list)):
-            if (remain := (len(tmp_list) - i)) < 4:
-                proc_len = remain
-            else:
-                proc_len = 4
+            proc_len = remain if (remain := len(tmp_list) - i) < 4 else 4
             sum = 0
             for j in range(proc_len):
                 sum += tmp_list[i+j] * (2**j)
@@ -115,20 +127,6 @@ def EvalMember(self: object, member_name: str, obj_type: type):
         return None
 
 
-def GetUsrTmpCellName() -> str:
-    """
-    产生用户定义的临时变量名称
-    """
-    return "_Tmp_Cell_"
-
-
-def GetUsrTmpModuleName() -> str:
-    """
-    产生用户定义的临时变量名称
-    """
-    return "_T_"
-
-
 def ModuleNameGen(name: str):
     """
     根据不同的格式，生成ModuleName
@@ -159,10 +157,6 @@ def get_file_info(file_path):
     return current_dir, file_name_no_suf
 
 
-def PRINT_TAG_NUM() -> int:
-    return 4
-
-
 def get_curdir():
     return getcwd()
 
@@ -191,14 +185,6 @@ def file_list_parse(file_path) -> List:
             line = line = f.readline()
 
     return file_list
-
-
-def FLIST_NAME():
-    return "file_list.f"
-
-
-def BB_FLIST_NAME():
-    return "bb_file_list.f"
 
 
 def verilog_range(start: int, stop: int, step: int) -> List:

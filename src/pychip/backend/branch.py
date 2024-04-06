@@ -64,7 +64,7 @@ class BranchTree(Tree):
         # 深度优先遍历
 
         # 先遍历自身及子节点的树节点
-        tap_str = " " * PRINT_TAG_NUM()
+        tap_str = " " * PRINT_TAG_NUM
 
         # 合成分支条件语句
         if self.condition is not None:

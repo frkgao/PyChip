@@ -10,8 +10,8 @@ from pychip.backend.base_node import BaseNode, IOType, NodeType
 from pychip.backend.branch import BranchTree
 from pychip.backend.obj import Obj
 from pychip.comm.comm import (
-    GetUsrTmpCellName,
-    GetUsrTmpModuleName,
+    USER_TEMP_CELL_NAME,
+    USER_TEMP_MOD_NAME,
     ValueWidth,
     clog2,
     negative_singed_formatter,
@@ -149,7 +149,7 @@ class WireNode(BaseNode):
         """
         if self.parent_container is None:
             tmp_cnt = obj.get_tmp_node_cnt()
-            self.cell_name = GetUsrTmpCellName() + str(tmp_cnt)
+            self.cell_name = USER_TEMP_CELL_NAME + str(tmp_cnt)
             obj.cell_node_list_append(self)
             self.parent_module = obj
         else:
@@ -178,7 +178,7 @@ class WireNode(BaseNode):
                                 # 将该模块加入子模块列表中
                                 tmp_cnt = obj.get_tmp_obj_cnt()
                                 node.get_parent_module().set_obj_name(
-                                    GetUsrTmpModuleName() + str(tmp_cnt) + "_" + node.get_parent_module().module_name
+                                    USER_TEMP_MOD_NAME + str(tmp_cnt) + "_" + node.get_parent_module().module_name
                                 )
                                 obj.son_obj_list.append(node.get_parent_module())
                                 if input_scan_flag:

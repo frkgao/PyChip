@@ -318,7 +318,7 @@ def branch_expression_gen(
 ):
     r_value = remove_brackets(driver_node.get_name_in_module(obj))
     l_value = load_node.get_name_in_module(obj)
-    return f"{' ' * PRINT_TAG_NUM() * indent_idx}{l_value}{assign_type}{r_value};\n"
+    return f"{' ' * PRINT_TAG_NUM * indent_idx}{l_value}{assign_type}{r_value};\n"
 
 
 def condition_branch_gen(
@@ -650,7 +650,7 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
                 right_val = ";"
             else:
                 right_val = remove_brackets(node.branch_driver.leaf_node_list[branch_idx].get_name_in_module(obj))
-            branch_expression.append(f"{' ' * PRINT_TAG_NUM() * expression}{node.mem_addr_name(obj)} <= {right_val};\n")
+            branch_expression.append(f"{' ' * PRINT_TAG_NUM * expression}{node.mem_addr_name(obj)} <= {right_val};\n")
             branch_idx += 1
         else:
             raise TypeError("Get a wrong Branch node")

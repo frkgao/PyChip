@@ -59,7 +59,7 @@ class Is(BranchTree):
             condition : expression
             default   : xxxx
         """
-        tap_str = " " * PRINT_TAG_NUM() * tree_level
+        tap_str = " " * PRINT_TAG_NUM * tree_level
         case_list = [tap_str]
         cond_str = "default : begin\n" if self.is_default else f"{self.condition.get_name_in_module(obj)}: begin\n"
         case_list.append(cond_str)
@@ -97,7 +97,7 @@ class CaseTree(BranchTree):
         endcase
         """
         case_list = []
-        tap_str = " " * PRINT_TAG_NUM() * tree_level
+        tap_str = " " * PRINT_TAG_NUM * tree_level
         case_head = f"{tap_str}case({self.condition.get_name_in_module(obj)})\n"
         case_list.append(case_head)
         tmp_case = self.first_child

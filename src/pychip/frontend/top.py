@@ -122,8 +122,8 @@ class Top:
         # self.__top_obj.gen_obj_rtl(self.file_list,self.bb_file_list)
         rtl_engine[rtl_type](self.__top_obj, self.__file_list, self.__bb_file_list)
 
-        file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME())
-        bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME())
+        file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME)
+        bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME)
 
         with file_list_path.open("w") as f:
             f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
@@ -168,7 +168,7 @@ class Top:
         根据file_list清理历史版本的RTL
         """
 
-        file_list_path = Path(dir_path).joinpath(FLIST_NAME()).resolve()
+        file_list_path = Path(dir_path).joinpath(FLIST_NAME).resolve()
         old_file_list = []
 
         if file_list_path.exists():
