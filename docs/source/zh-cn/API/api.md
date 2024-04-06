@@ -7,7 +7,6 @@
 Logic的构造函数，用于定义Container中的成员
 :param int width: 信号位宽。默认值为None，意味着PyChip会自动推断该信号的位宽
 :return: 新的Logic对象
-:rtype: Logic
 ```
 
 ## 类
@@ -16,17 +15,19 @@ Logic的构造函数，用于定义Container中的成员
 
 
 ````{py:class} RawModule()
-Base: [BaseModule](#BaseModule)
+
 ::: {attention}
-该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法
 :::
+
+Base: [BaseModule](#BaseModule)
 ````
 
 ````{py:class} Module(BaseModule)
 自带默认时钟和复位的模块基类
 
 ::: {attention}
-该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法。
+该类为抽象基类，不能被实例化，用户需要定义自己的派生类并覆盖其中的`__init__`方法
 :::
 
 Base: [BaseModule](#BaseModule)

@@ -66,19 +66,34 @@ exclude_patterns = []
 #
 # html_theme = 'sphinx_rtd_theme'
 html_theme = "sphinx_book_theme"
-html_logo = "_static/logo.svg"
-html_favicon = "_static/logo.svg"
+html_logo = "_static/logo.png"
+html_favicon = "_static/logo.png"
 html_title = ""
 html_theme_options = {
     "home_page_in_toc": True,
-    "github_url": "https://github.com/gaoxuchao/PyChip",
+    # "github_url": "https://github.com/gaoxuchao/PyChip",
     "repository_url": "https://github.com/gaoxuchao/PyChip",
     "repository_branch": "main",
     "path_to_docs": "docs",
     "use_repository_button": True,
-    "use_edit_page_button": True,
+    # "use_edit_page_button": True,
     "use_issues_button": True,
+    "use_download_button": False,
     # "announcement": "<b>v0.0.1</b> is now out! See the Changelog for details",
+    "show_toc_level": 3,
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/gaoxuchao/PyChip",
+            "icon": "fa-brands fa-github",
+        },
+        {
+            "name": "PyPI",
+            "url": "https://pypi.org/project/pychip/",
+            "icon": "https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue",
+            "type": "url",
+        },
+    ],
 }
 
 
