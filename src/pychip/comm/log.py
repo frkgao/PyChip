@@ -233,8 +233,8 @@ class PLogger:
         """
         声明了负数,却指定了符号位为0
         """
-        if node.parent_module is not None:
-            parent_module_name = ".".join(node.parent_module.get_full_path)
+        if node.assign_list is not None:
+            parent_module_name = node.assign_list[0].get_parent_module().get_full_path_str()
             return f"Declare a negative number[{value}] but set the unsigned flag in module:{parent_module_name}"
         else:
             return None

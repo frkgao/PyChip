@@ -51,15 +51,15 @@ class ALU(Module):
                             signed(self.adder.o_sum)
                         ).Elif(self.i_op == Bin(2))(
                             self.i_a * self.i_b
-                        ).Elif(self.i_op == Bin(3))(
+                        ).Elif(self.i_op == Hex(-512))(
                             self.i_a.reduce("|")
                         ).Elif(self.i_op == Hex(4))(
                             self.i_a.reduce("+")
-                        ).Elif(self.i_op == Bin(5))(
+                        ).Elif(self.i_op == Bin(5,signed=True))(
                             self.i_a[0:7:2]
-                        ).Elif(self.i_op == Dec(6))(
+                        ).Elif(self.i_op == Dec(-6))(
                             self.i_a[self.i_b]
-                        ).Elif(self.i_op == Bin(7))(
+                        ).Elif(self.i_op == Bin(-7))(
                             self.i_a[self.i_b*2:2]
                         ).Elif(self.i_op == Bin(8))(
                             self.adder_2.o_sum
@@ -128,8 +128,10 @@ class ALU(Module):
                             self.iq_b_i
                         )
 
-        self.num = RegInit().set_reset_edge(True)
-        self.num @= Dec(10)
+        self.num1 = RegInit().set_reset_edge(True)
+        self.num2 = Reg().set_clock_edge(False)
+        self.num1 @= Dec(10)
+        self.num2 @= Dec(1,signed=True)
 
 class TestTop():
 

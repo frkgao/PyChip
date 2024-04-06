@@ -19,7 +19,8 @@ module ALU(
     output logic                    iq_comb2_o_data_vld
 );
 
-logic        [3:0]           num;
+logic        [3:0]           num1;
+logic        [1:0]           num2;
 logic        [31:0]          adder_i_c;
 logic        [31:0]          adder_o_sum;
 logic        [15:0]          adder_2_i_a;
@@ -29,11 +30,14 @@ logic        [15:0]          adder_2_o_sum;
 
 always_ff @(posedge clock or posedge reset_n) begin
     if (reset_n == 1'b1) begin
-        num <= '0;
+        num1 <= '0;
     end
     else begin
-        num <= 4'd10;
+        num1 <= 4'd10;
     end
+end
+always_ff @(negedge clock ) begin
+    num2 <= 2'sd1;
 end
 assign adder_i_c = i_op == 10'b1;
 Adder adder(
@@ -67,7 +71,7 @@ always_ff @(posedge clock or negedge reset_n) begin
     else if (i_op == 10'b10) begin
         o_data <= i_a * i_b;
     end
-    else if (i_op == 10'b11) begin
+    else if (i_op == -10'sh200) begin
         o_data <= |i_a;
     end
     else if (i_op == 10'h4) begin
@@ -105,17 +109,17 @@ always_ff @(posedge clock or negedge reset_n) begin
                 {5'b0,i_a[30]} +
                 {5'b0,i_a[31]};
     end
-    else if (i_op == 10'b101) begin
+    else if (i_op == 10'sb101) begin
         o_data <= {
                 i_a[0],
                 i_a[2],
                 i_a[4],
                 i_a[6]};
     end
-    else if (i_op == 10'd6) begin
+    else if (i_op == -10'sd6) begin
         o_data <= i_a[i_b];
     end
-    else if (i_op == 10'b111) begin
+    else if (i_op == -10'sb1111111001) begin
         o_data <= i_a[(i_b * 2) +:2];
     end
     else if (i_op == 10'b1000) begin

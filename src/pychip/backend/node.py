@@ -14,6 +14,7 @@ from pychip.comm.comm import (
     GetUsrTmpModuleName,
     ValueWidth,
     clog2,
+    negative_singed_formatter,
     remove_brackets,
     singleton,
 )
@@ -830,7 +831,10 @@ class NumNode(BaseNode):
         if self.name_cache is not None:
             return self.name_cache
         tmp_base = "X" if self.base == "h" else self.base
-        tmp_str = format(self.value, tmp_base)
+        if not self.signed or self.value >=0:
+            tmp_str = format(self.value, tmp_base)
+        else:
+            tmp_str = negative_singed_formatter(self.value,self.width,self.base)
         sign = ""
         sign_flag = ""
         if self.signed:

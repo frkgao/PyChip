@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from functools import wraps
 from os import getcwd, makedirs, path
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 __all__ = []
 
@@ -13,21 +13,15 @@ __all__ = []
 def UValueWidth(value: int):
     """
     计算存储一个无符号数所需要的最小位宽\n
-    如果value为负数，则强制转换为正数后计算并报错
+    最小为1
     """
-
-    tmp = 0
 
     if value == 0:
         return 1
     elif value < 0:
-        raise ValueError("input must be unsigned")
-
-    while value > 0:
-        value = value >> 1
-        tmp += 1
-
-    return tmp
+        raise ValueError("value must be unsigned")
+    else:
+        return value.bit_length()
 
 
 def SValueWidth(value: int):
@@ -37,10 +31,12 @@ def SValueWidth(value: int):
 
     if value == 0:
         return 2
+    elif value > 0:
+        return value.bit_length() + 1
 
     abs_value = abs(value)
 
-    result = 0 if (value < 0) and (abs_value & (abs_value - 1) == 0) else 1
+    result = 0 if (abs_value & (abs_value - 1) == 0) else 1
 
     while abs_value > 0:
         abs_value = abs_value >> 1
@@ -56,15 +52,40 @@ def ValueWidth(value: int, signed: bool):
         return UValueWidth(value)
 
 
-def Int2BinaryList(value: int, width: int, signed: bool = False):
+def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]) -> str:
     """
-    1. 将十进制数转换为二进制数\n
+    1. 将负数十进制数转换为二进制数\n
     2. 指定的位宽不足时，会截高位\n
     3. 指定的位宽多时，有符号数补符号位，无符号数补0\n
     """
 
-    pass
+    if base == "d":
+        return str(abs(value))
 
+    tmp_list = []
+    for _ in range(width):
+        tmp_list.append(value%2)
+        value >>= 1
+
+    if base == "b":
+        tmp_list.reverse()
+        return "".join(map(lambda x:str(x),tmp_list))
+    else:
+        i:int = 0
+        hex_list = []
+        while(i < len(tmp_list)):
+            if (remain := (len(tmp_list) - i)) < 4:
+                proc_len = remain
+            else:
+                proc_len = 4
+            sum = 0
+            for j in range(proc_len):
+                sum += tmp_list[i+j] * (2**j)
+                assert(sum < 16)
+            hex_list.append(hex(sum)[-1])
+            i+=4
+        hex_list.reverse()
+        return "".join(hex_list)
 
 def GetInitVarList(obj: object, append_list=None):
     """

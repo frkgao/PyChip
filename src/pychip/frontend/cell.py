@@ -8,7 +8,7 @@ from typing import final
 
 from pychip.backend.node import NumNode, RegNode, WireNode
 from pychip.comm.comm import ValueWidth, width_type_check
-from pychip.comm.log import ADD_ERROR, ADD_WARNING
+from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import Cell, RealCell
 
 __all__ = []
@@ -182,19 +182,17 @@ class Num(Cell):
     def __init__(self, value: int, width: int = None, signed: bool = None, base: str = "d"):
         super().__init__(NumNode())
         self.__node__.base = base
-        self.__node__.signed = signed
 
         # sign Check
         if signed is None:
             self.__node__.signed = value < 0
         elif value < 0 and (not signed):
-            ADD_WARNING(2, self.__node__, value)
-            self.__node__.signed = True
+            raise ValueError("Declare a negative number[-7] but set as the unsigned type")
         else:
             self.__node__.signed = signed
 
         # Width Check
-        min_with = ValueWidth(value, signed)
+        min_with = ValueWidth(value, self.__node__.signed)
         self.__node__.min_width = min_with
 
         tmp_width = width_type_check(width, self)
