@@ -169,10 +169,10 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 
 ## 问题和建议
 
-* 使用过程中如果遇到任何问题，请随时提Issue。目前PyChip处于前期开发阶段，我们欢迎任何建设性的建议。
+* 如果你在使用的过程中遇到的问题或者有新的功能建议，请通过[Issue](https://github.com/gaoxuchao/PyChip/issues)和我们沟通。PyChip目前正处于前期开发阶段，欢迎大家来查漏补缺。
 
 ## 许可证
 
 Copyright 2024 gaoxuchao
 
-本项目基于[LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html)中的条款进行分发
+本项目基于[LGPL-3.0](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)中的条款进行分发
