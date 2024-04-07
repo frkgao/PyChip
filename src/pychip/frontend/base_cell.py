@@ -191,6 +191,12 @@ class Cell(BaseCell):
     def __mod__(self, other):
         return comm_op_wrapper(self, other, "%")
 
+    def AND(self, other):
+        return comm_op_wrapper(self, other, "&&")
+
+    def OR(self, other):
+        return comm_op_wrapper(self, other, "||")
+
     def __lt__(self, other):
         return comm_op_wrapper(self, other, "<")
 

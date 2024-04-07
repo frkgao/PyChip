@@ -413,13 +413,30 @@ def connect(if_1: Interface, if_2: Interface):
                 break
 
 
-def AND(i_1: Cell, i_2: Cell) -> Cell:
-    return comm_op_wrapper(i_1, i_2, "&&")
+def AND(a: Cell, b: Cell) -> Cell:
+    """Logical AND operation
+
+    Args:
+        a (Cell): the first operand
+        b (Cell): the second operand
+    """
+    return comm_op_wrapper(a, b, "&&")
 
 
-def OR(i_1: Cell, i_2: Cell) -> Cell:
-    return comm_op_wrapper(i_1, i_2, "||")
+def OR(a: Cell, b: Cell) -> Cell:
+    """Logical OR operation
+
+    Args:
+        a (Cell): the first operand
+        b (Cell): the second operand
+    """
+    return comm_op_wrapper(a, b, "||")
 
 
-def NOT(In: Cell) -> Cell:
-    return reduce_op(In, "!")
+def NOT(a: Cell) -> Cell:
+    """Logical NOT operation
+
+    Args:
+        a (Cell): the first operand
+    """
+    return reduce_op(a, "!")
