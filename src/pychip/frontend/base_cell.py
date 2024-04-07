@@ -335,12 +335,12 @@ class Cell(BaseCell):
                     if isinstance(key.step, (int, float)):  # stop,start,step必须全部是int
                         key_step = key.step if isinstance(key.step, int) else int(key.step)
                         # 检查step是否合法
-                        if (
-                            key_step == 0
-                            or (key_start <= key_stop and key_step < 0)
-                            or (key_start >= key_stop and key_step > 0)
-                        ):
-                            raise ValueError("Illegal Step, please Check!")
+                        if key_step == 0:
+                            raise IndexError("Step cannot be zero!")
+                        elif (key_start <= key_stop and key_step < 0):
+                            raise IndexError("Step must be positive!")
+                        elif (key_start >= key_stop and key_step > 0):
+                            raise IndexError("Step must be negative!")
 
                         if key_step == 1 or key_step == -1:
                             # 相当于没有step
