@@ -4,23 +4,23 @@
 
 * [简体中文](README.cn.md) | English
 
-PyChip is a Python-based HDL(Hardware Description Language) developed to provide ASIC/FPGA designers with an easy-to-use, portable, and highly parameterizable development tool that could reduce design iteration time and code maintenance workload.
+PyChip is a Python-based HDL(Hardware Description Language) developed to provide ASIC/FPGA designers with an easy-to-use development tool that could reduce design iteration time and code maintenance workload.
 
 ## Highlights
 
 1. Easy syntax to learn and use
 2. Entirely developed by Python Standard Library, without third part libs dependency (OS-Independent)
-3. provide advanced functions like automatical deduction for signal width and automatical connection for IO
+3. provide advanced functions like automatic deduction for signal width and automatic connection for IO
 4. No IR, What You See Is What You Get
 5. Ready to use out of the box, no additional build requirement
 
 ## Install
 
-### Requiremnt
+### Requirement
 
 * python version >= 3.8
 
-### Install the lastest version through PyPI
+### Install the latest version through PyPI
 
 ```
 pip install pychip
@@ -36,7 +36,7 @@ pip install pychip_version.xxx_py3-none-any.whl
 
 ## Basic Usage
 
-Take a simple FIR for example, you could generate a filter with the arbitary coefficients just by some simple and intuitive Python code.
+Take a simple FIR for example, you could generate a filter with the arbitrary coefficients just by some simple and intuitive Python code.
 
 1. PyChip code
 
