@@ -10,7 +10,7 @@ PyChip is a Python-based HDL(Hardware Description Language) developed to provide
 
 1. Easy syntax to learn and use
 2. Entirely developed by Python Standard Library, without third part libs dependency (OS-Independent)
-3. provide advanced functions like automatic deduction for signal width and automatic connection for IO
+3. Provide advanced functions like automatic deduction for signal width and automatic connection for IO
 4. No IR, What You See Is What You Get
 5. Ready to use out of the box, no additional build requirement
 

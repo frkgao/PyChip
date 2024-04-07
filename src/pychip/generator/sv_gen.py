@@ -16,7 +16,7 @@ from pychip.backend.node import (
     WireNode,
 )
 from pychip.backend.obj import Obj
-from pychip.comm.comm import PRINT_TAG_NUM, ValueWidth, get_file_info, remove_brackets
+from pychip.comm.comm import PRINT_TAG_NUM, get_file_info, get_min_width, remove_brackets
 from pychip.comm.log import DEBUG, ERROR, WARNING
 
 __all__ = []
@@ -409,7 +409,7 @@ def get_reset_branch(obj: Obj, node: WireNode):
         raise ValueError(f"Error, Cannot find reset for Register: {node.get_full_name_in_module()}")
     if not node.is_container():
         width = node.width
-        if width < ValueWidth(node.reset_value.value, node.reset_value.signed):
+        if width < get_min_width(node.reset_value.value, node.reset_value.signed):
             raise ValueError(f"Reset value of [{node.get_full_name_in_module()}] is larger than num range!")
 
     rst_branch = BranchTree()

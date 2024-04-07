@@ -12,8 +12,8 @@ from pychip.backend.obj import Obj
 from pychip.comm.comm import (
     USER_TEMP_CELL_NAME,
     USER_TEMP_MOD_NAME,
-    ValueWidth,
     clog2,
+    get_min_width,
     negative_singed_formatter,
     remove_brackets,
     singleton,
@@ -718,13 +718,13 @@ class OperatorNode(BaseNode):
         elif self.op_type == "mon_op":
             tmp_num = self.op_info[2]
             if self.op_info[1] in ("+", "-"):
-                return max(self.assign_list[0].width, ValueWidth(tmp_num, tmp_num < 0))
+                return max(self.assign_list[0].width, get_min_width(tmp_num, tmp_num < 0))
             elif self.op_info[1] == "*":
-                return self.assign_list[0].width + ValueWidth(tmp_num, tmp_num < 0)
+                return self.assign_list[0].width + get_min_width(tmp_num, tmp_num < 0)
             elif self.op_info[1] in ("/", ">>", "<<", ">>>", "<<<"):
                 return self.assign_list[0].width
             elif self.op_info[1] == "%":
-                return ValueWidth(tmp_num, tmp_num < 0)
+                return get_min_width(tmp_num, tmp_num < 0)
         elif self.op_type == ",":
             return sum([node.width for node in self.assign_list])
         elif self.op_type == "repeat":

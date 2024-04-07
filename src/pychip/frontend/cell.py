@@ -7,7 +7,7 @@ from types import MethodType
 from typing import final
 
 from pychip.backend.node import NumNode, RegNode, WireNode
-from pychip.comm.comm import ValueWidth, width_type_check
+from pychip.comm.comm import get_min_width, width_type_check
 from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import Cell, RealCell
 
@@ -192,7 +192,7 @@ class Num(Cell):
             self.__node__.signed = signed
 
         # Width Check
-        min_with = ValueWidth(value, self.__node__.signed)
+        min_with = get_min_width(value, self.__node__.signed)
         self.__node__.min_width = min_with
 
         tmp_width = width_type_check(width, self)

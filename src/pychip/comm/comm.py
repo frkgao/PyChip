@@ -11,7 +11,7 @@ __all__ = []
 
 
 """
-定义常量
+内部常量
 """
 
 PRINT_TAG_NUM = 4
@@ -25,10 +25,13 @@ FLIST_NAME = "file_list.f"
 BB_FLIST_NAME = "bb_file_list.f"
 
 
-def UValueWidth(value: int):
+"""
+内部使用的公共函数
+"""
+
+def unsigned_value_width(value: int):
     """
-    计算存储一个无符号数所需要的最小位宽\n
-    最小为1
+    计算存储一个无符号数所需要的最小位宽，最小为1
     """
 
     if value == 0:
@@ -39,9 +42,9 @@ def UValueWidth(value: int):
         return value.bit_length()
 
 
-def SValueWidth(value: int):
+def signed_value_width(value: int):
     """
-    计算存储一个有符号数所需要的最小位宽
+    计算存储一个有符号数所需要的最小位宽，最小为2
     """
 
     if value == 0:
@@ -60,18 +63,18 @@ def SValueWidth(value: int):
     return result
 
 
-def ValueWidth(value: int, signed: bool):
+def get_min_width(value: int, signed: bool):
+    """获取表示一个数字需要的最小位宽
+    """
     if signed:
-        return SValueWidth(value)
+        return signed_value_width(value)
     else:
-        return UValueWidth(value)
+        return unsigned_value_width(value)
 
 
 def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]) -> str:
     """
-    1. 将负数十进制数转换为二进制数\n
-    2. 指定的位宽不足时，会截高位\n
-    3. 指定的位宽多时，有符号数补符号位，无符号数补0\n
+        将负数转化为对应进制的数字并匹配指定的位宽
     """
 
     if base == "d":
@@ -99,19 +102,6 @@ def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]
         hex_list.reverse()
         return "".join(hex_list)
 
-def GetInitVarList(obj: object, append_list=None):
-    """
-    获取obj中在本函数执行前存在的成员变量
-    """
-    InitVarList = []
-    for var in vars(obj):
-        InitVarList.append(var)
-
-    # 可以传入表项
-    InitVarList.append(append_list)
-
-    return InitVarList
-
 
 def EvalMember(self: object, member_name: str, obj_type: type):
     """
@@ -125,14 +115,6 @@ def EvalMember(self: object, member_name: str, obj_type: type):
         return member
     else:
         return None
-
-
-def ModuleNameGen(name: str):
-    """
-    根据不同的格式，生成ModuleName
-    TODO
-    """
-    return name
 
 
 def get_current_path(file_name):
