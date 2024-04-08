@@ -20,7 +20,7 @@ assign o_is_r_op = ((i_ins[2:0] == 3'b10));
 assign o_is_i_op = ((i_ins[2:0] == 3'b100));
 assign o_is_test = ((i_ins2[31:28] == 4'hA) && (i_ins2[19:12] == 8'h1E) && (i_ins2[7:0] == 8'hD1));
 assign o_is_m_st = (i_curr_st == 2'd3);
-assign o_priv_en = (i_curr_st == 2'd3) || (i_curr_st == 2'b10) || (i_curr_st == 2'h1);
+assign o_priv_en = (i_curr_st == 2'd3) || ((i_curr_st[0] == 1'b1)) || (i_curr_st == 2'h1);
 
 
 endmodule

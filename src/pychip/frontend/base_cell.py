@@ -455,7 +455,10 @@ class RealCell(Cell):
         match_all_cell.__node__.assign_list = []
         match_all_cell.__node__.op_info = ("||",)
         for cmp_section in cmp_sections:
-            tmp_cell = self[cmp_section[0] : cmp_section[1]]
+            if (start_pos := cmp_section[0]) != (end_pos := cmp_section[1]):
+                tmp_cell = self[start_pos : end_pos]
+            else:
+                tmp_cell = self[start_pos]
             num_node = NumNode()
             num_node.value = int(cmp_section[2], base)
             num_node.base = base_type

@@ -20,7 +20,7 @@ class Decoder(Module):
         self.o_is_test @= self.i_ins2.match('hAxx1_Exd1')
 
         self.o_is_m_st@= self.i_curr_st.match(Dec(3))
-        self.o_priv_en@= self.i_curr_st.match(Dec(3),Bin(2),Hex(1))
+        self.o_priv_en@= self.i_curr_st.match(Dec(3),"bx1",Hex(1))
 
 if __name__ == "__main__":
     top = Top().module_gen(Decoder())
