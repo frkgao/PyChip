@@ -7,8 +7,8 @@ from typing import Union
 
 from pychip.backend.branch import Branch, BranchTree
 from pychip.comm.comm import PRINT_TAG_NUM
-from pychip.frontend.base_cell import BaseCell, DefaultZero, RealCell
-from pychip.frontend.cell import Num
+from pychip.frontend.base_cell import BaseCell, RealCell
+from pychip.frontend.cell import DefaultZero, Num
 
 __all__ = []
 

@@ -278,9 +278,11 @@ def signed(cell: RealCell):
     Args:
         cell (RealCell): the signal transformed
     """
+
     tmp_op_cell = Cell(OperatorNode("sign_op"))
     tmp_op_cell.__node__.assign_list = (cell.__node__,)
     tmp_op_cell.__node__.op_info = (True,)
+    tmp_op_cell.__node__.signed = True
     return tmp_op_cell
 
 
@@ -293,6 +295,7 @@ def unsigned(cell: RealCell):
     tmp_op_cell = Cell(OperatorNode("sign_op"))
     tmp_op_cell.__node__.assign_list = (cell.__node__,)
     tmp_op_cell.__node__.op_info = (False,)
+    tmp_op_cell.__node__.signed = False
     return tmp_op_cell
 
 

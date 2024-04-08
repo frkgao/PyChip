@@ -54,7 +54,7 @@ class DefaultZeroTest(Module):
         self.o3 @= Case(self.i_3)(
                     Is(DefaultZero()) == self.t_w3,
                     Is(Bin(1)) == (self.i_1 + self.i_3),
-                    Default(DefaultZero())
+                    Default(UnknownX())
         )
 
         self.o4 @= Case(self.i_3)(
@@ -82,7 +82,7 @@ class DefaultZeroTest(Module):
         self.t_c3 = TestContainer(5)
 
         self.t_c1 @= DefaultZero()
-        self.t_c2 @= DefaultZero()
+        self.t_c2 @= UnknownX()
         self.t_c3 @= If(self.i_1)(
                         self.t_c1
                      ).Elif(self.i_2 < Bin(0))(

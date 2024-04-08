@@ -7,11 +7,12 @@ from copy import copy, deepcopy
 from typing import Iterable, Literal, Union
 
 from pychip.backend.branch import Branch
-from pychip.backend.node import ZeroNode, vector_equal_check
+from pychip.backend.node import UnknownNode, ZeroNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
-from pychip.frontend.base_cell import BaseCell, Cell, DefaultZero, comm_op_wrapper
+from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper
 from pychip.frontend.case import Default
+from pychip.frontend.cell import DefaultZero, UnknownX
 from pychip.frontend.container import Container, gen_reset_node, get_default_zero
 from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Logic
@@ -63,7 +64,7 @@ class Vector(Container):
         pass
 
     def _assign_check(self, other) -> bool:
-        if other is DefaultZero():
+        if other is DefaultZero() or other is UnknownX():
             return True
 
         if not isinstance(other, Vector):
@@ -73,8 +74,8 @@ class Vector(Container):
 
     def _branch_check(self, other_list) -> bool:
         for i, node in enumerate(other_list):
-            if node is ZeroNode:
-                other_list[i] = gen_reset_node(get_default_zero(self))
+            if node is ZeroNode or (node is UnknownNode()):
+                other_list[i] = gen_reset_node(get_default_zero(self,node))
             elif not vector_equal_check(self.__node__, node):
                 return False
         return True

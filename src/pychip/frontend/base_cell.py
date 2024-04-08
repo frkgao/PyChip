@@ -7,8 +7,8 @@ from typing import Iterable, List, Literal, Union
 
 from pychip.backend.base_node import BaseNode
 from pychip.backend.branch import Branch
-from pychip.backend.node import ContainerNode, NumNode, OperatorNode, ZeroNode
-from pychip.comm.comm import singleton, verilog_range
+from pychip.backend.node import ContainerNode, NumNode, OperatorNode
+from pychip.comm.comm import verilog_range
 from pychip.comm.log import ADD_ERROR, ERROR
 
 __all__ = []
@@ -233,7 +233,7 @@ class Cell(BaseCell):
     def __lshift__(self, other):
         return comm_op_wrapper(self, other, "<<")
 
-    def arith_rshift(self, shamt:Union["Cell"|int]) -> "Cell":
+    def arith_rshift(self, shamt:"Cell") -> "Cell":
         """Arithmetic Right Shift
 
         Args:
@@ -376,44 +376,6 @@ class Cell(BaseCell):
             return self.__op_bit_mux(key)
         else:
             raise TypeError("Error type found in []")
-
-
-@singleton
-class DefaultZero(Cell):
-    def __init__(self):
-        """
-        A cell represents zero that could adapt to loader(cells/containers) in any type and width
-
-        Example::
-
-            a = wire(1)
-            b = reg(2)
-            c = containerXXX() # with the 2 members of a and b in it
-
-            a @= DefaultZero
-            b @= DefaultZero
-            c @= DefaultZero
-
-             ->
-
-            logic       a;
-            logic [1:0] b;
-            logic       c_a;
-            logic [2:0] c_b;
-            ...
-            assign a = '0;
-            assign b = '0;
-            assign c_a = '0;
-            assign c_b = '0;
-            ...
-        """
-        super().__init__(ZeroNode)
-
-    def __getitem__(self, key):
-        raise Exception("Cannot index a default zero '0")
-
-    def __setitem__(self, key, value):
-        raise Exception("Cannot index a default zero '0")
 
 
 class RealCell(Cell):

@@ -6,7 +6,6 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 __version__ = "0.1.0"
 
 from .comm.log import PYCHIP_DEBUG, PYCHIP_ERROR, PYCHIP_INFO, PYCHIP_WARNING
-from .frontend.base_cell import DefaultZero
 
 # class
 from .frontend.base_module import (
@@ -19,7 +18,7 @@ from .frontend.base_module import (
 from .frontend.case import Default, Is
 
 # basic syntax
-from .frontend.cell import Reg, RegInit, Wire
+from .frontend.cell import DefaultZero, Reg, RegInit, UnknownX, Wire
 from .frontend.container import Container
 from .frontend.interface import Interface
 from .frontend.io_cell import InOut, Input, Output, logic
@@ -74,6 +73,7 @@ __all__ = [
     "Container",
     "logic",
     "DefaultZero",
+    "UnknownX",
     "PYCHIP_ERROR",
     "PYCHIP_WARNING",
     "PYCHIP_INFO",

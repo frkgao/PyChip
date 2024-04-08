@@ -110,10 +110,10 @@ assign t_c1_a = '0;
 assign t_c1_b = '0;
 assign t_c1_c = '0;
 assign t_c1_d = '0;
-assign t_c2_a = '0;
-assign t_c2_b = '0;
-assign t_c2_c = '0;
-assign t_c2_d = '0;
+assign t_c2_a = 'x;
+assign t_c2_b = 'x;
+assign t_c2_c = 'x;
+assign t_c2_d = 'x;
 always_comb begin
     if (i_1) begin
         t_c3_a = t_c1_a;
@@ -404,7 +404,7 @@ always_comb begin
             o3 = i_1 + i_3;
         end
         default : begin
-            o3 = '0;
+            o3 = 'x;
         end
     endcase
 end

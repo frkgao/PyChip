@@ -7,7 +7,7 @@ from types import MethodType
 from typing import Iterable, List, Literal
 
 from pychip.backend.branch import Branch
-from pychip.backend.node import ContainerNode, NumNode, ResetZero, ZeroNode
+from pychip.backend.node import ContainerNode, NumNode, ResetZero, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, RealCell
@@ -97,7 +97,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__vec_len = len(self.__vec)
 
     def _assign_check(self, other):
-        if other.__node__ is ZeroNode:
+        if other.__node__ is ZeroNode or other.__node__ is UnknownNode():
             return True
         self_node_name_lst = tuple(
             map(
@@ -126,8 +126,8 @@ class Container(BaseCell, metaclass=ContainerMeta):
         for i in range(len(other_list)):
             # 检查branch中的driver
             node = other_list[i]
-            if node is ZeroNode:
-                other_list[i] = gen_reset_node(get_default_zero(self))
+            if node is ZeroNode or node is UnknownNode():
+                other_list[i] = gen_reset_node(get_default_zero(self,node))
                 return True
             if not isinstance(node, ContainerNode):
                 ADD_ERROR(4, self, node)
@@ -153,22 +153,26 @@ class Container(BaseCell, metaclass=ContainerMeta):
                         node.branch_driver = None
                 self.__branch__(other)
                 for node in other._tree_node.leaf_node_list:
-                    if not isinstance(node, ContainerNode) and (node is not ZeroNode()):
+                    if not (isinstance(node, ContainerNode) or
+                            (node is ZeroNode) or
+                            (node is node is UnknownNode())):
                         ADD_ERROR(7, self.__node__, node)
                 self.__node__.as_independent_cell()
             else:
                 return self
-        elif isinstance(other.__node__, ContainerNode) or (other.__node__ is ZeroNode):
+        elif (isinstance(other.__node__, ContainerNode) or
+              (other.__node__ is ZeroNode) or
+              (other.__node__ is UnknownNode())):
             if self._assign_check(other):
                 if not self.__node__.independent_flag:
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
                 self.__node__.as_independent_cell()
-                if other.__node__ is ZeroNode:
+                if other.__node__ is ZeroNode or (other.__node__ is UnknownNode()):
                     for i in range(len(self.__node__.node_list)):
-                        self.__node__.node_list[i].assign_list = (ResetZero(),)
-                    self.__node__.assign_list = (gen_reset_node(get_default_zero(self)),)
+                        self.__node__.node_list[i].assign_list = (other.__node__,)
+                    self.__node__.assign_list = (gen_reset_node(get_default_zero(self,other.__node__)),)
                     return self
                 for i in range(len(self.__node__.node_list)):
                     self.__node__.node_list[i].assign_list = (other.__node__.node_list[i],)
@@ -313,16 +317,16 @@ def set_reset_edge(self, edge: bool):
 
 
 def set_reset_value(container):
-    container.__node__.set_reset_value(gen_reset_node(get_default_zero(container)))
+    container.__node__.set_reset_value(gen_reset_node(get_default_zero(container,ResetZero())))
 
 
-def get_default_zero(container):
+def get_default_zero(container,node):
     default_list = []
     for cell in container:
         if isinstance(cell, Container):
-            default_list.append(get_default_zero(cell))
+            default_list.append(get_default_zero(cell,node))
         else:
-            default_list.append(ResetZero())
+            default_list.append(node)
     return default_list
 
 

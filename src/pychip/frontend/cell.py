@@ -6,8 +6,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import final
 
-from pychip.backend.node import NumNode, RegNode, WireNode
-from pychip.comm.comm import get_min_width, width_type_check
+from pychip.backend.node import NumNode, RegNode, UnknownNode, WireNode, ZeroNode
+from pychip.comm.comm import get_min_width, singleton, width_type_check
 from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import Cell, RealCell
 
@@ -242,3 +242,79 @@ class Num(Cell):
     def _set_depend(self, cell: Cell):
         self.__node__.assign_list = (cell.__node__,)
         return self
+
+
+@singleton
+class DefaultZero(Cell):
+    def __init__(self):
+        """
+        A cell represents zero that could adapt to loader(cells/containers) in any type and width
+
+        Example::
+
+            a = wire(1)
+            b = reg(2)
+            c = containerXXX() # with the 2 members of a and b in it
+
+            a @= DefaultZero()
+            b @= DefaultZero()
+            c @= DefaultZero()
+
+             ->
+
+            logic       a;
+            logic [1:0] b;
+            logic       c_a;
+            logic [2:0] c_b;
+            ...
+            assign a = '0;
+            assign b = '0;
+            assign c_a = '0;
+            assign c_b = '0;
+            ...
+        """
+        super().__init__(ZeroNode)
+
+    def __getitem__(self, key):
+        raise Exception("Cannot index a default zero '0")
+
+    def __setitem__(self, key, value):
+        raise Exception("Cannot index a default zero '0")
+
+
+@singleton
+class UnknownX(Cell):
+    def __init__(self):
+        """
+        A cell represents unknown-state that could adapt to loader(cells/containers) in any type and width
+
+        Example::
+
+            a = wire(1)
+            b = reg(2)
+            c = containerXXX() # with the 2 members of a and b in it
+
+            a @= UnknownX()
+            b @= UnknownX()
+            c @= UnknownX()
+
+             ->
+
+            logic       a;
+            logic [1:0] b;
+            logic       c_a;
+            logic [2:0] c_b;
+            ...
+            assign a = 'x;
+            assign b = 'x;
+            assign c_a = 'x;
+            assign c_b = 'x;
+            ...
+        """
+        super().__init__(UnknownNode())
+
+    def __getitem__(self, key):
+        raise Exception("Cannot index a default zero '0")
+
+    def __setitem__(self, key, value):
+        raise Exception("Cannot index a default zero '0")

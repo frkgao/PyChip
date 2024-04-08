@@ -868,6 +868,18 @@ ZeroNode = deepcopy(ResetZero())
 
 
 @singleton
+class UnknownNode(NumNode):
+    def __init__(self) -> None:
+        super().__init__()
+        self.base = ""
+        self._width = 1
+        self.value = "x"
+
+    def get_full_name_in_module(self) -> str:
+        return "'x"
+
+
+@singleton
 class PosRst(NumNode):
     def __init__(self) -> None:
         super().__init__()

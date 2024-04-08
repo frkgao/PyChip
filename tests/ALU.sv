@@ -43,7 +43,7 @@ assign adder_i_c = i_op == 10'b1;
 Adder adder(
     .clock                    (clock),
     .reset_n                  (reset_n),
-    .i_a                      (i_a),
+    .i_a                      ('x),
     .i_b                      (i_b),
     .i_c                      (adder_i_c),
     .o_sum                    (adder_o_sum)
@@ -239,8 +239,8 @@ always_ff @(posedge clock or negedge reset_n) begin
         iq_comb2_o_data_data_q <= iq_a_i_data_q;
     end
     else begin
-        iq_comb2_o_data_data_i <= iq_b_i_data_i;
-        iq_comb2_o_data_data_q <= iq_b_i_data_q;
+        iq_comb2_o_data_data_i <= 'x;
+        iq_comb2_o_data_data_q <= 'x;
     end
 end
 always_ff @(posedge clock or negedge reset_n) begin

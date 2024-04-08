@@ -252,7 +252,7 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode) -> str:
         and isinstance(node.assign_list, tuple)
         and not node.assign_list[0].is_operator()
     ):
-        if node.assign_list[0].get_parent_module() is obj:
+        if node.assign_list[0].get_parent_module() is obj or node.assign_list[0].is_number():
             return (
                 f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_full_name_in_module()})",
                 ",\n",
