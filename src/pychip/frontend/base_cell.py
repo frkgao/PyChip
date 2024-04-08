@@ -413,6 +413,8 @@ class RealCell(Cell):
 
     def __match_cell(self, other: Cell):
         if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():
+            if other.__node__.is_number():
+                other.__node__.assign_list = (self.__node__,)
             return self == other
         else:
             raise TypeError("only can compare between cells of number/reg/wire")
@@ -428,7 +430,7 @@ class RealCell(Cell):
         base = 2 if base_type == "b" else 16
         tmp_str = tmp_str[1:]
         cmp_step = 1 if base_type == "b" else 4
-        legal_char = "01" if base_type == "b" else ("0123456789abcd")
+        legal_char = "01" if base_type == "b" else ("0123456789abcdef")
         cmp_len = len(tmp_str) * cmp_step
         cmp_sections = []
         cmp_str_tmp = []
@@ -437,7 +439,7 @@ class RealCell(Cell):
             cmp_len -= cmp_step
             if char == "x":
                 if len(cmp_str_tmp) != 0:
-                    cmp_sections.append((start_loc, cmp_len, "".join(cmp_str_tmp)))
+                    cmp_sections.append((start_loc, cmp_len + cmp_step, "".join(cmp_str_tmp)))
                     cmp_str_tmp.clear()
                 start_loc = cmp_len - 1
             elif char in legal_char:
@@ -451,6 +453,7 @@ class RealCell(Cell):
 
         match_all_cell = Cell(OperatorNode("&&"))
         match_all_cell.__node__.assign_list = []
+        match_all_cell.__node__.op_info = ("||",)
         for cmp_section in cmp_sections:
             tmp_cell = self[cmp_section[0] : cmp_section[1]]
             num_node = NumNode()
@@ -458,6 +461,7 @@ class RealCell(Cell):
             num_node.base = base_type
             num_node._width = cmp_section[0] - cmp_section[1] + 1
             match_op = Cell(OperatorNode("=="))
+            match_op.__node__.op_info = "=="
             match_op.__node__.assign_list = (tmp_cell.__node__, num_node)
             match_all_cell.__node__.assign_list.append(match_op.__node__)
         return match_all_cell
@@ -483,6 +487,7 @@ class RealCell(Cell):
 
         tmp_op_cell = Cell(OperatorNode("||"))
         tmp_op_cell.__node__.assign_list = []
+        tmp_op_cell.__node__.op_info = "||"
         for i in range(len(args)):
             if isinstance(args[i], Cell):
                 tmp_cell = self.__match_cell(args[i])
