@@ -420,8 +420,8 @@ def AND(a: Cell, b: Cell) -> Cell:
     """Logical AND operation
 
     Args:
-        a (Cell): the first operand
-        b (Cell): the second operand
+        a (Cell): the first operand for logical AND
+        b (Cell): the second operand for logical AND
     """
     return comm_op_wrapper(a, b, "&&")
 
@@ -430,8 +430,8 @@ def OR(a: Cell, b: Cell) -> Cell:
     """Logical OR operation
 
     Args:
-        a (Cell): the first operand
-        b (Cell): the second operand
+        a (Cell): the first operand for logical OR
+        b (Cell): the second operand for logical OR
     """
     return comm_op_wrapper(a, b, "||")
 
@@ -440,6 +440,33 @@ def NOT(a: Cell) -> Cell:
     """Logical NOT operation
 
     Args:
-        a (Cell): the first operand
+        a (Cell): the operand for inverter
     """
     return reduce_op(a, "!")
+
+
+def Any(*exprs:Iterable[Cell]):
+    """Logical OR for expressions
+
+    Args:
+        exprs (Iterable[Cell]): expressions
+    """
+    tmp_op_cell = Cell(OperatorNode("||"))
+    tmp_op_cell.__node__.op_info = "||"
+    tmp_op_cell.__node__.assign_list = []
+    for cell in exprs:
+        tmp_op_cell.__node__.assign_list.append(cell.__node__)
+    return tmp_op_cell
+
+def All(*exprs:Iterable[Cell]):
+    """Logical AND for expressions
+
+    Args:
+        exprs (Iterable[Cell]): expressions
+    """
+    tmp_op_cell = Cell(OperatorNode("&&"))
+    tmp_op_cell.__node__.op_info = "&&"
+    tmp_op_cell.__node__.assign_list = []
+    for cell in exprs:
+        tmp_op_cell.__node__.assign_list.append(cell.__node__)
+    return tmp_op_cell

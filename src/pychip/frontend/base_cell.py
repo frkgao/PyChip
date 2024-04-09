@@ -146,23 +146,14 @@ class Cell(BaseCell):
     def __init__(self, node):
         super().__init__(node)
 
-    def reduce(self, operator: Literal["+", "&", "|", "^"]):
-        """
-        reduce operator, support operator [+, &, |, ^]
-        """
-        if operator not in ("+", "&", "|", "^"):
-            ADD_ERROR(11, self.__node__, operator)
-        else:
-            return reduce_op(self, operator)
-
     def andR(self):
-        return self.reduce("&")
+        return reduce_op(self,"&")
 
     def orR(self):
-        return self.reduce("|")
+        return reduce_op(self,"|")
 
     def xorR(self):
-        return self.reduce("^")
+        return reduce_op(self,"^")
 
     def __add__(self, other):
         """
@@ -342,13 +333,9 @@ class Cell(BaseCell):
                         elif (key_start >= key_stop and key_step > 0):
                             raise IndexError("Step must be negative!")
 
-                        if key_step == 1 or key_step == -1:
-                            # 相当于没有step
-                            return self.__op_get_no_step(key_start, key_stop)
-                        else:
-                            sel_list = verilog_range(key_start, key_stop, key_step)
-
-                            return self.__op_get_step(sel_list)
+                        key_step = (key_step + 1) if key_step > 0 else (key_step - 1)
+                        sel_list = verilog_range(key_start, key_stop, key_step)
+                        return self.__op_get_step(sel_list)
                     else:
                         raise TypeError("Error type found in step of Slice, step must be int")
                 else:
@@ -410,6 +397,15 @@ class RealCell(Cell):
             ADD_ERROR(7, self.__node__, other)
 
         return self
+
+    def reduce(self, operator: Literal["+", "&", "|", "^"]):
+        """
+        reduce operator, support operator [+, &, |, ^]
+        """
+        if operator not in ("+", "&", "|", "^"):
+            ADD_ERROR(11, self.__node__, operator)
+        else:
+            return reduce_op(self, operator)
 
     def __match_cell(self, other: Cell):
         if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():

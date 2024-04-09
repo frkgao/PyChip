@@ -56,7 +56,7 @@ class ALU(Module):
                         ).Elif(self.i_op == Hex(4))(
                             self.i_a.reduce("+")
                         ).Elif(self.i_op == Bin(5,signed=True))(
-                            self.i_a[0:7:2]
+                            self.i_a[0:7:1]
                         ).Elif(self.i_op == Dec(-6))(
                             self.i_a[self.i_b]
                         ).Elif(self.i_op == Bin(-7))(
@@ -132,6 +132,9 @@ class ALU(Module):
         self.num2 = Reg().set_clock_edge(False)
         self.num1 @= Dec(10)
         self.num2 @= Dec(1,signed=True)
+
+        self.any1 = Wire()
+        self.any1 @= Any(self.i_a == self.i_b,self.i_op == Bin(1),self.iq_a_i.data_i)
 
 class TestTop():
 

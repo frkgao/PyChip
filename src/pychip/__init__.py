@@ -27,6 +27,8 @@ from .frontend.syntax import (
     AND,
     NOT,
     OR,
+    All,
+    Any,
     Bin,
     Case,
     Dec,
@@ -83,4 +85,6 @@ __all__ = [
     "signed",
     "unsigned",
     "Wrapper",
+    "Any",
+    "All",
 ]

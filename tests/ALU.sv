@@ -21,6 +21,7 @@ module ALU(
 
 logic        [3:0]           num1;
 logic        [1:0]           num2;
+logic                        any1;
 logic        [31:0]          adder_i_c;
 logic        [31:0]          adder_o_sum;
 logic        [15:0]          adder_2_i_a;
@@ -39,6 +40,7 @@ end
 always_ff @(negedge clock ) begin
     num2 <= 2'sd1;
 end
+assign any1 = (i_a == i_b) || (i_op == 10'b1) || iq_a_i_data_i;
 assign adder_i_c = i_op == 10'b1;
 Adder adder(
     .clock                    (clock),
