@@ -702,7 +702,6 @@ class OperatorNode(BaseNode):
             or self.op_type == ">>"
             or self.op_type == "<<"
             or self.op_type == ">>>"
-            or self.op_type == "<<<"
         ):
             return self.assign_list[0].width
         elif self.op_type == "%":
@@ -721,7 +720,7 @@ class OperatorNode(BaseNode):
                 return max(self.assign_list[0].width, get_min_width(tmp_num, tmp_num < 0))
             elif self.op_info[1] == "*":
                 return self.assign_list[0].width + get_min_width(tmp_num, tmp_num < 0)
-            elif self.op_info[1] in ("/", ">>", "<<", ">>>", "<<<"):
+            elif self.op_info[1] in ("/", ">>", "<<", ">>>"):
                 return self.assign_list[0].width
             elif self.op_info[1] == "%":
                 return get_min_width(tmp_num, tmp_num < 0)
