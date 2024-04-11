@@ -7,10 +7,9 @@ from inspect import getfile, signature
 from pathlib import Path
 from typing import List, final
 
-from pychip.backend.node import WireNode
 from pychip.backend.obj import Obj
 from pychip.comm.comm import EvalMember
-from pychip.comm.log import ADD_ERROR
+from pychip.comm.log import ADD_ERROR, ADD_WARNING
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Num
 from pychip.frontend.io_cell import Input
@@ -165,13 +164,8 @@ class BaseModule(metaclass=ModuleMeta):
                 if cell_node.get_parent_module() is not None:
                     ADD_ERROR(12, cell_node)
                 if cell_node.is_operator():
-                    # 如果直接赋值操作类节点，则新增一个cell
-                    new_node = WireNode()
-                    new_node.assign_list = (cell_node,)
-                    new_node.cell_name = item
-                    new_node.parent_module = self.__obj__
-                    self.__obj__.cell_node_list_append(new_node)
-                    ADD_ERROR(13, new_node)
+                    # bypass所有操作符节点
+                    ADD_WARNING(9, cell_node)
                     continue
                 elif isinstance(tmp_var, Vector) and (tmp_vec := tmp_var._get_interface_vec) is not None:
                     # 对于包含interface的MixedVector做特殊处理，

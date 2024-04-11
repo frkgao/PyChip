@@ -239,6 +239,15 @@ class PLogger:
         else:
             return None
 
+    @staticmethod
+    def warning_003(node):
+        """
+        语法错误, 将运算结果直接赋值给某个cell
+        """
+        module_name = ".".join(node.parent_module.get_full_path)
+        return f"[{node.get_full_name_in_module()}] in [{module_name}] is a result of operation, please check it!"
+
+
     """
     Direct Warning List
         003~008
@@ -363,13 +372,6 @@ class PLogger:
         return f"[{node.get_full_name_in_module()}] in [{module_name}] is be declared repeatedly! \
             You may directly assign a cell to new variable"
 
-    @staticmethod
-    def error_013(node):
-        """
-        语法错误, 将运算结果直接赋值给某个cell
-        """
-        module_name = ".".join(node.parent_module.get_full_path)
-        return f"[{node.get_full_name_in_module()}] in [{module_name}] is a result of operation, please check it!"
 
     @staticmethod
     def error_014(loader, driver):
