@@ -281,6 +281,7 @@ def set_clock(self, clock: RealCell):
                 cell.set_clock(clock)
             else:
                 cell.__node__.default_clk = clock.__node__
+    return self
 
 
 def set_clock_edge(self, edge: bool):
@@ -292,6 +293,7 @@ def set_clock_edge(self, edge: bool):
                 cell.set_clock_edge(edge)
             else:
                 cell.__node__.clk_posedge = edge
+    return self
 
 
 def set_reset(self, reset: RealCell):
@@ -303,6 +305,7 @@ def set_reset(self, reset: RealCell):
                 cell.set_reset(reset)
             else:
                 cell.__node__.default_rst = reset.__node__
+    return self
 
 
 def set_reset_edge(self, edge: bool):
@@ -314,6 +317,7 @@ def set_reset_edge(self, edge: bool):
                 cell.set_reset_edge(edge)
             else:
                 cell.__node__.reset_active_edge = edge
+    return self
 
 
 def set_reset_value(container):
