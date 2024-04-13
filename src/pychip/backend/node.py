@@ -292,6 +292,7 @@ class RegNode(WireNode):
         self.cell_init_completed = other.cell_init_completed
         self.width_check_done = other.width_check_done
         self.width_gen_done = other.width_gen_done
+        self.container_idx = other.container_idx
         return self
 
     def set_reset_value(self, reset_node):
