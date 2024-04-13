@@ -205,11 +205,6 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__set_io("o")
         return self
 
-    def as_inout(self):
-        self.__node__.set_inout()
-        self.__set_io("io")
-        return self
-
     def __convert_to_reg(self, has_reset: bool):
         self.set_clock = MethodType(set_clock, self)
         self.set_clock_edge = MethodType(set_clock_edge, self)
