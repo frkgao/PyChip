@@ -214,10 +214,13 @@ class BaseModule(metaclass=ModuleMeta):
         node1_module = node1.get_parent_module()
         node2_module = node2.get_parent_module()
 
-        if (node1_module in node2_module.son_obj_list):
+        if node1_module is not self.__obj__ and node2_module is not self.__obj__:
+            raise Exception("Only connect interfaces within current module")
+
+        if (node1_module in self.__obj__.son_obj_list):
             sub_obj_intf = node1
             obj_intf     = node2
-        elif (node2_module in node1_module.son_obj_list):
+        elif (node2_module in self.__obj__.son_obj_list):
             sub_obj_intf = node2
             obj_intf     = node1
         else:
