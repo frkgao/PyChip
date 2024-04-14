@@ -84,8 +84,8 @@ class Wrapper(RawModule):
                         self.__obj__.cell_node_list_append(internal_node)
 
                         # 使用中间变量连接两个接口
-                        pair_node.interface_connect(internal_node)
-                        io.interface_connect(internal_node)
+                        pair_node.interface_connect(pair_node,internal_node)
+                        io.interface_connect(io,internal_node)
                         pair_node.get_origin().pair = io
                         io.get_origin().pair = pair_node
 
