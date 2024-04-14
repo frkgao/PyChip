@@ -205,7 +205,7 @@ class Top:
 
     def print_all_module_hierarchy(self):
         if not self.__top_parsed:
-            ERROR(0, "Warning, Top module have not parsed!")
+            ERROR(0, "Cannot print hierarchy because Top module have not been parsed!")
             PLogger.log_statistic_clr()
         self.__top_obj.print_all_module_hierarchy()
 

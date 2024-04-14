@@ -123,13 +123,12 @@ class BaseModule(metaclass=ModuleMeta):
             所有子模块初始化完成后才能执行相关操作
             """
             obj_son._input_check(self.__obj__)
-        self.__obj__.output_check()
-
         self.__connect_clk_rst()
         for node1,node2 in self.__internal_connect_list:
             self.__connect_flipped_interface(node1,node2)
         for node1,node2 in self.__outer_connect_list:
             self.__connect_same_direction(node1,node2)
+        self.__obj__.output_check()
 
     @property
     def __obj__(self):
