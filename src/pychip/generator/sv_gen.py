@@ -99,7 +99,6 @@ def output_expression_gen(obj: Obj, node_list: List[WireNode]):
             node.branch_driver is None
             and isinstance(node.assign_list, tuple)
             and node.assign_list[0].is_output()
-            and node.assign_list[0].loaders is not None
             and len(node.assign_list[0].loaders) == 1
         ):
             continue
@@ -231,7 +230,13 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
         and node.branch_driver is None
         and isinstance(node.assign_list, tuple)
         and not node.assign_list[0].is_operator()
-    ) or (node.is_output() and node.loaders is not None and len(node.loaders) == 1):
+        and (node.assign_list[0].get_parent_module() is obj
+             or node.assign_list[0].is_number())
+    ) or (
+        node.is_output()
+        and len(node.loaders) == 1
+        and node.loaders[0].get_parent_module() is obj
+        ):
         return ""
 
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
@@ -252,22 +257,29 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode) -> str:
         and isinstance(node.assign_list, tuple)
         and not node.assign_list[0].is_operator()
     ):
-        if node.assign_list[0].get_parent_module() is obj or node.assign_list[0].is_number():
+        if (node.assign_list[0].get_parent_module() is obj
+            or node.assign_list[0].is_number()):
             return (
                 f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_full_name_in_module()})",
                 ",\n",
             )
-        else:
-            raise Exception("The input driver is not from parent module")
-    elif node.is_output() and node.loaders is not None and len(node.loaders) == 1:
+        elif node.assign_list[0].get_parent_module() is not obj:
+            return (
+                f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_name_in_module(obj)})",
+                ",\n",
+            )
+    elif (node.is_output()
+          and len(node.loaders) == 1):
         if node.loaders[0].get_parent_module() is obj:
             return (
                 f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_full_name_in_module()})",
                 ",\n",
             )
         else:
-            raise Exception("The output loader is not from parent module")
-
+            return (
+                f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_name_in_module(obj)})",
+                ",\n",
+            )
     else:
         return (
             f"    .{node.get_full_name_in_module():<24} ({node.get_name_in_upper_module()})",

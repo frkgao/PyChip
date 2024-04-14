@@ -50,7 +50,7 @@ class WireNode(BaseNode):
         # flag or value used during the process
         self.independent_flag: bool = False  # container生成语句时使用
         self.container_idx = None
-        self.loaders = None
+        self.loaders:List[WireNode] = []
 
     def as_independent_cell(self):
         self.independent_flag = True
@@ -491,16 +491,23 @@ class InterfaceNode(ContainerNode):
 
         return True
 
-    def interface_connect(self, other: "InterfaceNode"):
-        for i, node in enumerate(self.node_list):
-            other_node = other.node_list[i]
+    @staticmethod
+    def interface_connect(node1: "InterfaceNode", node2: "InterfaceNode"):
+        for i, node in enumerate(node1._node_list):
+            other_node = node2._node_list[i]
+            if node.is_container():
+                node.assign_list=(other_node,)
+                node.branch_driver = None
+                InterfaceNode.interface_connect(node,other_node)
+                continue
             if node.is_input():
                 node.assign_list = (other_node,)
                 node.as_independent_cell()
+                other_node.loaders.append(node)
             else:
                 other_node.assign_list = (node,)
                 other_node.as_independent_cell()
-                node.loaders = (other_node,)
+                node.loaders.append(other_node)
 
     def connect_to_parent_interface(self, other: "InterfaceNode"):
         """两个相同方向的interface连接, 子模块和顶层之间"""
@@ -509,10 +516,11 @@ class InterfaceNode(ContainerNode):
             if node.is_input():
                 node.assign_list = (other_node,)
                 node.as_independent_cell()
+                other_node.loaders.append(node)
             else:
                 other_node.assign_list = (node,)
                 other_node.as_independent_cell()
-                node.loaders = (other_node,)
+                node.loaders.append(other_node)
 
     def get_origin(self):
         if self.origin is None:

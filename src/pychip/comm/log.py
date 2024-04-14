@@ -311,10 +311,7 @@ class PLogger:
         """
         操作数类型错误, other必须是int或是Cell
         """
-        if node.op_tmp_node_flag:
-            cell_name = node.right_value_expression_builder(None)
-        else:
-            cell_name = node.get_full_name_in_module()
+        cell_name = node.get_full_name_in_module()
 
         return f"The type({type(other)}) of operand[{other}] for \
             operator [{op_str}] to ({cell_name}) is illegal, which must be [int] or [Cell]"

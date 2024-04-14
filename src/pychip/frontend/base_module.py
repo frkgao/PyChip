@@ -7,11 +7,13 @@ from inspect import getfile, signature
 from pathlib import Path
 from typing import List, final
 
+from pychip.backend.node import InterfaceNode
 from pychip.backend.obj import Obj
 from pychip.comm.comm import EvalMember
 from pychip.comm.log import ADD_ERROR, ADD_WARNING
 from pychip.frontend.base_cell import BaseCell, RealCell
 from pychip.frontend.cell import Num
+from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Input
 from pychip.frontend.vector import Vector
 
@@ -108,6 +110,8 @@ class BaseModule(metaclass=ModuleMeta):
 
     def __pre__(self, filepath, clk=None, rst=None):
         self.__obj = Obj(self.__class__.__name__, filepath, clk, rst)
+        self.__internal_connect_list = []
+        self.__outer_connect_list = []
 
     def __post__(self, kwargs, filepath):
         self.__obj__.args_no = self.__get_args_no(kwargs, filepath)
@@ -121,6 +125,10 @@ class BaseModule(metaclass=ModuleMeta):
             obj_son._input_check(self.__obj__)
 
         self.__connect_clk_rst()
+        for node1,node2 in self.__internal_connect_list:
+            self.__connect_flipped_interface(node1,node2)
+        for node1,node2 in self.__outer_connect_list:
+            self.__connect_same_direction(node1,node2)
 
     @property
     def __obj__(self):
@@ -201,6 +209,68 @@ class BaseModule(metaclass=ModuleMeta):
             ):
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 
+    def __connect_same_direction(self,node1:InterfaceNode,node2:InterfaceNode):
+
+        node1_module = node1.get_parent_module()
+        node2_module = node2.get_parent_module()
+
+        if (node1_module in node2_module.son_obj_list):
+            sub_obj_intf = node1
+            obj_intf     = node2
+        elif (node2_module in node1_module.son_obj_list):
+            sub_obj_intf = node2
+            obj_intf     = node1
+        else:
+            raise Exception("Only connect the interfaces with same direction from a module and its submodule")
+
+        sub_obj_intf.connect_to_parent_interface(obj_intf)
+
+    def __connect_flipped_interface(self,node1:InterfaceNode,node2:InterfaceNode):
+
+        if node1.get_parent_module() is None or node2.get_parent_module() is None:
+            raise Exception("Cannot connect two interfaces outside the scope!")
+
+        internal_node = node1.convert_to_wire()
+        internal_node.auto = True
+        internal_node.cell_name = "_".join(
+            (node1.get_parent_module().obj_name,
+             node2.get_parent_module().obj_name,
+             node1.cell_name)
+        )
+        internal_node.parent_module = self.__obj__
+        self.__obj__.cell_node_list_append(internal_node)
+        node1.interface_connect(node1,internal_node)
+        node2.interface_connect(node2,internal_node)
+
+
+    def connect(self,interface1: Interface, interface2: Interface) -> None:
+        """
+        connect two interfaces with same type and parameters
+        """
+
+        if interface1 is interface2:
+            raise Exception("Cannot connect a interface with itself!")
+
+        node1 :InterfaceNode = interface1.__node__
+        node2 :InterfaceNode = interface2.__node__
+
+        if node1.interface_id != node2.interface_id:
+            raise Exception("Cannot connect two interface with different type!")
+
+        if len(node1.node_list) != len(node2.node_list):
+            raise Exception("Cannot connect two interface with different parameters!")
+
+        name_list1 = list(map(lambda x:x.get_name_in_container(node1),node1.node_list))
+        name_list2 = list(map(lambda x:x.get_name_in_container(node2),node2.node_list))
+
+        if name_list1 != name_list2:
+            raise Exception("Cannot connect two interface with different members!")
+
+
+        if node1.flipped ^ node2.flipped:
+            self.__internal_connect_list.append((node1,node2))
+        else:
+            self.__outer_connect_list.append((node1,node2))
 
 class RawModule(BaseModule):
     pass

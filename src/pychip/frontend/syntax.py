@@ -7,11 +7,9 @@ from typing import Iterable, Optional, Tuple, Union
 
 from pychip.backend.branch import Branch, BranchTree
 from pychip.backend.node import OperatorNode
-from pychip.comm.log import ADD_DEBUG
 from pychip.frontend.base_cell import BaseCell, Cell, RealCell, comm_op_wrapper, reduce_op
 from pychip.frontend.case import CaseTree, Is
 from pychip.frontend.cell import Num
-from pychip.frontend.interface import Interface
 
 __all__ = []
 
@@ -272,7 +270,7 @@ def repeat(cell: Cell, n: int) -> Cell:
     return tmp_op_cell
 
 
-def signed(cell: RealCell):
+def signed(cell: RealCell) -> Cell:
     """transform the cell into the singed format, equal to the $signed() in verilog
 
     Args:
@@ -286,7 +284,7 @@ def signed(cell: RealCell):
     return tmp_op_cell
 
 
-def unsigned(cell: RealCell):
+def unsigned(cell: RealCell) -> Cell:
     """transform the cell into the unsigned format, equal to the $unsigned() in verilog
 
     Args:
@@ -328,7 +326,7 @@ def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
     return Num(num, width, signed, "d")
 
 
-def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
+def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
     """Get the hardware representation of a number in Binary format
 
     Args:
@@ -357,7 +355,7 @@ def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
     return Num(num, width, signed, "b")
 
 
-def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
+def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
     """Get the hardware representation of a number in Hexadecimal format
 
     Args:
@@ -384,37 +382,6 @@ def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None):
     """
 
     return Num(num, width, signed, "h")
-
-
-def connect(if_1: Interface, if_2: Interface):
-    """
-    连接两个模块的接口，自动判断方向, 并连接。
-    只有在两个Interface中名称完全相同的信号才能自动连接
-    """
-    l1 = if_1.__node__.node_list.copy()
-    l2 = if_2.__node__.node_list.copy()
-
-    for i in range(len(l1)):
-        if l1[i].is_input() and (l1[i].assign_list is not None or l1[i].branch_driver is not None):
-            # l1是input并且已经存在driver了，直接跳过
-            ADD_DEBUG(2, if_1, if_2, l1[i], True)
-            continue
-
-        n1_name = l1[i].get_name_in_container(if_1.__node__)
-
-        for j in range(len(l2)):
-            if n1_name == l2[j].get_name_in_container(if_2.__node__):
-                n2 = l2.pop(j)
-                if l1[i].is_input() and n2.is_output():
-                    l1[i].assign_list = (n2,)
-                elif l1[i].is_output and n2.is_input():
-                    if n2.assign_list is not None:
-                        ADD_DEBUG(2, if_1, if_2, n2, False)
-                    else:
-                        n2.assign_list = (l1[i],)
-
-                break
-
 
 def AND(a: Cell, b: Cell) -> Cell:
     """Logical AND operation
@@ -445,7 +412,7 @@ def NOT(a: Cell) -> Cell:
     return reduce_op(a, "!")
 
 
-def Any(*exprs:Iterable[Cell]):
+def Any(*exprs:Iterable[Cell]) -> Cell:
     """Logical OR for expressions
 
     Args:
@@ -458,7 +425,7 @@ def Any(*exprs:Iterable[Cell]):
         tmp_op_cell.__node__.assign_list.append(cell.__node__)
     return tmp_op_cell
 
-def All(*exprs:Iterable[Cell]):
+def All(*exprs:Iterable[Cell]) -> Cell:
     """Logical AND for expressions
 
     Args:

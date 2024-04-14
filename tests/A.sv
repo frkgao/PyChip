@@ -4,8 +4,15 @@ module A(
     input  logic         [3:0]      io_i_a,
     input  logic         [3:0]      io_i_b,
     output logic         [3:0]      io_o_a,
-    input  logic                    io_i_c_a,
-    input  logic                    io_i_c_b
+    input  logic         [4:0]      io_i_c_a,
+    input  logic         [5:0]      io_i_c_b,
+    input  logic         [3:0]      intf_c_a_if_i_a,
+    input  logic         [3:0]      intf_c_a_if_i_b,
+    output logic         [3:0]      intf_c_a_if_o_a,
+    input  logic         [4:0]      intf_c_a_if_i_c_a,
+    input  logic         [5:0]      intf_c_a_if_i_c_b,
+    input  logic                    intf_c_enable,
+    output logic         [9:0]      intf_c_data_out
 );
 
 
@@ -15,6 +22,12 @@ always_ff @(posedge clock or negedge reset_n) begin
     end
     else begin
         io_o_a <= ((io_i_a + io_i_b) + io_i_c_a) + io_i_c_b;
+    end
+end
+assign intf_c_a_if_o_a = (intf_c_a_if_i_a + intf_c_a_if_i_b) + 4'b1;
+always_comb begin
+    if (intf_c_enable) begin
+        intf_c_data_out = (intf_c_a_if_o_a + intf_c_a_if_i_c_a) + intf_c_a_if_i_c_b;
     end
 end
 
