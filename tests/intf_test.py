@@ -87,6 +87,37 @@ class InterfaceTest(Module):
 
         self.connect(self.m_a.intf_c,self.intf_c)
 
+class Complex(Container):
+    def __init__(self,width:int = 8):
+        self.real  = logic(width)
+        self.imag  = logic(width)
+
+class MyInterface(Interface):
+    def __init__(self,width:int):
+        self.sel = Input(1)
+        self.data = Complex(width).as_input()
+        self.outcome = Output(width)
+
+class MyModule(Module):
+    def __init__(self):
+        self.my_intf = MyInterface(8)
+
+        self.my_intf.outcome @= If(self.my_intf.sel)(
+                                        self.my_intf.data.real
+                                    ).Else(self.my_intf.data.imag)
+class AnotherModule(Module):
+    def __init__(self):
+        self.my_intf = MyInterface(8).flipped()
+        self.my_intf.sel @= Bin(1)
+        self.my_intf.data @= DefaultZero()
+
+class TopModule(Module):
+    def __init__(self):
+        self.u_mm = MyModule()
+        self.u_am = AnotherModule()
+        self.connect(self.u_mm.my_intf,self.u_am.my_intf)
+
+
 if __name__ == "__main__":
     top = Top().module_gen(InterfaceTest())
     # print(top.file_list)

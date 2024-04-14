@@ -100,8 +100,8 @@ class Top:
         PLogger.print_log()
         PLogger.log_statistic()
         if self.__old_file_list is not None:
-            old_flist = "\n".join(self.__old_file_list)
-            new_flist = "\n".join(self.__file_list)
+            old_flist = "".join(self.__old_file_list)
+            new_flist = "".join(self.__file_list)
             flist_differ = SequenceMatcher(a=old_flist,b=new_flist)
             if flist_differ.quick_ratio() != 1.0:
                 print("Found file changes in your design:")

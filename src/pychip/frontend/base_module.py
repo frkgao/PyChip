@@ -123,6 +123,7 @@ class BaseModule(metaclass=ModuleMeta):
             所有子模块初始化完成后才能执行相关操作
             """
             obj_son._input_check(self.__obj__)
+        self.__obj__.output_check()
 
         self.__connect_clk_rst()
         for node1,node2 in self.__internal_connect_list:
@@ -237,8 +238,11 @@ class BaseModule(metaclass=ModuleMeta):
         internal_node.auto = True
         internal_node.cell_name = "_".join(
             (node1.get_parent_module().obj_name,
+             node1.cell_name,
+             "To",
              node2.get_parent_module().obj_name,
-             node1.cell_name)
+             node2.cell_name,
+             )
         )
         internal_node.parent_module = self.__obj__
         self.__obj__.cell_node_list_append(internal_node)

@@ -7,7 +7,7 @@ from copy import copy
 from typing import List, Literal, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
-from pychip.comm.log import INFO
+from pychip.comm.log import ERROR, INFO
 
 __all__ = []
 
@@ -157,6 +157,16 @@ class Obj:
         for node in self.input_list:
             node.cell_init_completed = False
             node.init_all_user_tmp_var(parent_module, True)
+
+    def output_check(self):
+        """
+        检查模块中所有输出是否符合要求
+         1. 必须有driver
+        """
+        for node in self.output_list:
+            if node.assign_list is None and node.branch_driver is None:
+                ERROR(99,f"Found output port[{node.cell_name}] without driver in {self.obj_name}")
+
 
     def _scan_all_tmp_cell(self):
         """
