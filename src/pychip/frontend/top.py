@@ -5,8 +5,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from copy import copy
 from datetime import datetime
+from difflib import Differ, SequenceMatcher
 from os import remove
 from pathlib import Path
+from pprint import pprint
 from typing import List, Literal
 
 from pychip.comm.comm import (
@@ -31,15 +33,14 @@ class Top:
         log_file: str = None,
         log_level=PYCHIP_INFO,
         log_capacity: int = 2048,
+        history_clear = True,
     ):
         """initialize the PyChip Top execution environment
 
         Args:
-            - log_file (str, optional):
-                set the file path of the log. Defaults to None(no log file).
+            - log_file (str, optional): set the file path of the log. Defaults to None(no log file).
 
-            - log_level (LogLevel, optional):
-                The minimal error level of the information that need to be logged.
+            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged.
                 Defaults to PYCHIP_INFO.
 
                     PYCHIP_ERROR
@@ -50,22 +51,27 @@ class Top:
 
                     PYCHIP_DEBUG
 
-            - log_capacity (int, optional):
-                the maximal number of the information that will be logged. Defaults to 2048.
+            - log_capacity (int, optional): the maximal number of the information that will be logged. Defaults to 2048.
+
+            - history_clear (bool, optional): clear the history RTL generated before
         """
 
         # step 0: print logo
         # this Logo is from https://patorjk.com/
-        logo = r"""*********************************************
-*   ______        _____  _      _           *
-*   | ___ \      /  __ \| |    (_)          *
-*   | |_/ /_   _ | /  \/| |__   _  _ __     *
-*   |  __/| | | || |    |  _ \ | ||  _ \    *
-*   | |   | |_| || \__/\| | | || || |_) |   *
-*   \_|    \__, | \____/|_| |_||_||  __/    *
-*           __/ |                 | |       *
-*          |___/                  |_|       *
-*********************************************"""
+        logo = r"""
+                        |  |  |  |  |  |
+                    ----------------------
+                  __|    ______           |__
+                  __|    | ___ \          |__
+                  __|    | |_/ /_   _     |__
+                  __|    |  __/| | | |    |__
+                  __|    | |   | |_| |    |__
+                  __|    \_|    \__, |    |__
+                  __|            __/ |    |__
+                    |           |___/     |
+                    -----------------------
+                        |  |  |  |  |  |
+"""
         print(logo)
 
         # step 1: init env param
@@ -80,6 +86,7 @@ class Top:
         PLogger.pyc_logger.info(f"Start Time: {now_time}")
         PLogger.pyc_logger.info(f"Current work dir: {self.__curdir}")
         self.__top_parsed = False
+        self.__old_file_list = None
         self.__file_init()
 
     def module_gen(self, top_module: BaseModule, rtl_type: Literal["sv", "v"] = "sv"):
@@ -92,6 +99,14 @@ class Top:
         self.__top_parsed = True
         PLogger.print_log()
         PLogger.log_statistic()
+        if self.__old_file_list is not None:
+            old_flist = "\n".join(self.__old_file_list)
+            new_flist = "\n".join(self.__file_list)
+            flist_differ = SequenceMatcher(a=old_flist,b=new_flist)
+            if flist_differ.quick_ratio() != 1.0:
+                print("Found file changes in your design:")
+                pprint(list(Differ().compare(self.__old_file_list,self.__file_list)),indent=4)
+
         return self
 
     def __top_obj_init(self, top_module: BaseModule):
@@ -114,7 +129,7 @@ class Top:
         self.__tmpdir = get_tmp_dir_path()
         self.__tmpdir_path = Path(self.__tmpdir)
         if self.__tmpdir_path.exists():
-            self.__rtl_clr(self.__tmpdir)
+            self.__old_flist_parse(self.__tmpdir)
         else:
             make_tmp_dir(self.__tmpdir)
 
@@ -135,7 +150,12 @@ class Top:
 
     def gen_file_list(self):
         """
-        默认在Top模块的旁边生成同名filelist
+        generate a file list next to the top module
+
+        Example::
+
+            # user define the TopModule in ${cwd}/top_module.py
+            # file list generated: ${cwd}/MyModule.f
         """
         if not self.__top_parsed:
             ERROR(0, "Top module has not been parsed!")
@@ -163,25 +183,25 @@ class Top:
     def bb_file_list(self) -> List[str]:
         return copy(self.__bb_file_list)
 
-    def __rtl_clr(self, dir_path):
+    def __old_flist_parse(self, dir_path):
         """
         根据file_list清理历史版本的RTL
         """
 
         file_list_path = Path(dir_path).joinpath(FLIST_NAME).resolve()
-        old_file_list = []
 
         if file_list_path.exists():
-            old_file_list = file_list_parse(str(file_list_path))
+            self.__old_file_list = file_list_parse(str(file_list_path))
         else:
             INFO(0, "History file_list not found!")
 
-        for f in old_file_list:
+        for f in self.__old_file_list:
             if Path(f).exists():
                 remove(str(f))
-                INFO(0, "Remove History file : %s" % (f))
+                INFO(0, "Remove old RTL file : %s" % (f))
             else:
                 INFO(0, "Warning! RTL_CLR(): Cannot not find file [%s]" % (f))
+
 
     def print_all_module_hierarchy(self):
         if not self.__top_parsed:

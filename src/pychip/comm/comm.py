@@ -154,19 +154,33 @@ def make_tmp_dir(target_dir: str):
         makedirs(target_dir)
 
 
-def file_list_parse(file_path) -> List:
+def file_list_parse(file_path,suffix=".sv") -> List:
     file_list = []
     with open(file_path) as f:
         line = f.readline()
         while line:
             # 去除换行符
             tmp_str = line.replace("\n", "")
-            if path.splitext(tmp_str)[-1] == ".v":
+            if path.splitext(tmp_str)[-1] == suffix:
                 # 判断是否为.v文件
                 file_list.append(tmp_str)
             line = line = f.readline()
 
     return file_list
+
+def file_list_str_parse(file_path,suffix=".sv") -> str:
+    file_list = []
+    with open(file_path) as f:
+        line = f.readline()
+        while line:
+            # 去除换行符
+            tmp_str = line.replace("\n", "")
+            if path.splitext(tmp_str)[-1] == suffix:
+                # 判断是否为.v文件
+                file_list.append(line)
+            line = line = f.readline()
+
+    return "".join(file_list)
 
 
 def verilog_range(start: int, stop: int, step: int) -> List:

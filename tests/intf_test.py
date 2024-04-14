@@ -89,5 +89,5 @@ class InterfaceTest(Module):
 
 if __name__ == "__main__":
     top = Top().module_gen(InterfaceTest())
-    print(top.file_list)
+    # print(top.file_list)
     # top = Top().module_gen(B())

@@ -150,8 +150,8 @@ class TestTop():
 if __name__ == "__main__":
     top = Top().module_gen(ALU())
     top.print_all_module_hierarchy()
-    top.print_top_io()
-    print(top.file_list)
+    # top.print_top_io()
+    # print(top.file_list)
 
 
 
