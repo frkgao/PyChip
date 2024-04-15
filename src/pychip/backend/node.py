@@ -677,12 +677,20 @@ class OperatorNode(BaseNode):
             return self.assign_list[0].get_name_in_module(obj)
 
         if self.width > 0:
-            tmp_list = ["("]
+
             padding_width = self.width - 1
-            padding_str = str(padding_width) + "'b0"
+            cell_name = self.assign_list[0].get_name_in_module(obj)
+            padding_str = f"{str(padding_width)}'b0"
+            if (self.width) * (len(cell_name) + 10) < 60:
+                new_line_padding = ""
+            else:
+                new_line_padding = "\n                    "
+
+
+            tmp_list = ["("]
             for i in range(self.assign_list[0].width):
                 tmp_list.append(
-                    f"\n                {{{padding_str},{self.assign_list[0].get_name_in_module(obj)}[{i}]}}"
+                    f"{new_line_padding}{{{padding_str},{cell_name}[{i}]}}"
                 )
                 tmp_list.append(f" {self.op_info}")
             tmp_list[-1] = ")"
@@ -699,10 +707,17 @@ class OperatorNode(BaseNode):
         """
         ("+", "-", "*", "&", "|", "^")
         """
+
+        driver_len = len(self.assign_list)
+        if driver_len * len(self.assign_list[0].get_name_in_module(obj)) < 80:
+            padding_str  = " "
+        else:
+            padding_str  = "\n                    "
+
         tmp_list = ["("]
         for node in self.assign_list:
             tmp_list.append(
-                f"\n                {node.get_name_in_module(obj)}"
+                f"{padding_str}{node.get_name_in_module(obj)}"
             )
             tmp_list.append(f" {self.op_info}")
         tmp_list[-1] = ")"

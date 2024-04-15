@@ -65,7 +65,7 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
         if len(obj.output_list) == 0 and len(obj.inout_list) == 0:
             WARNING(8, f"{obj.get_module_name()} doesn't have output port")
         f.writelines(output_expression_gen(obj, obj.output_list))
-        f.write(f"\n\nendmodule\n//End {obj.get_module_name()}\n")
+        f.write(f"\n\nendmodule\n//================= End Module [{obj.get_module_name()}] =================//\n")
 
 
 def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):

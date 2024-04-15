@@ -17,7 +17,7 @@ end
 
 
 endmodule
-//End Adder
+//================= End Module [Adder] =================//
 module Adder1(
     input  logic                    clock,
     input  logic                    reset_n,
@@ -37,4 +37,4 @@ end
 
 
 endmodule
-//End Adder1
+//================= End Module [Adder1] =================//

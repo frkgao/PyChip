@@ -30,8 +30,4 @@ class FIR(Module):
         self.data_out @= self.m_vec.reduce("+")
 
 if __name__ == "__main__":
-    coef_table = [randint(1,8) for _ in range(500)]
-    try:
-        top = Top().module_gen(FIR(coef_table=coef_table,dw = 8))
-    except RecursionError as e:
-        print(e)
+    top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))

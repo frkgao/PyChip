@@ -156,8 +156,7 @@ class Vector(Container):
 
     def reduce(self, operator: Literal["+", "-", "*", "&", "|", "^"]) -> Cell:
         """
-        支持递归操作：+, -, *, &, |, ^
-        TODO, 支持任意维度的reduce
+        Reduce operation for all Logic element in the vector, only support operator of +, -, *, &, |, ^
         """
 
         if operator in ("+", "-", "*", "&", "|", "^"):
