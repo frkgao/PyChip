@@ -247,20 +247,20 @@ def concat(*args: Tuple[Cell]) -> Cell:
     return tmp_op_cell
 
 
-def repeat(cell: Cell, n: int) -> Cell:
+def repeat(n: int, cell: Cell) -> Cell:
     """repeat a cell for n times
 
     Args:
 
-       - cell: the cell that need to be repeated
        - n(int): times of repeating the cell
+       - cell: the cell that need to be repeated
 
     Example::
 
         a = wire(2) -> logic[1:0] a  # in verilog
-        repeat(a,2) -> {2{a}}        # in verilog
+        repeat(2,a) -> {2{a}}        # in verilog
 
-        repeat(Bin(2,4),2) -> {2{4'b10}} # in verilog
+        repeat(2,Bin(2,4)) -> {2{4'b10}} # in verilog
 
     """
 
