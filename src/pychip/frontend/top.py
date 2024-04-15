@@ -183,7 +183,7 @@ class Top:
     def bb_file_list(self) -> List[str]:
         return copy(self.__bb_file_list)
 
-    def __old_flist_parse(self, dir_path):
+    def __old_flist_parse(self, dir_path) -> None:
         """
         根据file_list清理历史版本的RTL
         """
@@ -194,6 +194,7 @@ class Top:
             self.__old_file_list = file_list_parse(str(file_list_path))
         else:
             INFO(0, "History file_list not found!")
+            return
 
         for f in self.__old_file_list:
             if Path(f).exists():

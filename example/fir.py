@@ -7,6 +7,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 # file name: fir.py
 #######################
 
+from random import randint
 from pychip import *
 
 class FIR(Module):
@@ -29,4 +30,8 @@ class FIR(Module):
         self.data_out @= self.m_vec.reduce("+")
 
 if __name__ == "__main__":
-    top = Top().module_gen(FIR(coef_table= [3,5,6,8,1],dw = 12))
+    coef_table = [randint(1,8) for _ in range(500)]
+    try:
+        top = Top().module_gen(FIR(coef_table=coef_table,dw = 8))
+    except RecursionError as e:
+        print(e)

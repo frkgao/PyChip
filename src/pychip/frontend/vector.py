@@ -7,10 +7,10 @@ from copy import copy, deepcopy
 from typing import Iterable, Literal, Union
 
 from pychip.backend.branch import Branch
-from pychip.backend.node import UnknownNode, ZeroNode, vector_equal_check
+from pychip.backend.node import OperatorNode, UnknownNode, ZeroNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper
+from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.case import Default
 from pychip.frontend.cell import DefaultZero, UnknownX
 from pychip.frontend.container import Container, gen_reset_node, get_default_zero
@@ -154,7 +154,7 @@ class Vector(Container):
             else:
                 raise TypeError("Illegal Operator setitem")
 
-    def reduce(self, operator: Literal["+", "-", "*", "&", "|", "^"]):
+    def reduce(self, operator: Literal["+", "-", "*", "&", "|", "^"]) -> Cell:
         """
         支持递归操作：+, -, *, &, |, ^
         TODO, 支持任意维度的reduce
@@ -165,11 +165,18 @@ class Vector(Container):
         else:
             raise TypeError("use a Error operator to Vector")
 
-        tmp_cell = self.__vec__[0]
-        for i in range(1, self.__len__()):
-            tmp_cell = comm_op_wrapper(tmp_cell, self.__vec__[i], operator)
+        flatten_list = []
+        for cell in self.__vec__:
+            cell_node = cell.__node__
+            if cell_node.is_container():
+                flatten_list.extend(cell_node.node_list)
+            else:
+                flatten_list.append(cell_node)
 
-        return tmp_cell
+        op_cell = Cell(OperatorNode("vector_reduce"))
+        op_cell.__node__.op_info = operator
+        op_cell.__node__.assign_list = flatten_list
+        return op_cell
 
 
 class MixedVector(Vector):

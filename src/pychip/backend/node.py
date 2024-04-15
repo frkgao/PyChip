@@ -567,6 +567,8 @@ class OperatorNode(BaseNode):
             return self.sign_op(obj)
         elif self.op_type == "reduce":
             return self.Reduce(obj)
+        elif self.op_type =="vector_reduce":
+            return self.vector_reduce(obj)
         else:
             # 二元运算
             return f"({self.bin_op_gen(obj)})"
@@ -693,6 +695,19 @@ class OperatorNode(BaseNode):
             )
             return ""
 
+    def vector_reduce(self, obj):
+        """
+        ("+", "-", "*", "&", "|", "^")
+        """
+        tmp_list = ["("]
+        for node in self.assign_list:
+            tmp_list.append(
+                f"\n                {node.get_name_in_module(obj)}"
+            )
+            tmp_list.append(f" {self.op_info}")
+        tmp_list[-1] = ")"
+        return "".join(tmp_list)
+
     """
     # 位宽推断和检查
     """
@@ -750,6 +765,11 @@ class OperatorNode(BaseNode):
                     return 0
         elif self.op_type == "sign_op":
             return self.assign_list[0].width
+        elif self.op_type == "vector_reduce":
+            if self.op_info in ("+", "-", "&", "|", "^"):
+                return max(map(lambda x:x.width,self.assign_list))
+            else: # "*"
+                return len(self.assign_list) * self.assign_list[0].width
         else:
             raise TypeError("Illegal operator in width gen")
 
