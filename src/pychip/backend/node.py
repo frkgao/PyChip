@@ -681,11 +681,7 @@ class OperatorNode(BaseNode):
             padding_width = self.width - 1
             cell_name = self.assign_list[0].get_name_in_module(obj)
             padding_str = f"{str(padding_width)}'b0"
-            if (self.width) * (len(cell_name) + 10) < 60:
-                new_line_padding = ""
-            else:
-                new_line_padding = "\n                    "
-
+            new_line_padding = "" if (self.width * (len(cell_name) + 10) < 60) else "\n                    "
 
             tmp_list = ["("]
             for i in range(self.assign_list[0].width):
@@ -781,10 +777,7 @@ class OperatorNode(BaseNode):
         elif self.op_type == "sign_op":
             return self.assign_list[0].width
         elif self.op_type == "vector_reduce":
-            if self.op_info in ("+", "-", "&", "|", "^"):
-                return max(map(lambda x:x.width,self.assign_list))
-            else: # "*"
-                return len(self.assign_list) * self.assign_list[0].width
+            return max(map(lambda x:x.width,self.assign_list))
         else:
             raise TypeError("Illegal operator in width gen")
 

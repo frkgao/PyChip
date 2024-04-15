@@ -165,13 +165,7 @@ class Vector(Container):
             raise TypeError("use a Error operator to Vector")
 
         flatten_list = []
-        for cell in self.__vec__:
-            cell_node = cell.__node__
-            if cell_node.is_container():
-                flatten_list.extend(cell_node.node_list)
-            else:
-                flatten_list.append(cell_node)
-
+        flatten_list.extend(self.__node__.node_list)
         op_cell = Cell(OperatorNode("vector_reduce"))
         op_cell.__node__.op_info = operator
         op_cell.__node__.assign_list = flatten_list
@@ -215,12 +209,12 @@ class MixedVector(Vector):
                 raise Exception("Cannot create a multi-dimension vector for interface")
 
 
-def vector(n: int, cell: Union[Logic, Container]) -> Vector:
+def vector(n: int, element: Union[Logic, Container]) -> Vector:
     """generate a new vector for a same cell
 
     Args:
         n (int): the number of members in vector, must be positive
-        cell (Union[Logic, Container]): the logic repetitively stored in the vector
+        element (Union[Logic, Container]): the logic repetitively stored in the vector
 
         Must be the instance of Logic or Container
 
@@ -242,13 +236,13 @@ def vector(n: int, cell: Union[Logic, Container]) -> Vector:
 
     """
 
-    if isinstance(cell, Container):
-        if cell._get_init_cnt > 1:
+    if isinstance(element, Container):
+        if element._get_init_cnt > 1:
             raise Exception("Found a container that was be change the type, please check the cell")
-    elif not isinstance(cell, Logic):
+    elif not isinstance(element, Logic):
         raise Exception("Found a cell that is not a Logic which is forbidden when initializing the vector")
 
-    return Vector(n, cell)
+    return Vector(n, element)
 
 
 def mixed_vector(elements: Iterable[Union[Logic, Container]]) -> MixedVector:

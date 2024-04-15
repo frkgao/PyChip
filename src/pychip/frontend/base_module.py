@@ -173,7 +173,7 @@ class BaseModule(metaclass=ModuleMeta):
                     ADD_ERROR(12, cell_node)
                 if cell_node.is_operator():
                     # bypass所有操作符节点
-                    ADD_WARNING(9, cell_node)
+                    ADD_WARNING(3, cell_node)
                     continue
                 elif isinstance(tmp_var, Vector) and (tmp_vec := tmp_var._get_interface_vec) is not None:
                     # 对于包含interface的MixedVector做特殊处理，
