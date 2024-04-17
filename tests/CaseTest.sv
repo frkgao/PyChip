@@ -14,6 +14,7 @@ logic        [1:0]           tc_1_1;
 logic        [3:0]           tc_1_3;
 logic        [7:0]           tc_1_4;
 logic        [8:0]           tc_2_1;
+logic        [5:0]           tc_3_1;
 
 always_comb begin
     case(addr)
@@ -76,6 +77,25 @@ always_ff @(posedge clock or negedge reset_n) begin
             end
         endcase
     end
+end
+always_ff @(posedge clock ) begin
+    case(i_c)
+        3'd1: begin
+            tc_3_1 <= i_d[0:0];
+        end
+        3'd2: begin
+            tc_3_1 <= i_d[1:0];
+        end
+        3'd4: begin
+            tc_3_1 <= i_d[3:0];
+        end
+        3'd6: begin
+            tc_3_1 <= i_d[5:0];
+        end
+        default : begin
+            tc_3_1 <= '0;
+        end
+    endcase
 end
 always_comb begin
     case({i_a , i_b})
