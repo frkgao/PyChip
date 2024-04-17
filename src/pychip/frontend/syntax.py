@@ -5,131 +5,11 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Iterable, Optional, Tuple, Union
 
-from pychip.backend.branch import Branch, BranchTree
+from pychip.backend.branch_node import BranchRoot
 from pychip.backend.node import OperatorNode
-from pychip.frontend.base_cell import BaseCell, Cell, RealCell, comm_op_wrapper, reduce_op
-from pychip.frontend.case import CaseTree, Is
-from pychip.frontend.cell import Num
-
-__all__ = []
-
-
-class ElseBranch(Branch):
-    pass
-
-
-class ElifBranch(Branch):
-    def Else(self, expression: Union[BaseCell, Branch]):
-        """
-        Example ::
-
-            C @=If(A == B)(
-                    D + E
-                ).Else(
-                    F
-                )
-        """
-
-        new_node = branch_expression(None, expression)
-        new_node.branch_name = "else"
-
-        self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
-
-        self._tree_node.add_child(new_node)
-
-        return ElseBranch(self._tree_node)  # Else 返回的实例中没有其它方法
-
-    def Elif(self, condition: Cell):
-        """
-        Example::
-
-            C @= If(A == B)(
-                    D+E
-                ).Elif(A < B)(
-                    F
-                )
-        """
-
-        def elif_expression(expression: Union[BaseCell, Branch]):
-            """
-            1.接受Assign语句返回的值, assign返回一个元组,包含右值和左值
-            2.也可能接受一个Branch实例, 其中包含嵌套条件的结果。
-            """
-
-            new_node = branch_expression(condition.__node__, expression)
-            new_node.branch_name = "else if"
-
-            self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
-            self._tree_node.add_child(new_node)
-            return self
-
-        return elif_expression
-
-
-class BranchRoot(BranchTree):
-    @property
-    def have_default_branch(self):
-        if type(self.last_child) is CaseTree:
-            return self.last_child.last_child.is_default
-        elif isinstance(self.last_child, BranchTree):
-            return self.last_child.branch_name == "else"
-
-    def add_default_branch(self, default):
-        self.add_new_branch(default)
-
-    def add_new_branch(self, new_branch):
-        if type(self.last_child) is CaseTree:
-            new_default = Is(None)
-            if isinstance(new_branch, BranchTree):
-                new_default.add_child(new_branch)
-            else:
-                new_default.expression = new_branch
-            self.last_child.add_child(new_default)
-        elif isinstance(self.last_child, BranchTree):
-            if isinstance(new_branch, BranchTree):
-                new_branch.branch_name = "else if"
-                self.add_child(new_branch)
-            else:
-                new_node = BranchTree()
-                new_node.expression = new_branch
-                new_node.branch_name = "else"
-                self.add_child(new_node)
-
-    def insert_node_to_head(self, node):
-        if type(self.first_child) is CaseTree:
-            new_branch = BranchTree()
-            new_branch.branch_name = "else"
-            new_branch.add_child(self.first_child)
-            self.first_child = new_branch
-            super(BranchTree, self).insert_node_to_head(node)
-        else:
-            super().insert_node_to_head(node)
-
-
-def branch_expression(condition, expression: Union[BaseCell, Branch]):
-    """
-    1.接受Assign语句返回的值, assign返回一个元组,包含右值和左值
-    2.也可能接受一个Branch实例, 其中包含嵌套条件的结果
-    """
-    if isinstance(expression, Branch):
-        # 嵌套的分支树，没有表达式
-        if expression._tree_node.is_fake_node():
-            # 底层为包含Else/Elif的分支树
-            # 直接将fake_node作为if节点
-            new_node = expression._tree_node
-            new_node.condition = condition
-        else:
-            raise ValueError("Error! Branch_Ctrl() - the root of branch tree is not a fake node")
-    elif isinstance(expression, BaseCell):
-        # 分支表达式产生的叶子节点
-        new_node = BranchTree()
-        new_node.condition = condition
-        new_node.expression = expression.__node__
-        new_node.leaf_node_list.append(expression.__node__)
-    else:
-        raise TypeError("Error! Illegal expression in a Branch")
-
-    return new_node
+from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, reduce_op
+from pychip.frontend.branch import Branch, ElifBranch, branch_expression
+from pychip.frontend.cell import Num, RealCell
 
 
 def If(condition: Cell):
@@ -175,51 +55,6 @@ def If(condition: Cell):
         return ElifBranch(new_root)
 
     return if_expression
-
-
-def Case(C: Cell):
-    """Case expression in Pychip:
-
-    Params -
-
-    - C (Cell): the hardware signal you want match
-
-    Example::
-
-        sigXXX @= Case(sigMatch)(
-                    Is(Bin(0)) == sigA,
-                    Is(Bin(1)) == sigB,
-                    Is(Dec(2))(
-                        If(sigC >0)(
-                            SigD
-                        ).Else(
-                            SigE
-                        )
-                    ),
-                    Default(Bin(0))
-        )
-    """
-    top_branch = Branch(BranchRoot())
-    case_branch = CaseTree()
-    case_branch.condition = C.__node__
-    top_branch._tree_node.add_child(case_branch)
-
-    def get_expression(*T: Iterable[Is]):
-        default_case = None
-        for case_node in T:
-            if case_node.is_default:
-                default_case = case_node
-            else:
-                if case_node.condition.is_number():
-                    case_node.condition.assign_list = (case_branch.condition,)
-                case_branch.add_child(case_node)
-            top_branch._tree_node.leaf_node_list.extend(case_node.leaf_node_list)
-        if default_case is not None:
-            case_branch.add_child(default_case)
-
-        return top_branch
-
-    return get_expression
 
 
 def concat(*args: Tuple[Cell]) -> Cell:

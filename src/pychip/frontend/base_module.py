@@ -11,8 +11,8 @@ from pychip.backend.node import InterfaceNode
 from pychip.backend.obj import Obj
 from pychip.comm.comm import EvalMember
 from pychip.comm.log import ADD_ERROR, ADD_WARNING
-from pychip.frontend.base_cell import BaseCell, RealCell
-from pychip.frontend.cell import Num
+from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.cell import Num, RealCell
 from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Input
 from pychip.frontend.vector import Vector

@@ -7,7 +7,7 @@ from copy import deepcopy
 from typing import Iterable, List, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType, NodeType
-from pychip.backend.branch import BranchTree
+from pychip.backend.branch_node import BranchRoot
 from pychip.backend.obj import Obj
 from pychip.comm.comm import (
     USER_TEMP_CELL_NAME,
@@ -33,14 +33,13 @@ class WireNode(BaseNode):
         "full_path_in_module",
         "independent_flag",
         "container_idx",
-        "loaders",
     )
 
     def __init__(self) -> None:
         super().__init__()
         self._node_type: NodeType = NodeType.wire
         # attributes
-        self.branch_driver: Optional[BranchTree] = None  # 可能存在分支driver
+        self.branch_driver: Optional[BranchRoot] = None  # 可能存在分支driver
         self.io_type: IOType = IOType.Null  # 默认不是IO
         self.cell_name: Optional[str] = None  # 用户指定或者通过遍历得到
         self.parent_container: Optional[ContainerNode] = None  # Cell有可能在Container中
@@ -50,7 +49,6 @@ class WireNode(BaseNode):
         # flag or value used during the process
         self.independent_flag: bool = False  # container生成语句时使用
         self.container_idx = None
-        self.loaders:List[WireNode] = []
 
     def as_independent_cell(self):
         self.independent_flag = True
@@ -241,6 +239,62 @@ class WireNode(BaseNode):
             return
         self.width_check_done = True
         self.width_check(obj)
+
+    def assign_proc(self,other_node:BaseNode):
+        self.assign_list= (other_node,)
+        other_node.loaders.append(self)
+        if other_node.is_number():
+            other_node.assign_list = (self,)
+
+        tmp_container = self.parent_container
+        while(tmp_container is not None):
+            if tmp_container.independent_flag:
+                self.as_independent_cell()
+            tmp_container = tmp_container.parent_container
+
+    def assign_branch_proc(self,leaf_list:List[BaseNode],branch_tree:BranchRoot=None):
+        if (curr_branch := self.branch_driver) is None:
+            self.branch_driver = branch_tree
+        elif branch_tree is not None:
+            if not curr_branch.have_default_branch:
+                curr_branch.add_new_branch(branch_tree.first_child)
+                curr_branch.leaf_node_list.extend(leaf_list)
+            else:
+                raise Exception("AssignError! Cannot assign new branch to a cell with old full branch")
+
+        for driver in leaf_list:
+            if driver.is_container():
+                raise Exception("Cannot assign a cell of Container to a cell of RealCell")
+            elif driver.is_number():
+                driver.assign_list = (self,)
+            elif branch_tree is not None:
+                driver.loaders.append(branch_tree)
+        self.as_independent_cell()
+
+    def concise_input_declare(self,obj) -> bool:
+        """
+        对于子模块的input和inout来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        """
+
+        return ((self.is_input() or self.is_inout())
+                and self.branch_driver is None
+                and self.assign_list is not None
+                and not self.assign_list[0].is_operator()
+                and (self.assign_list[0].get_parent_module() is obj
+                     or self.assign_list[0].is_number()))
+
+    def concise_output_declare(self,obj) -> bool:
+        """
+        对于子模块的output来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        """
+
+        return (self.is_output()
+                and len(self.loaders) == 1
+                and isinstance(self.loaders[0],WireNode)
+                and self.loaders[0].get_parent_module() is obj
+                and self.loaders[0].branch_driver is None
+                and self.loaders[0].assign_list is not None
+                and len(self.loaders[0].assign_list) == 1)
 
 
 class RegNode(WireNode):

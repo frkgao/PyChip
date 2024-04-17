@@ -6,12 +6,12 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import Iterable, List, Literal
 
-from pychip.backend.branch import Branch
 from pychip.backend.node import ContainerNode, NumNode, ResetZero, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
 from pychip.comm.log import ADD_DEBUG, ADD_ERROR
-from pychip.frontend.base_cell import BaseCell, RealCell
-from pychip.frontend.cell import Num, Reg, RegInit
+from pychip.frontend.base_cell import BaseCell
+from pychip.frontend.branch import Branch
+from pychip.frontend.cell import Num, RealCell, Reg, RegInit
 
 __all__ = []
 

@@ -6,17 +6,17 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from copy import copy, deepcopy
 from typing import Iterable, Literal, Union
 
-from pychip.backend.branch import Branch
 from pychip.backend.node import OperatorNode, UnknownNode, ZeroNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
-from pychip.frontend.case import Default
+from pychip.frontend.branch import Branch
+from pychip.frontend.case import Case, Is, Default
 from pychip.frontend.cell import DefaultZero, UnknownX
 from pychip.frontend.container import Container, gen_reset_node, get_default_zero
 from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Logic
-from pychip.frontend.syntax import Case, Dec, If, Is
+from pychip.frontend.syntax import Dec, If
 
 __all__ = []
 

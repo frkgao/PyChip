@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from os import path
 from typing import Iterable, List, Union
 
-from pychip.backend.branch import BranchTree
+from pychip.backend.base_node import BranchTree
 from pychip.backend.node import (
     ContainerNode,
     MemoryNode,
@@ -140,7 +140,7 @@ def module_begin(module: Obj) -> List:
 
     for sub_module in module.son_obj_list:
         for node in sub_module.io_list:
-            wr_list.extend(signal_declare(module, node))
+            wr_list.extend(signal_declare(module, node,True))
 
     wr_list.append("\n")
     return wr_list
@@ -217,7 +217,7 @@ def io_declare(node: WireNode):
     )
 
 
-def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
+def signal_declare(obj: Obj, node: WireNode, is_io:bool=False) -> Iterable[str]:
     if node.is_container():
         return unpack_container_signal(signal_declare, node.node_list, obj)
     if node.is_memory():
@@ -225,18 +225,8 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
 
     # 对于子模块的io来说，如果可以确认其driver和loader为单一cell
     # 则可以不在上层声明该信号
-    if (
-        (node.is_input() or node.is_inout())
-        and node.branch_driver is None
-        and isinstance(node.assign_list, tuple)
-        and not node.assign_list[0].is_operator()
-        and (node.assign_list[0].get_parent_module() is obj
-             or node.assign_list[0].is_number())
-    ) or (
-        node.is_output()
-        and len(node.loaders) == 1
-        and node.loaders[0].get_parent_module() is obj
-        ):
+    if is_io and (node.concise_input_declare(obj)
+                  or node.concise_output_declare(obj)):
         return ""
 
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
@@ -251,35 +241,16 @@ def memory_declare(node: WireNode):
 
 
 def io_declare_in_upper_module(obj: Obj, node: WireNode) -> str:
-    if (
-        (node.is_input() or node.is_inout())
-        and node.branch_driver is None
-        and isinstance(node.assign_list, tuple)
-        and not node.assign_list[0].is_operator()
-    ):
-        if (node.assign_list[0].get_parent_module() is obj
-            or node.assign_list[0].is_number()):
-            return (
-                f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_full_name_in_module()})",
-                ",\n",
-            )
-        elif node.assign_list[0].get_parent_module() is not obj:
-            return (
-                f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_name_in_module(obj)})",
-                ",\n",
-            )
-    elif (node.is_output()
-          and len(node.loaders) == 1):
-        if node.loaders[0].get_parent_module() is obj:
-            return (
-                f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_full_name_in_module()})",
-                ",\n",
-            )
-        else:
-            return (
-                f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_name_in_module(obj)})",
-                ",\n",
-            )
+    if node.concise_input_declare(obj):
+        return (
+            f"    .{node.get_full_name_in_module():<24} ({node.assign_list[0].get_full_name_in_module()})",
+            ",\n",
+        )
+    elif node.concise_output_declare(obj):
+        return (
+            f"    .{node.get_full_name_in_module():<24} ({node.loaders[0].get_full_name_in_module()})",
+            ",\n",
+        )
     else:
         return (
             f"    .{node.get_full_name_in_module():<24} ({node.get_name_in_upper_module()})",

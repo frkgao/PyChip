@@ -4,14 +4,156 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from types import MethodType
-from typing import final
+from typing import Iterable, Literal, Union, final
 
-from pychip.backend.node import NumNode, RegNode, UnknownNode, WireNode, ZeroNode
+from pychip.backend.node import NumNode, OperatorNode, RegNode, UnknownNode, WireNode, ZeroNode
 from pychip.comm.comm import get_min_width, singleton, width_type_check
-from pychip.comm.log import ADD_ERROR
-from pychip.frontend.base_cell import Cell, RealCell
+from pychip.comm.log import ADD_ERROR, ERROR
+from pychip.frontend.base_cell import Cell, reduce_op
+from pychip.frontend.branch import Branch
 
 __all__ = []
+
+
+class RealCell(Cell):
+    """
+    RTL级的器件类型
+    """
+
+    def __init__(self, node):
+        super().__init__(node)
+
+    def __imatmul__(self, other):
+        """
+        @= 操作符重载
+        """
+
+        if isinstance(other, Branch):
+            if (self.__node__.parent_container is not None
+                and not self.__node__.independent_flag):
+                self.__node__.assign_list = None
+                self.__node__.branch_driver = None
+            other_tree = other._tree_node
+            self.__node__.assign_branch_proc(other_tree.leaf_node_list,other_tree)
+        elif isinstance(other, Cell):
+            # 如果已存在直接赋值，则会覆盖之前的赋值
+            self.__node__.assign_proc(other.__node__)
+        else:
+            ADD_ERROR(7, self.__node__, other)
+
+        return self
+
+    def reduce(self, operator: Literal["+", "&", "|", "^"]):
+        """
+        reduce operator, support operator [+, &, |, ^]
+        """
+        if operator not in ("+", "&", "|", "^"):
+            ADD_ERROR(11, self.__node__, operator)
+        else:
+            return reduce_op(self, operator)
+
+    def __match_cell(self, other: Cell):
+        if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():
+            if other.__node__.is_number():
+                other.__node__.assign_list = (self.__node__,)
+            return self == other
+        else:
+            raise TypeError("only can compare between cells of number/reg/wire")
+
+    def __match_pattern(self, pattern: str):
+        tmp_str = pattern.replace("_", "").lower()
+        base_type = tmp_str[0]
+        if base_type != "b" and base_type != "h":
+            ERROR(
+                99,
+                f"Format error, the pattern must begin with the 'b' or 'h', But input Pattern is {pattern}",
+            )
+        base = 2 if base_type == "b" else 16
+        tmp_str = tmp_str[1:]
+        cmp_step = 1 if base_type == "b" else 4
+        legal_char = "01" if base_type == "b" else ("0123456789abcdef")
+        cmp_len = len(tmp_str) * cmp_step
+        cmp_sections = []
+        cmp_str_tmp = []
+        start_loc = cmp_len - 1
+        for char in tmp_str:
+            cmp_len -= cmp_step
+            if char == "x":
+                if len(cmp_str_tmp) != 0:
+                    cmp_sections.append((start_loc, cmp_len + cmp_step, "".join(cmp_str_tmp)))
+                    cmp_str_tmp.clear()
+                start_loc = cmp_len - 1
+            elif char in legal_char:
+                cmp_str_tmp.append(char)
+            else:
+                raise TypeError(f"Found illegal char: {char} in pattern '{pattern}'")
+
+        if len(cmp_str_tmp) != 0:
+            cmp_sections.append((start_loc, cmp_len, "".join(cmp_str_tmp)))
+            cmp_str_tmp.clear()
+
+        match_all_cell = Cell(OperatorNode("&&"))
+        match_all_cell.__node__.assign_list = []
+        match_all_cell.__node__.op_info = ("||",)
+        for cmp_section in cmp_sections:
+            if (start_pos := cmp_section[0]) != (end_pos := cmp_section[1]):
+                tmp_cell = self[start_pos : end_pos]
+            else:
+                tmp_cell = self[start_pos]
+            num_node = NumNode()
+            num_node.value = int(cmp_section[2], base)
+            num_node.base = base_type
+            num_node._width = cmp_section[0] - cmp_section[1] + 1
+            match_op = Cell(OperatorNode("=="))
+            match_op.__node__.op_info = "=="
+            match_op.__node__.assign_list = (tmp_cell.__node__, num_node)
+            match_all_cell.__node__.assign_list.append(match_op.__node__)
+        return match_all_cell
+
+    def match(self, *args: Union[Cell, str, Iterable[Cell], Iterable[str]]):
+        """Match the cell with number, pattern or other signals
+
+        1. Match with Number
+            a.match(Bin(1)) -> a == 'b1
+        2. Match with signals
+            a.match(b) -> a == b
+        3. Match with pattern
+            a.match('b011X_0010') -> a[7:5] == 3'b001 && a[3:0] == 4'b0010
+            a.match('hx900_AbCd') -> a[27:16] == 12'h900 && a[15:0] == 16'hABCD
+        4. Multiple matches
+            a.match(Bin(4), 'b011x_0010') ->
+            (a = 'b100) || (a[7:5] == 3'b001 && a[3:0] == 4'b0010)
+
+        Raises:
+            TypeError: If arguments are not Number/Signal or illegal pattern
+
+        """
+
+        tmp_op_cell = Cell(OperatorNode("||"))
+        tmp_op_cell.__node__.assign_list = []
+        tmp_op_cell.__node__.op_info = "||"
+        for i in range(len(args)):
+            if isinstance(args[i], Cell):
+                tmp_cell = self.__match_cell(args[i])
+            elif isinstance(args[i], str):
+                tmp_cell = self.__match_pattern(args[i])
+            else:
+                raise TypeError("cannot match the cell or pattern{args[i]}")
+            tmp_op_cell.__node__.assign_list.append(tmp_cell.__node__)
+        return tmp_op_cell
+
+    def as_signed(self):
+        """declare a singed cell
+
+        Returns:
+            RealCell: the cell declared
+
+        Example::
+
+            a = wire(10).as_signed() -> logic signed [9:0] a # (in verilog)
+        """
+        self.__node__.signed = True
+        return self
 
 
 @final

@@ -3,10 +3,11 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from pychip.backend.branch import Branch
 from pychip.backend.node import ContainerNode, MemoryNode, OperatorNode
 from pychip.comm.log import ADD_ERROR
-from pychip.frontend.base_cell import BaseCell, Cell, RealCell
+from pychip.frontend.base_cell import BaseCell, Cell
+from pychip.frontend.branch import Branch
+from pychip.frontend.cell import RealCell
 
 __all__ = []
 
@@ -51,7 +52,7 @@ class Memory(BaseCell):
             raise IndexError("Cannot use slice to index a memory")
         elif isinstance(key, Cell):
             tmp_op_cell = MemCell(OperatorNode("bit_mux"))
-            tmp_op_cell.__node__.op_info = ("rsvd", self.mem_width, self.mem_width)
+            tmp_op_cell.__node__.op_info = ("reserved", self.mem_width, self.mem_width)
             tmp_op_cell.__node__.assign_list = (self.__node__, key.__node__)
             return tmp_op_cell
         else:

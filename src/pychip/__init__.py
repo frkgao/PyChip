@@ -15,7 +15,7 @@ from .frontend.base_module import (
     RawModule,
     m_group,
 )
-from .frontend.case import Default, Is
+from .frontend.case import Case, Default, Is
 
 # basic syntax
 from .frontend.cell import DefaultZero, Reg, RegInit, UnknownX, Wire
@@ -30,7 +30,6 @@ from .frontend.syntax import (
     All,
     Any,
     Bin,
-    Case,
     Dec,
     Hex,
     If,

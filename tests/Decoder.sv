@@ -24,4 +24,4 @@ assign o_priv_en = (i_curr_st == 2'd3) || ((i_curr_st[0] == 1'b1)) || (i_curr_st
 
 
 endmodule
-//End Decoder
+//================= End Module [Decoder] =================//

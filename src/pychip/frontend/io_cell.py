@@ -8,8 +8,7 @@ from typing import Optional, final
 from pychip.backend.node import WireNode
 from pychip.comm.comm import width_type_check
 from pychip.comm.log import ERROR
-from pychip.frontend.base_cell import RealCell
-from pychip.frontend.cell import Num, Reg, RegInit
+from pychip.frontend.cell import Num, RealCell, Reg, RegInit
 
 __all__ = []
 
