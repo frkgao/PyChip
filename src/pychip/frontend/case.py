@@ -22,7 +22,7 @@ class Is(Branch):
         Args:
            - cond (Num|RealCell): the condition matching the signal in Case expression
         """
-        super().__init__(IsTree(cond))
+        super().__init__(IsTree(cond.__node__))
 
     def __eq__(self, other: BaseCell) -> bool:
         tree_node = self._tree_node

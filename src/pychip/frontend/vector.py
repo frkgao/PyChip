@@ -11,7 +11,7 @@ from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
-from pychip.frontend.case import Case, Is, Default
+from pychip.frontend.case import Case, Default, Is
 from pychip.frontend.cell import DefaultZero, UnknownX
 from pychip.frontend.container import Container, gen_reset_node, get_default_zero
 from pychip.frontend.interface import Interface

@@ -131,7 +131,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         o_data <= {4{adder_o_sum}};
     end
     else begin
-        o_data <= 1'b0;
+        o_data <= 32'b0;
     end
 end
 always_comb begin

@@ -6,10 +6,10 @@ class CaseTest(Module):
         self.i_b = Input(2)
         self.i_c = Input(3)
         self.i_d = Input(8)
+        self.addr = Input(2)
         self.o_a = Output()
 
 
-        self.addr = Wire(2)
         self.data = Wire(3)
 
         self.data @= Case(self.addr)(
@@ -34,7 +34,6 @@ class CaseTest(Module):
         self.iter_case_test()
 
     def case_test_1(self):
-        self.tc_1_0 = Wire(12)
         self.tc_1_1 = Wire(2)
         self.tc_1_3 = Wire(4)
         self.tc_1_4 = RegInit()

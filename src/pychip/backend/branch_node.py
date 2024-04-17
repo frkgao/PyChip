@@ -35,7 +35,7 @@ class IsTree(BranchTree):
         if cond_node is None:
             self.condition = None
         elif (cond_node.is_number() or not cond_node.is_operator()):
-            self.condition = cond_node.__node__
+            self.condition = cond_node
         else:
             raise TypeError("Case list must be Num or RealCell")
 
