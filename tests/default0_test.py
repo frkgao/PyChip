@@ -54,7 +54,7 @@ class DefaultZeroTest(Module):
         self.o3 @= Case(self.i_3)(
                     Is(DefaultZero()) == self.t_w3,
                     Is(Bin(1)) == (self.i_1 + self.i_3),
-                    Default(UnknownX())
+                    default = UnknownX()
         )
 
         self.o4 @= Case(self.i_3)(
@@ -69,7 +69,7 @@ class DefaultZeroTest(Module):
                             self.i_3
                         )
                     ),
-                    Default(DefaultZero())
+                    default=DefaultZero()
                    )
 
         self.container_test()

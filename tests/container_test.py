@@ -87,7 +87,7 @@ class ContainerModule(Module):
                     Is(Bin(1)) == self.i_1,
                     Is(Bin(2)) == self.c_0,
                     Is(Bin(3)) == self.c_1,
-                    Default  == self.c_1
+                    default     = self.c_1
                     )
 
     def container_width(self):

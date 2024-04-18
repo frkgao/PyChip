@@ -11,7 +11,7 @@ from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
-from pychip.frontend.case import Case, Default, Is
+from pychip.frontend.case import Case, Is
 from pychip.frontend.cell import DefaultZero, UnknownX
 from pychip.frontend.container import Container, gen_reset_node, get_default_zero
 from pychip.frontend.interface import Interface
@@ -98,9 +98,8 @@ class Vector(Container):
                 raise TypeError("Slice Type to Vector is Not Int")
         elif isinstance(key, Cell):
             case_list = [Is(Dec(i)._set_depend(key)) == self.__vec__[i] for i in range(self.__len__())]
-            case_list.append(Default == self.__vec__[-1])
             ADD_CHECK(1, self, key.__node__)
-            result = Case(key)(*case_list)
+            result = Case(key)(*case_list,default=DefaultZero())
             result._getitem_flag = True
             result._setitem_driver = self
             return result

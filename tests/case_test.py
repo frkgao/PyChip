@@ -16,7 +16,7 @@ class CaseTest(Module):
                         Is(Bin(0))  == self.i_a * self.i_d,
                         Is(Bin(1))  == self.i_b,
                         Is(Bin(2))  == self.i_c,
-                        Default     == Bin(0)
+                        default= Bin(0)
                      )
 
         self.o_a @= Case(concat(self.i_a,self.i_b))(
@@ -46,7 +46,7 @@ class CaseTest(Module):
                                     self.i_d
                                 )
                             ),
-                            # Default == Bin(9)
+                            # default = Bin(9)
                         )
         self.tc_1_4 @= If(self.i_a)(
                             self.i_d

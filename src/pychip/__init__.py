@@ -15,7 +15,7 @@ from .frontend.base_module import (
     RawModule,
     m_group,
 )
-from .frontend.case import Case, Default, Is
+from .frontend.case import Case, Is
 
 # basic syntax
 from .frontend.cell import DefaultZero, Reg, RegInit, UnknownX, Wire
@@ -56,7 +56,6 @@ __all__ = [
     "concat",
     "Case",
     "Is",
-    "Default",
     "Input",
     "Output",
     "InOut",

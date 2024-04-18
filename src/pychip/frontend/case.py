@@ -7,7 +7,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 __all__ = []
 
-from typing import Union
+from typing import Optional, Union
 
 from pychip.backend.branch_node import BranchRoot, CaseTree, IsTree
 from pychip.frontend.base_cell import BaseCell, Cell
@@ -43,13 +43,7 @@ class Is(Branch):
         return self
 
 
-class DefaultMeta(type):
-    def __eq__(self, expression: BaseCell):
-        default = Default(expression)
-        return default
-
-
-class Default(Is, metaclass=DefaultMeta):
+class Default(Is):
     def __init__(self, expression: Union[Branch, BaseCell]) -> None:
         super().__init__(DefaultZero())
         tree_node = self._tree_node
@@ -82,7 +76,7 @@ def Case(C: Cell):
                             SigE
                         )
                     ),
-                    Default(Bin(0))
+                    default = Bin(0)
         )
     """
     top_branch = Branch(BranchRoot())
@@ -90,21 +84,19 @@ def Case(C: Cell):
     case_branch.condition = C.__node__
     top_branch._tree_node.add_child(case_branch)
 
-    def get_expression(*T: Is) -> Branch:
+    def get_expression(*case_items: Is, default:Union[Branch, BaseCell] = None) -> Branch:
         """Case item
         """
-        default_case = None
-        for case_node in T:
+        for case_node in case_items:
             tree_node = case_node._tree_node
-            if tree_node.is_default:
-                default_case = tree_node
-            else:
-                if tree_node.condition.is_number():
-                    tree_node.condition.assign_list = (case_branch.condition,)
-                case_branch.add_child(tree_node)
+            if tree_node.condition.is_number():
+                tree_node.condition.assign_list = (case_branch.condition,)
+            case_branch.add_child(tree_node)
             top_branch._tree_node.leaf_node_list.extend(tree_node.leaf_node_list)
-        if default_case is not None:
-            case_branch.add_child(default_case)
+        if default is not None:
+            default_node = Default(default)._tree_node
+            case_branch.add_child(default_node)
+            top_branch._tree_node.leaf_node_list.extend(default_node.leaf_node_list)
 
         return top_branch
 
