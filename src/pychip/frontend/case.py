@@ -7,7 +7,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 __all__ = []
 
-from typing import Optional, Union
+from typing import Union
 
 from pychip.backend.branch_node import BranchRoot, CaseTree, IsTree
 from pychip.frontend.base_cell import BaseCell, Cell
