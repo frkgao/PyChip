@@ -69,7 +69,7 @@ class Memory(BaseCell):
                 elif isinstance(driver_cell, Branch):
                     self.__branch__(driver_cell)
                     self.__node__.wr_addr = key.__node__
-                    for node in driver_cell._tree_node.leaf_node_list:
+                    for node in driver_cell.__tree_node__.leaf_node_list:
                         if isinstance(node, (ContainerNode, MemoryNode)):
                             ADD_ERROR(7, self.__node__, node)
                             return self

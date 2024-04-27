@@ -256,6 +256,7 @@ class WireNode(BaseNode):
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
         elif branch_tree is not None:
+            # 支持对同一个cell赋值多个分支
             if not curr_branch.have_default_branch:
                 curr_branch.add_new_branch(branch_tree.first_child)
                 curr_branch.leaf_node_list.extend(leaf_list)

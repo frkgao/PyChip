@@ -79,13 +79,13 @@ class BaseCell:
 
     def __branch__(self, other):
         if self.__node__.branch_driver is None:
-            self.__node__.branch_driver = other._tree_node
+            self.__node__.branch_driver = other.__tree_node__
         else:
             # 已经存在branch，需要判断是否有Else，并在分支后追加
             if not self.__node__.branch_driver.have_default_branch:
                 # 不会创造新的driver
-                self.__node__.branch_driver.add_new_branch(other._tree_node.first_child)
-                self.__node__.branch_driver.leaf_node_list.extend(other._tree_node.first_child.leaf_node_list)
+                self.__node__.branch_driver.add_new_branch(other.__tree_node__.first_child)
+                self.__node__.branch_driver.leaf_node_list.extend(other.__tree_node__.first_child.leaf_node_list)
             else:
                 # Error_010，branch有else语句，无法追加新的branch
                 raise ValueError("Error_010: Cannot append new branch to an Else branch")

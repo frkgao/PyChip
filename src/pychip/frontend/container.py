@@ -146,13 +146,13 @@ class Container(BaseCell, metaclass=ContainerMeta):
         """
 
         if isinstance(other, Branch):
-            if self._branch_check(other._tree_node.leaf_node_list):
+            if self._branch_check(other.__tree_node__.leaf_node_list):
                 if not self.__node__.independent_flag:
                     for node in self.__node__.node_list:
                         node.assign_list = None
                         node.branch_driver = None
                 self.__branch__(other)
-                for node in other._tree_node.leaf_node_list:
+                for node in other.__tree_node__.leaf_node_list:
                     if not (isinstance(node, ContainerNode) or
                             (node is ZeroNode) or
                             (node is node is UnknownNode())):

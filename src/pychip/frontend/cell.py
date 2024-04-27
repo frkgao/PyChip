@@ -33,7 +33,7 @@ class RealCell(Cell):
                 and not self.__node__.independent_flag):
                 self.__node__.assign_list = None
                 self.__node__.branch_driver = None
-            other_tree = other._tree_node
+            other_tree = other.__tree_node__
             self.__node__.assign_branch_proc(other_tree.leaf_node_list,other_tree)
         elif isinstance(other, Cell):
             # 如果已存在直接赋值，则会覆盖之前的赋值

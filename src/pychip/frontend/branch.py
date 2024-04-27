@@ -8,9 +8,13 @@ from pychip.frontend.base_cell import BaseCell, Cell
 
 class Branch:
     def __init__(self, node: Union[BranchTree,BranchRoot]) -> None:
-        self._tree_node = node
+        self.__tree_node = node
         self._getitem_flag = False
         self._setitem_driver = None
+
+    @property
+    def __tree_node__(self):
+        return self.__tree_node
 
     def __imatmul__(self, other):
         if self._getitem_flag:
@@ -20,7 +24,7 @@ class Branch:
 
     def copy(self):
         tmp_self = copy(self)
-        self._tree_node = copy(self._tree_node)
+        tmp_self.__tree_node = copy(self.__tree_node__)
         return tmp_self
 
 
@@ -35,10 +39,10 @@ def branch_expression(condition, expression: Union[BaseCell, Branch]):
     """
     if isinstance(expression, Branch):
         # 嵌套的分支树，没有表达式
-        if expression._tree_node.is_fake_node():
+        if expression.__tree_node__.is_fake_node():
             # 底层为包含Else/Elif的分支树
             # 直接将fake_node作为if节点
-            new_node = expression._tree_node
+            new_node = expression.__tree_node__
             new_node.condition = condition
         else:
             raise ValueError("Error! Branch_Ctrl() - the root of branch tree is not a fake node")
@@ -69,11 +73,11 @@ class ElifBranch(Branch):
         new_node = branch_expression(None, expression)
         new_node.branch_name = "else"
 
-        self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
+        self.__tree_node__.leaf_node_list.extend(new_node.leaf_node_list)
 
-        self._tree_node.add_child(new_node)
+        self.__tree_node__.add_child(new_node)
 
-        return ElseBranch(self._tree_node)  # Else 返回的实例中没有其它方法
+        return ElseBranch(self.__tree_node__)  # Else 返回的实例中没有其它方法
 
     def Elif(self, condition: Cell):
         """
@@ -95,8 +99,8 @@ class ElifBranch(Branch):
             new_node = branch_expression(condition.__node__, expression)
             new_node.branch_name = "else if"
 
-            self._tree_node.leaf_node_list.extend(new_node.leaf_node_list)
-            self._tree_node.add_child(new_node)
+            self.__tree_node__.leaf_node_list.extend(new_node.leaf_node_list)
+            self.__tree_node__.add_child(new_node)
             return self
 
         return elif_expression
