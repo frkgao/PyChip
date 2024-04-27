@@ -199,9 +199,9 @@ class Top:
         for f in self.__old_file_list:
             if Path(f).exists():
                 remove(str(f))
-                INFO(0, "Remove old RTL file : %s" % (f))
+                INFO(0, f"Remove old RTL file : {f}")
             else:
-                INFO(0, "Warning! RTL_CLR(): Cannot not find file [%s]" % (f))
+                INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
 
 
     def print_all_module_hierarchy(self):

@@ -49,7 +49,7 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
     """
     DEBUG(
         0,
-        "################### RTL Gen, Module Name : %s ###################" % (".".join(obj.get_full_path)),
+        f"################### RTL Gen, Module Name : {".".join(obj.get_full_path)} ###################"
     )
     with open(rtl_full_path, file_mode) as f:
         # 生成Module头和IO列表和内部信号列表
