@@ -9,23 +9,38 @@ from container_example import Complex
 class MyModule(Module):
     def __init__(self):
 
+        self.wr_en  = Input(1)
+        self.waddr  = Input(2)
         self.vec1_i = vector(4,logic(16)).as_input()
         self.vec2_i = vector(4,logic(16)).as_input()
+        self.complex_i = Complex(10).as_input()
         self.data_o = Output()
 
         self.wire_vec = vector(8,logic(16))
 
         self.reg_vec = vector(3,logic(16)).as_reg()
 
-        self.complex_vec = vector(3,Complex(10))
+        self.complex_vec = vector(4,Complex(10)).as_reg()
 
         self.nd_vec = vector(2,vector(3,logic(16))).as_reg_init()
 
+        # 对向量中的部分元素赋值
         self.wire_vec[3:0] @= self.vec1_i
         self.wire_vec[7:4] @= self.vec2_i
+
+        # 索引向量中的部分元素
         self.reg_vec @= self.wire_vec[2:0]
+
+        # 根据地址匹配选择赋值的元素
+        self.complex_vec[self.waddr] @= If(self.wr_en)(
+                                            self.complex_i
+                                        )
+
+        # 对多维向量中的单个向量赋值
         self.nd_vec[0] @= self.reg_vec
         self.nd_vec[1] @= self.wire_vec[4:2]
+
+        # 访问多维向量中的某个元素
         self.data_o @= self.nd_vec[0][1]
 
         self.vector_reduce()
