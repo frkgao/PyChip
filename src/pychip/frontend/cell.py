@@ -381,10 +381,6 @@ class Num(Cell):
         """
         raise TypeError("Error: Num not support reduce operation")
 
-    def _set_depend(self, cell: Cell):
-        self.__node__.assign_list = (cell.__node__,)
-        return self
-
 
 @singleton
 class DefaultZero(Cell):

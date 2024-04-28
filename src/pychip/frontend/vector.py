@@ -97,7 +97,7 @@ class Vector(Container):
             else:
                 raise TypeError("Slice Type to Vector is Not Int")
         elif isinstance(key, Cell):
-            case_list = [Is(Dec(i)._set_depend(key)) == self.__vec__[i] for i in range(self.__len__())]
+            case_list = [Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())]
             ADD_CHECK(1, self, key.__node__)
             result = Case(key)(*case_list,default=DefaultZero())
             result._getitem_flag = True
@@ -147,9 +147,9 @@ class Vector(Container):
 
                 for i, cell in enumerate(self.__vec__):
                     if isinstance(driver_cell, Branch):
-                        cell @= If(key == Dec(i)._set_depend(key))(driver_cell.copy())
+                        cell @= If(key == Dec(i))(driver_cell.copy())
                     else:
-                        cell @= If(key == Dec(i)._set_depend(key))(driver_cell)
+                        cell @= If(key == Dec(i))(driver_cell)
             else:
                 raise TypeError("Illegal Operator setitem")
 

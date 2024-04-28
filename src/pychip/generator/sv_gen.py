@@ -47,10 +47,11 @@ def sv_gen(obj: Obj, rtl_full_path: str, file_mode: str):
     """
     生成一个模块的RTL代码(systemVerilog)
     """
+
+    obj_full_path= ".".join(obj.get_full_path)
     DEBUG(
         0,
-        f"################### RTL Gen, Module Name : {".".join(obj.get_full_path)} ###################"
-    )
+        f"################### RTL Gen, Module Name : {obj_full_path} ###################")
     with open(rtl_full_path, file_mode) as f:
         # 生成Module头和IO列表和内部信号列表
         f.writelines(module_begin(obj))
