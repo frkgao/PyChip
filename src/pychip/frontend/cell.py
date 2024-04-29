@@ -29,10 +29,6 @@ class RealCell(Cell):
         """
 
         if isinstance(other, Branch):
-            if (self.__node__.parent_container is not None
-                and not self.__node__.independent_flag):
-                self.__node__.assign_list = None
-                self.__node__.branch_driver = None
             other_tree = other.__tree_node__
             self.__node__.assign_branch_proc(other_tree.leaf_node_list,other_tree)
         elif isinstance(other, Cell):
@@ -309,8 +305,7 @@ class RegInit(RealCell):
 
             reset: the reset value set by user
         """
-        self.__node__.reset_value = reset_value.__node__
-        self.__node__.reset_flag = True
+        self.__node__.set_reset_value(reset_value.__node__)
         self.__node__.as_independent_cell()
         return self
 

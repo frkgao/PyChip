@@ -253,10 +253,16 @@ class WireNode(BaseNode):
             tmp_container = tmp_container.parent_container
 
     def assign_branch_proc(self,leaf_list:List[BaseNode],branch_tree:BranchRoot=None):
+
+        if self.parent_container is not None and not self.independent_flag:
+            # 如果之前没有被单独赋值，则清除旧的赋值信息
+            self.assign_list = None
+            self.branch_driver = None
+
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
         elif branch_tree is not None:
-            # 支持对同一个cell赋值多个分支
+            # 已经存在branch，需要判断是否有Else，并在分支后追加
             if not curr_branch.have_default_branch:
                 curr_branch.add_new_branch(branch_tree.first_child)
                 curr_branch.leaf_node_list.extend(leaf_list)
@@ -359,13 +365,6 @@ class RegNode(WireNode):
             if reset_node._width is None:
                 reset_node._width = self._width
         self.reset_value.assign_list = (self,)
-
-
-def convert_to_wire(node: WireNode):
-    # new_wire = WireNode().convert_wire(reg_node)
-    if node.is_reg():
-        node._node_type = NodeType.wire
-    return node
 
 
 class ContainerNode(RegNode):
