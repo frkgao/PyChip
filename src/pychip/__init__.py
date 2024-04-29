@@ -18,7 +18,7 @@ from .frontend.base_module import (
 from .frontend.case import Case, Is
 
 # basic syntax
-from .frontend.cell import DefaultZero, Reg, RegInit, UnknownX, Wire
+from .frontend.cell import UNKNOWN, ZERO, Reg, RegInit, Wire
 from .frontend.container import Container
 from .frontend.interface import Interface
 from .frontend.io_cell import InOut, Input, Output, logic
@@ -70,8 +70,8 @@ __all__ = [
     "Interface",
     "Container",
     "logic",
-    "DefaultZero",
-    "UnknownX",
+    "ZERO",
+    "UNKNOWN",
     "PYCHIP_ERROR",
     "PYCHIP_WARNING",
     "PYCHIP_INFO",

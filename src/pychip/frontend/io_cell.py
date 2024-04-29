@@ -22,6 +22,7 @@ class Logic(RealCell):
         new_node = reg_cell.__node__
         old_node = self.__node__
         new_node.copy_from_wire(self.__node__)
+        new_node.as_independent_cell()
         if old_node.parent_container is not None:
             old_node.parent_container._node_list[old_node.container_idx] = new_node
         super().__init__(new_node)
@@ -32,6 +33,7 @@ class Logic(RealCell):
         new_node = reg_cell.__node__
         old_node = self.__node__
         new_node.copy_from_wire(self.__node__)
+        new_node.as_independent_cell()
         if old_node.parent_container is not None:
             old_node.parent_container._node_list[old_node.container_idx] = new_node
         super().__init__(new_node)

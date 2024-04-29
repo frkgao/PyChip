@@ -12,11 +12,12 @@ from pychip.backend.node import (
     MemoryNode,
     OperatorNode,
     RegNode,
+    ResetZero,
     RstEdge,
     WireNode,
 )
 from pychip.backend.obj import Obj
-from pychip.comm.comm import PRINT_TAG_NUM, get_file_info, get_min_width, remove_brackets
+from pychip.comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
 from pychip.comm.log import DEBUG, ERROR, WARNING
 
 __all__ = []
@@ -323,23 +324,52 @@ def condition_branch_gen(
             tmp_list.append(expression)
         elif isinstance(expression, int):  # expression, return the branch tree level
             if node.branch_driver.leaf_node_list[branch_idx] is None:
-                branch_expr = ";"
+                tap_space = ' ' * PRINT_TAG_NUM * expression
+                tmp_list.append(tap_space)
+                tmp_list.append(";\n")
             else:
-                if node.is_container():
-                    for i in range(len(node.node_list)):
-                        branch_expr = branch_expression_gen(
-                            obj,
-                            node.node_list[i],
-                            node.branch_driver.leaf_node_list[branch_idx].node_list[i],
-                            assign_type,
-                            expression,
-                        )
-                        tmp_list.append(branch_expr)
-                else:
+                branch_expr = branch_expression_gen(
+                    obj,
+                    node,
+                    node.branch_driver.leaf_node_list[branch_idx],
+                    assign_type,
+                    expression,
+                )
+                tmp_list.append(branch_expr)
+            branch_idx += 1
+        else:
+            raise TypeError("Get a wrong Branch node")
+    return tmp_list
+
+def group_condition_branch_gen(
+    obj: Obj,
+    node: ContainerNode,
+    node_list: List[WireNode],
+    branch_node: BranchTree,
+    assign_type: str,
+    tree_level: int = 0,
+) -> List[str]:
+    """
+    shared between wire, reg, container
+    """
+    branch_idx = 0
+    branch_list = branch_node.get_right_expression(obj, node, tree_level, assign_type)
+    tmp_list = []
+    for expression in branch_list:
+        if isinstance(expression, str):  # just the condition
+            tmp_list.append(expression)
+        elif isinstance(expression, int):  # expression, return the branch tree level
+            if node.branch_driver.leaf_node_list[branch_idx] is None:
+                tap_space = ' ' * PRINT_TAG_NUM * expression
+                tmp_list.append(tap_space)
+                tmp_list.append(";\n")
+            else:
+                for i in range(len(node_list)):
+                    member_idx = node_list[i].dependent_id
                     branch_expr = branch_expression_gen(
                         obj,
-                        node,
-                        node.branch_driver.leaf_node_list[branch_idx],
+                        node_list[i],
+                        node.branch_driver.leaf_node_list[branch_idx].node_list[member_idx],
                         assign_type,
                         expression,
                     )
@@ -381,7 +411,7 @@ def get_active_list(obj: Obj, node: WireNode) -> str:
     return f"({clk_edge} {clk_name} {rst_edge})"
 
 
-def get_reset_branch(obj: Obj, node: WireNode):
+def get_reset_branch(obj: Obj, node: Union[WireNode,ContainerNode]):
     """
     为寄存器单元设置时钟和复位并且生成复位分支
     """
@@ -393,8 +423,13 @@ def get_reset_branch(obj: Obj, node: WireNode):
         raise ValueError(f"Error, Cannot find reset for Register: {node.get_full_name_in_module()}")
     if not node.is_container():
         width = node.width
-        if width < get_min_width(node.reset_value.value, node.reset_value.signed):
-            raise ValueError(f"Reset value of [{node.get_full_name_in_module()}] is larger than num range!")
+        if width < node.reset_value.min_width:
+            raise ValueError(f"The minimal width required by reset value of \
+                             [{node.get_full_name_in_module()}] is larger than cell width!")
+    else:
+        node.reset_value = node.gen_virtual_container(ResetZero())
+        for i,sub_node in enumerate(node.node_list):
+            node.reset_value._node_list[i] = sub_node.reset_value
 
     rst_branch = BranchTree()
     rst_branch.branch_name = "if"
@@ -478,8 +513,8 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
         independent_list = node._node_list
     else:
         # 根据cell类型对每个node进行筛选
-        independent_list = list(filter(lambda x: x.independent_flag, node._node_list))
-        for sub_node in node.get_dependent_list:
+        independent_list = node.get_independent_nodes
+        for sub_node in node.get_dependent_nodes:
             if sub_node.is_reg():
                 # 如果是Reg节点
                 # node节点的时钟和复位与本模块不同，也要独立生成rtl
@@ -502,25 +537,16 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
             f"{obj.file_path}: Cannot find any driver cell for the container'{node.get_name_in_module(obj)}'",
         )
         return ()
-    if len(independent_list) > 0 and (len(wire_list) > 0 or len(reg_list) or len(reg_init_list)):
-        # TODO, 完善报错机制，列出那些成员被单独赋值，哪些成员被集体赋值
-        ERROR(
-            0,
-            f"{obj.file_path}: Found assignment conflicts in container '{node.get_name_in_module(obj)}'",
-        )
-        return ()
 
     # 如果存在单独复制的成员，则所有成员必须全部单独复制
-    if len(independent_list) > 0:
-        for ind_node in independent_list:
-            expression_list.extend(node_expression_gen(obj, ind_node))
-    else:
-        if len(wire_list) > 0:
-            expression_list.extend(wire_group_gen(obj, node, wire_list))
-        if len(reg_list) > 0:
-            expression_list.extend(reg_group_gen(obj, node, reg_list))
-        if len(reg_init_list) > 0:
-            expression_list.extend(reg_init_group_gen(obj, node, reg_init_list))
+    for ind_node in independent_list:
+        expression_list.extend(node_expression_gen(obj, ind_node))
+    if len(wire_list) > 0:
+        expression_list.extend(wire_group_gen(obj, node, wire_list))
+    if len(reg_list) > 0:
+        expression_list.extend(reg_group_gen(obj, node, reg_list))
+    if len(reg_init_list) > 0:
+        expression_list.extend(reg_init_group_gen(obj, node, reg_init_list))
     return expression_list
 
 
@@ -542,7 +568,12 @@ def wire_group_gen(obj: Obj, container: ContainerNode, wire_list: List[WireNode]
                 loader_name = node.get_name_in_module(obj)
                 driver_name = remove_brackets(node.assign_list[0].get_name_in_module(obj))
                 branch_expression.append(f"    {loader_name} = {driver_name};\n")
-        branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver.first_child, " = ", 1))
+        branch_expression.extend(group_condition_branch_gen(obj,
+                                                            container,
+                                                            wire_list,
+                                                            container.branch_driver.first_child,
+                                                            " = ",
+                                                            1))
         branch_expression.append("end\n")
         return branch_expression
 
@@ -568,7 +599,12 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
                 branch_expression.append(
                     f"    {node.get_name_in_module(obj)} <= {node.assign_list[0].get_name_in_module(obj)};\n"
                 )
-        branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver.first_child, " <= ", 1))
+        branch_expression.extend(group_condition_branch_gen(obj,
+                                                            container,
+                                                            reg_list,
+                                                            container.branch_driver.first_child,
+                                                            " <= ",
+                                                            1))
         branch_expression.append("end\n")
         return branch_expression
 
@@ -606,7 +642,11 @@ def reg_init_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNod
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)
     container.branch_driver.branch_name = f"always_ff @{get_active_list(obj,container)}"
     branch_expression = []
-    branch_expression.extend(condition_branch_gen(obj, container, container.branch_driver, " <= "))
+    branch_expression.extend(group_condition_branch_gen(obj,
+                                                        container,
+                                                        reg_list,
+                                                        container.branch_driver,
+                                                        " <= "))
     # branch_expression.append("\n")
     return branch_expression
 

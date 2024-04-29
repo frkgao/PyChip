@@ -109,7 +109,7 @@ class AnotherModule(Module):
     def __init__(self):
         self.my_intf = MyInterface(8).flipped()
         self.my_intf.sel @= Bin(1)
-        self.my_intf.data @= DefaultZero()
+        self.my_intf.data @= ZERO
 
 class TopModule(Module):
     def __init__(self):

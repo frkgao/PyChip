@@ -12,7 +12,7 @@ from typing import Union
 from pychip.backend.branch_node import BranchRoot, CaseTree, IsTree
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
-from pychip.frontend.cell import DefaultZero, Num, RealCell
+from pychip.frontend.cell import ZERO, Num, RealCell
 
 
 class Is(Branch):
@@ -45,7 +45,7 @@ class Is(Branch):
 
 class Default(Is):
     def __init__(self, expression: Union[Branch, BaseCell]) -> None:
-        super().__init__(DefaultZero())
+        super().__init__(ZERO)
         tree_node = self.__tree_node__
         tree_node.condition = None  # 强制换为default case
         if isinstance(expression,Branch):

@@ -36,9 +36,10 @@ class ALU(Module):
         '''
         self.iq_comb1_o.data.as_reg()
         self.iq_comb2_o= IQPath(16).as_output().as_reg_init()
+        self.iq_comb2_o.data.data_i.set_reset_value(Dec(3))
 
         self.adder      = Adder(width)
-        self.adder.i_a  @= UnknownX()
+        self.adder.i_a  @= UNKNOWN
         self.adder.i_b  @= self.i_b
         self.adder.i_c  @= (self.i_op == Bin(1))
 
@@ -105,7 +106,7 @@ class ALU(Module):
                         ).Elif(self.i_op == Bin(7))(
                             self.iq_a_i
                         ).Else(
-                            DefaultZero()
+                            ZERO
                         )
 
         self.iq_comb2_o.data_vld @= self.i_op == Bin(3)
@@ -125,7 +126,7 @@ class ALU(Module):
                         ).Elif(self.i_op == Bin(7))(
                             self.iq_a_i
                         ).Else(
-                            UnknownX()
+                            UNKNOWN
                         )
 
         self.num1 = RegInit().set_reset_edge(True)

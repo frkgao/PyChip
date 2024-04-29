@@ -6,14 +6,14 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from copy import copy, deepcopy
 from typing import Iterable, Literal, Union
 
-from pychip.backend.node import OperatorNode, UnknownNode, ZeroNode, vector_equal_check
+from pychip.backend.node import OperatorNode, VectorNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
 from pychip.frontend.case import Case, Is
-from pychip.frontend.cell import DefaultZero, UnknownX
-from pychip.frontend.container import Container, gen_reset_node, get_default_zero
+from pychip.frontend.cell import UNKNOWN
+from pychip.frontend.container import Container
 from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Logic
 from pychip.frontend.syntax import Dec, If
@@ -43,7 +43,7 @@ class Vector(Container):
             if isinstance(cell, Interface):
                 self.__interface_vec = copy(self._Container__vec)
             elif isinstance(cell, Vector) and cell._get_interface_vec is not None:
-                raise
+                raise Exception("cannot init nest interface vector")
         else:
             raise TypeError("Illegal Cell Type in init() of Vector")
 
@@ -60,25 +60,14 @@ class Vector(Container):
             self._Container__vec.append(tmp_cell)
             self.__node__._node_list.append(tmp_cell.__node__)
 
+    def __pre__(self):
+        super(Container,self).__init__(VectorNode())
+        super().__ctn_init__()
+
     def __post__(self):
-        pass
-
-    def _assign_check(self, other) -> bool:
-        if other is DefaultZero() or other is UnknownX():
-            return True
-
-        if not isinstance(other, Vector):
-            return False
-
-        return vector_equal_check(self.__node__, other.__node__)
-
-    def _branch_check(self, other_list) -> bool:
-        for i, node in enumerate(other_list):
-            if node is ZeroNode or (node is UnknownNode()):
-                other_list[i] = gen_reset_node(get_default_zero(self,node))
-            elif not vector_equal_check(self.__node__, node):
-                return False
-        return True
+        """屏蔽父类方法
+        """
+        return None
 
     def __getitem__(self, key):
         # TODO, 重载索引检查的打印信息，方便调试
@@ -99,7 +88,7 @@ class Vector(Container):
         elif isinstance(key, Cell):
             case_list = [Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())]
             ADD_CHECK(1, self, key.__node__)
-            result = Case(key)(*case_list,default=DefaultZero())
+            result = Case(key)(*case_list,default=UNKNOWN)
             result._getitem_flag = True
             result._setitem_driver = self
             return result

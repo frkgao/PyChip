@@ -221,11 +221,11 @@ class Cell(BaseCell):
     def __lshift__(self, other):
         return comm_op_wrapper(self, other, "<<")
 
-    def arith_rshift(self, shamt:"Cell") -> "Cell":
+    def arith_rshift(self, shamt:"Cell | int") -> "Cell":
         """Arithmetic Right Shift
 
         Args:
-            shamt (Cell|int): the shift amount
+            shamt (Cell | int): the shift amount
         """
         return comm_op_wrapper(self, shamt, ">>>")
 

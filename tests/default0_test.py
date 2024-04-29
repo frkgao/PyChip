@@ -26,41 +26,41 @@ class DefaultZeroTest(Module):
         self.t_w1 = Wire(1)
         self.t_w2 = Wire(2)
         self.t_w3 = Wire(3)
-        self.t_w1 @= DefaultZero()
-        self.t_w2 @= DefaultZero()
-        self.t_w3 @= DefaultZero()
+        self.t_w1 @= ZERO
+        self.t_w2 @= ZERO
+        self.t_w3 @= ZERO
 
         #测试自动推断位宽时的0赋值
         self.t_w_any = Wire()
-        self.t_w_any @= DefaultZero()
+        self.t_w_any @= ZERO
 
         # 测试分支里的0赋值
         # loader带位宽
         self.o1 @= If(self.i_1)(
                         self.t_w1
                    ).Elif(self.i_2 > 0)(
-                        DefaultZero()
+                        ZERO
                    ).Else(
-                       DefaultZero()
+                       ZERO
                    )
         self.o2 @= If(self.i_1 <0 )(
                         self.t_w2
                    ).Elif(self.i_2 > 0)(
                         self.t_w3
                    ).Else(
-                       DefaultZero()
+                       ZERO
                    )
 
         self.o3 @= Case(self.i_3)(
-                    Is(DefaultZero()) == self.t_w3,
+                    Is(ZERO) == self.t_w3,
                     Is(Bin(1)) == (self.i_1 + self.i_3),
-                    default = UnknownX()
+                    default = UNKNOWN
         )
 
         self.o4 @= Case(self.i_3)(
-                    Is(DefaultZero()) == concat(self.t_w1,self.t_w3),
+                    Is(ZERO) == concat(self.t_w1,self.t_w3),
                     Is(Bin(1))(
-                        If(self.i_1 == DefaultZero())(
+                        If(self.i_1 == ZERO)(
                             self.t_w2
                         )
                     ),
@@ -69,7 +69,7 @@ class DefaultZeroTest(Module):
                             self.i_3
                         )
                     ),
-                    default=DefaultZero()
+                    default=ZERO
                    )
 
         self.container_test()
@@ -81,14 +81,14 @@ class DefaultZeroTest(Module):
         self.t_c2 = TestContainer(4)
         self.t_c3 = TestContainer(5)
 
-        self.t_c1 @= DefaultZero()
-        self.t_c2 @= UnknownX()
+        self.t_c1 @= ZERO
+        self.t_c2 @= UNKNOWN
         self.t_c3 @= If(self.i_1)(
                         self.t_c1
                      ).Elif(self.i_2 < Bin(0))(
                          self.t_c2
                      ).Else(
-                         DefaultZero()
+                         ZERO
                      )
 
     def vector_test(self):
@@ -101,54 +101,54 @@ class DefaultZeroTest(Module):
         self.t_v5 = vector(3,logic(5)).as_reg_init()
 
         #测试直接整体赋值
-        self.t_v0 @= DefaultZero()
-        self.t_v1 @= DefaultZero()
-        self.t_v2 @= DefaultZero()
+        self.t_v0 @= ZERO
+        self.t_v1 @= ZERO
+        self.t_v2 @= ZERO
 
         # #测试分支里整体赋值
         self.t_v3 @= If(self.i_1)(
                         self.t_v0
                     ).Else(
-                        DefaultZero()
+                        ZERO
                     )
 
         self.t_v4[1:0] @= If(self.i_2 < Bin(0))(
                               self.t_v1
                           ).Else(
-                              DefaultZero()
+                              ZERO
                           )
 
         self.t_v4[3:2] @= If(self.i_2 > Bin(0))(
                               self.t_v3
                           ).Else(
-                              DefaultZero()
+                              ZERO
                           )
 
         self.t_v5 @= If(self.i_3 > Bin(0))(
                         self.t_v2
                     ).Else(
-                        DefaultZero()
+                        ZERO
                     )
 
         self.t_vc1 = vector(3,TestContainer())
         self.t_vc2 = vector(3,TestContainer())
 
-        self.t_vc1 @= DefaultZero()
+        self.t_vc1 @= ZERO
 
         self.t_vc2 @= If(self.i_3)(
                         self.t_vc1
                     ).Else(
-                        DefaultZero()
+                        ZERO
                     )
 
         self.t_vv1 = vector(2,vector(4,logic(1)))
         self.t_vv2 = vector(2,vector(4,logic(1)))
 
-        self.t_vv1 @= DefaultZero()
+        self.t_vv1 @= ZERO
         self.t_vv2 @= If(self.i_4 + self.i_1 > 0)(
                         self.t_vv1
                     ).Else(
-                        DefaultZero()
+                        ZERO
                     )
 
     def vector_slice_test(self):
@@ -157,7 +157,7 @@ class DefaultZeroTest(Module):
 
         self.t_vs1[0] @= self.t_v0[0]
         self.t_vs1[2:1] @= self.t_v1
-        self.t_vs1[3] @= DefaultZero()
+        self.t_vs1[3] @= ZERO
 
         self.tvs3 = vector(4,logic(3)).as_reg_init()
         self.tvs4 = vector(2,vector(2,logic(3)))
@@ -167,7 +167,7 @@ class DefaultZeroTest(Module):
                         ).Elif(self.i_2)(
                             self.t_v1
                         ).Else(
-                            DefaultZero()
+                            ZERO
                         )
 
         self.tvs3[3:2] @= If(self.i_3)(
@@ -181,7 +181,7 @@ class DefaultZeroTest(Module):
                         ).Elif(self.i_4)(
                              self.tvs3[1:0]
                         ).Else(
-                            DefaultZero()
+                            ZERO
                         )
 
         self.tvs4[1] @= If(self.i_5)(
@@ -189,7 +189,7 @@ class DefaultZeroTest(Module):
                         ).Elif(self.i_4)(
                              self.tvs3[3:2]
                         ).Else(
-                            DefaultZero()
+                            ZERO
                         )
 
 if __name__ == "__main__":

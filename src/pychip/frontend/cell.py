@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import Iterable, Literal, Union, final
 
-from pychip.backend.node import NumNode, OperatorNode, RegNode, UnknownNode, WireNode, ZeroNode
+from pychip.backend.node import NumNode, OperatorNode, RegNode, ResetZero, UnknownNode, WireNode, ZeroNode
 from pychip.comm.comm import get_min_width, singleton, width_type_check
 from pychip.comm.log import ADD_ERROR, ERROR
 from pychip.frontend.base_cell import Cell, reduce_op
@@ -269,7 +269,7 @@ class RegInit(RealCell):
         self.__node__._width = width_type_check(width, self)
         if init is None:
             # take的概率大很多，因此将其放到前面
-            self.__node__.set_reset_value(init)
+            self.__node__.set_reset_value(ResetZero())
         else:
             self.__node__.set_reset_value(init.__node__)
 
@@ -306,11 +306,9 @@ class RegInit(RealCell):
             reset: the reset value set by user
         """
         self.__node__.set_reset_value(reset_value.__node__)
-        self.__node__.as_independent_cell()
         return self
 
 
-@final
 class Num(Cell):
     """
     Hardware representation of Numbers
@@ -343,7 +341,7 @@ class Num(Cell):
 
     def __imatmul__(self, other):
         # 禁止赋值
-        raise TypeError("Error:assign(@=) something to a Num Cell")
+        raise TypeError("Error:Cannot assign(@=) something to a Num Cell")
 
     def __getitem__(self, key):
         # 禁止切片
@@ -378,76 +376,62 @@ class Num(Cell):
 
 
 @singleton
-class DefaultZero(Cell):
+class NumZero(Num):
     def __init__(self):
-        """
-        A cell represents zero that could adapt to loader(cells/containers) in any type and width
+        super(Num,self).__init__(ZeroNode)
 
-        Example::
+ZERO = NumZero()
+"""
+A cell represents zero that could adapt to loader(cells/containers) in any type and width
 
-            a = wire(1)
-            b = reg(2)
-            c = containerXXX() # with the 2 members of a and b in it
+Example::
 
-            a @= DefaultZero()
-            b @= DefaultZero()
-            c @= DefaultZero()
-
-             ->
-
-            logic       a;
-            logic [1:0] b;
-            logic       c_a;
-            logic [2:0] c_b;
-            ...
-            assign a = '0;
-            assign b = '0;
-            assign c_a = '0;
-            assign c_b = '0;
-            ...
-        """
-        super().__init__(ZeroNode)
-
-    def __getitem__(self, key):
-        raise Exception("Cannot index a default zero '0")
-
-    def __setitem__(self, key, value):
-        raise Exception("Cannot index a default zero '0")
+    a = wire(1)
+    b = reg(2)
+    c = containerXXX() # with the 2 members of a and b in it
+    a @= ZERO
+    b @= ZERO
+    c @= ZERO
+     ->
+    logic       a;
+    logic [1:0] b;
+    logic       c_a;
+    logic [2:0] c_b;
+    ...
+    assign a = '0;
+    assign b = '0;
+    assign c_a = '0;
+    assign c_b = '0;
+    ...
+"""
 
 
 @singleton
-class UnknownX(Cell):
+class UnKnown(Num):
     def __init__(self):
-        """
-        A cell represents unknown-state that could adapt to loader(cells/containers) in any type and width
+        super(Num,self).__init__(UnknownNode)
 
-        Example::
+UNKNOWN = UnKnown()
+"""
+A cell represents unknown-state that could adapt to loader(cells/containers) in any type and width
 
-            a = wire(1)
-            b = reg(2)
-            c = containerXXX() # with the 2 members of a and b in it
+Example::
 
-            a @= UnknownX()
-            b @= UnknownX()
-            c @= UnknownX()
-
-             ->
-
-            logic       a;
-            logic [1:0] b;
-            logic       c_a;
-            logic [2:0] c_b;
-            ...
-            assign a = 'x;
-            assign b = 'x;
-            assign c_a = 'x;
-            assign c_b = 'x;
-            ...
-        """
-        super().__init__(UnknownNode())
-
-    def __getitem__(self, key):
-        raise Exception("Cannot index a default zero '0")
-
-    def __setitem__(self, key, value):
-        raise Exception("Cannot index a default zero '0")
+    a = wire(1)
+    b = reg(2)
+    c = containerXXX() # with the 2 members of a and b in it
+    a @= UNKNOWN
+    b @= UNKNOWN
+    c @= UNKNOWN
+     ->
+    logic       a;
+    logic [1:0] b;
+    logic       c_a;
+    logic [2:0] c_b;
+    ...
+    assign a = 'x;
+    assign b = 'x;
+    assign c_a = 'x;
+    assign c_b = 'x;
+    ...
+"""

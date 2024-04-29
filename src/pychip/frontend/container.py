@@ -6,16 +6,16 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import Iterable, List, Literal
 
-from pychip.backend.node import ContainerNode, NumNode, ResetZero, UnknownNode, ZeroNode
+from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
-from pychip.comm.log import ADD_DEBUG, ADD_ERROR
+from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import BaseCell
 from pychip.frontend.branch import Branch
 from pychip.frontend.cell import Num, RealCell, Reg, RegInit
 
 __all__ = []
 
-_container_type_names = []
+_container_type_names = set()
 
 
 class ContainerMeta(type):
@@ -29,7 +29,7 @@ class ContainerMeta(type):
         if name in _container_type_names:
             raise Exception(f"Found duplicated container type defined: {name}")
         else:
-            _container_type_names.append(name)
+            _container_type_names.add(name)
 
         return type.__new__(cls, name, base, attrs)
 
@@ -62,16 +62,24 @@ class Container(BaseCell, metaclass=ContainerMeta):
             tmp_var = EvalMember(self, item, BaseCell)
             if tmp_var is None or isinstance(tmp_var, Num):
                 continue
-            tmp_var.__node__.cell_name = item
-            tmp_var.__node__.parent_container = self.__node__
-            tmp_var.__node__.container_idx = i
-            self.__node__._node_list.append(tmp_var.__node__)
+            tmp_node = tmp_var.__node__
+            tmp_node.cell_name = item
+            tmp_node.parent_container = self.__node__
+            tmp_node.container_idx = i
+            # 用户在定义container时的逻辑将会被清空
+            tmp_node.assign_list = None
+            tmp_node.branch_driver = None
+            tmp_node.loaders.clear()
+            self.__node__._node_list.append(tmp_node)
             self.__vec.append(tmp_var)
             i += 1
         self.__vec_len = i
 
     def __pre__(self):
         super().__init__(ContainerNode())
+        self.__ctn_init__()
+
+    def __ctn_init__(self):
         self.__init_cnt = 0
         self.__vec = []
         self.__vec_len = 0
@@ -96,91 +104,17 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__vec = vec
         self.__vec_len = len(self.__vec)
 
-    def _assign_check(self, other):
-        if other.__node__ is ZeroNode or other.__node__ is UnknownNode():
-            return True
-        self_node_name_lst = tuple(
-            map(
-                lambda x: x.get_name_in_container(self.__node__),
-                self.__node__.node_list,
-            )
-        )
-        other_node_name_lst = tuple(
-            map(
-                lambda x: x.get_name_in_container(other.__node__),
-                other.__node__.node_list,
-            )
-        )
-        return self_node_name_lst == other_node_name_lst
-
-    def _branch_check(self, other_list):
-        """
-        check branch
-        """
-        self_node_name_lst = tuple(
-            map(
-                lambda x: x.get_name_in_container(self.__node__),
-                self.__node__.node_list,
-            )
-        )
-        for i in range(len(other_list)):
-            # 检查branch中的driver
-            node = other_list[i]
-            if node is ZeroNode or node is UnknownNode():
-                other_list[i] = gen_reset_node(get_default_zero(self,node))
-                return True
-            if not isinstance(node, ContainerNode):
-                ADD_ERROR(4, self, node)
-                return False
-            else:
-                other_node_name_lst = tuple(map(lambda x: x.get_name_in_container(node), node.node_list))
-                if self_node_name_lst != other_node_name_lst:
-                    ADD_ERROR(14, self.__node__, node)
-                    ADD_DEBUG(1, self.__node__, node)
-                    return False
-        return True
-
     def __imatmul__(self, other):
         """
         @= 操作符重载, 右值必须和左值类型相同
         """
 
         if isinstance(other, Branch):
-            if self._branch_check(other.__tree_node__.leaf_node_list):
-                if not self.__node__.independent_flag:
-                    for node in self.__node__.node_list:
-                        node.assign_list = None
-                        node.branch_driver = None
-                self.__branch__(other)
-                for node in other.__tree_node__.leaf_node_list:
-                    if not (isinstance(node, ContainerNode) or
-                            (node is ZeroNode) or
-                            (node is node is UnknownNode())):
-                        ADD_ERROR(7, self.__node__, node)
-                self.__node__.as_independent_cell()
-            else:
-                return self
-        elif (isinstance(other.__node__, ContainerNode) or
-              (other.__node__ is ZeroNode) or
-              (other.__node__ is UnknownNode())):
-            if self._assign_check(other):
-                if not self.__node__.independent_flag:
-                    for node in self.__node__.node_list:
-                        node.assign_list = None
-                        node.branch_driver = None
-                self.__node__.as_independent_cell()
-                if other.__node__ is ZeroNode or (other.__node__ is UnknownNode()):
-                    for i in range(len(self.__node__.node_list)):
-                        self.__node__.node_list[i].assign_list = (other.__node__,)
-                    self.__node__.assign_list = (gen_reset_node(get_default_zero(self,other.__node__)),)
-                    return self
-                for i in range(len(self.__node__.node_list)):
-                    self.__node__.node_list[i].assign_list = (other.__node__.node_list[i],)
-                self.__node__.assign_list = (other.__node__,)
-            else:
-                ADD_ERROR(14, self.__node__, other.__node__)
-                ADD_DEBUG(1, self.__node__, other.__node__)
-                return self
+            self.__node__.assign_branch_proc(other.__tree_node__)
+        elif (isinstance(other,Container)
+              or other.__node__ is ZeroNode
+              or other.__node__ is UnknownNode):
+            self.__node__.assign_proc(other.__node__)
         else:
             ADD_ERROR(4, self, other)
         return self
@@ -211,7 +145,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
         if has_reset:
             self.set_reset = MethodType(set_reset, self)
             self.set_reset_edge = MethodType(set_reset_edge, self)
-            # self.set_reset_value= MethodType(set_reset_value,self)
+            self.__node__.reset_flag = True
         for i, vec_member in enumerate(self.__vec):
             if isinstance(vec_member, Container):
                 vec_member.__convert_to_reg(has_reset)
@@ -243,7 +177,6 @@ class Container(BaseCell, metaclass=ContainerMeta):
         The reset value will be set to zero, user could change the set value of each member individually
         """
         self.__convert_to_reg(True)
-        set_reset_value(self)
         self.__node__.as_independent_cell()
         return self
 
@@ -313,32 +246,3 @@ def set_reset_edge(self, edge: bool):
             else:
                 cell.__node__.reset_active_edge = edge
     return self
-
-
-def set_reset_value(container):
-    container.__node__.set_reset_value(gen_reset_node(get_default_zero(container,ResetZero())))
-
-
-def get_default_zero(container,node):
-    default_list = []
-    for cell in container:
-        if isinstance(cell, Container):
-            default_list.append(get_default_zero(cell,node))
-        else:
-            default_list.append(node)
-    return default_list
-
-
-def gen_reset_node(init_list: Iterable[Num]) -> ContainerNode:
-    reset_node = ContainerNode()
-    reset_node.cell_name = "Error_ignored_container"
-    reset_node.cell_init_completed = True
-    for init_value in init_list:
-        if isinstance(init_value, Iterable):
-            reset_node._node_list.append(gen_reset_node(init_value))
-        else:
-            if isinstance(init_value, NumNode):
-                reset_node._node_list.append(init_value)
-            else:
-                raise TypeError("The type of reset value must be a ResetZero")
-    return reset_node

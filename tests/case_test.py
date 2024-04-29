@@ -73,7 +73,7 @@ class CaseTest(Module):
         self.tc_3_1 @= Case(self.i_c)(
             *[Is(Dec(i)) == self.i_d[i-1:0] for i in l1]
         )
-        self.tc_3_1 @= DefaultZero()
+        self.tc_3_1 @= ZERO
 
 
 if __name__ == "__main__":

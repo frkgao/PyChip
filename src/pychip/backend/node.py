@@ -31,7 +31,7 @@ class WireNode(BaseNode):
         "parent_container",
         "parent_module",
         "full_path_in_module",
-        "independent_flag",
+        "dependent_id",
         "container_idx",
     )
 
@@ -47,18 +47,15 @@ class WireNode(BaseNode):
         # 在模块中的全路径（包含自身名称）
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
-        self.independent_flag: bool = False  # container生成语句时使用
+        self.dependent_id: int = 0  # container生成语句时使用
         self.container_idx = None
 
-    def as_independent_cell(self):
-        self.independent_flag = True
-
     @property
-    def get_dependent_node(self):
-        if self.independent_flag:
-            return None
-        else:
-            return self
+    def independent_flag(self) -> bool:
+        return self.dependent_id is None
+
+    def as_independent_cell(self):
+        self.dependent_id = None
 
     """
     设置IO属性
@@ -254,11 +251,6 @@ class WireNode(BaseNode):
 
     def assign_branch_proc(self,leaf_list:List[BaseNode],branch_tree:BranchRoot=None):
 
-        if self.parent_container is not None and not self.independent_flag:
-            # 如果之前没有被单独赋值，则清除旧的赋值信息
-            self.assign_list = None
-            self.branch_driver = None
-
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
         elif branch_tree is not None:
@@ -345,7 +337,7 @@ class RegNode(WireNode):
         self.parent_container = other.parent_container
         self.parent_module = other.parent_module
         self.full_path_in_module = other.full_path_in_module
-        self.independent_flag = other.independent_flag
+        self.dependent_id = other.dependent_id
         # self._node_type= other._node_type
         self.assign_list = other.assign_list
         self.signed = other.signed
@@ -358,12 +350,7 @@ class RegNode(WireNode):
 
     def set_reset_value(self, reset_node):
         self.reset_flag = True
-        if reset_node is None:
-            self.reset_value = ResetZero()
-        else:
-            self.reset_value = reset_node
-            if reset_node._width is None:
-                reset_node._width = self._width
+        self.reset_value = reset_node
         self.reset_value.assign_list = (self,)
 
 
@@ -377,7 +364,7 @@ class ContainerNode(RegNode):
     def __init__(self) -> None:
         super().__init__()
         self._node_type = NodeType.container
-        self._node_list: List[WireNode] = []
+        self._node_list: List["WireNode|ContainerNode"] = []
         self.__flatten_list: List[WireNode] = None
         self.auto = False
 
@@ -439,23 +426,51 @@ class ContainerNode(RegNode):
             node.init_all_user_tmp_var(obj, input_scan_flag)
 
     @property
-    def get_dependent_node(self) -> List:
-        if self.independent_flag:
-            return None
-        else:
-            tmp_list = []
-            tmp_list.extend(node.get_dependent_node for node in self._node_list if not node.independent_flag)
-            return filter(lambda x: x is not None, tmp_list)
+    def get_independent_nodes(self) -> List["WireNode | ContainerNode"]:
+        """ 返回每个独立节点
+        """
+        independent_list = []
+        stack:List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack.reverse()
+        while len(stack) != 0:
+            stack_top = stack.pop()
+            if stack_top.is_container() :
+                if not stack_top.independent_flag:
+                    reverse_nodes = stack_top._node_list.copy()
+                    reverse_nodes.reverse()
+                    stack.extend(reverse_nodes)
+                else:
+                    independent_list.append(stack_top)
+            else:
+                if stack_top.independent_flag:
+                    independent_list.append(stack_top)
+
+        return independent_list
+
 
     @property
-    def get_dependent_list(self):
+    def get_dependent_nodes(self) -> List[WireNode]:
+        """ 返回每个依赖节点, 并设置该节点的idx
+        """
         dependent_list = []
-        for node in self._node_list:
-            tmp_node = node.get_dependent_node
-            if isinstance(tmp_node, Iterable):
-                dependent_list.extend(tmp_node)
-            elif tmp_node is not None:
-                dependent_list.append(tmp_node)
+        stack:List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack.reverse()
+        member_idx = 0
+        while len(stack) != 0:
+            stack_top = stack.pop()
+            if stack_top.is_container() :
+                if not stack_top.independent_flag:
+                    reverse_nodes = stack_top._node_list.copy()
+                    reverse_nodes.reverse()
+                    stack.extend(reverse_nodes)
+                else:
+                    member_idx += len(stack_top.node_list)
+            else:
+                if not stack_top.independent_flag:
+                    stack_top.dependent_id = member_idx
+                    dependent_list.append(stack_top)
+                member_idx +=1
+
         return dependent_list
 
     @property
@@ -466,17 +481,6 @@ class ContainerNode(RegNode):
             f"The width of a container: {self.get_full_name_in_module()} is calculated: {tmp_width}",
         )
         return tmp_width
-
-    def set_reset_value(self, reset_node):
-        self.reset_flag = True
-        self.reset_value = reset_node
-        if not reset_node.is_container():
-            ERROR(21, "Must set a list of num to the container")
-        for i in range(len(self._node_list)):
-            if self._node_list[i].is_reg() or self._node_list[i].is_container():
-                self._node_list[i].set_reset_value(reset_node._node_list[i])
-            else:
-                ERROR(21, "Cannot set the reset value to a wire")
 
     def io_check(self):
         if not self.is_io():
@@ -499,6 +503,99 @@ class ContainerNode(RegNode):
 
             new_container._node_list.append(new_member)
 
+        return new_container
+
+    def assign_check(self,other_node:"ContainerNode") -> bool:
+        """
+        check whether the members name in other is consistent with self
+        """
+        self_node_name_list = tuple(
+            map(
+                lambda x: x.get_name_in_container(self),
+                self.node_list,
+            )
+        )
+
+        other_node_name_list = tuple(
+            map(
+                lambda x: x.get_name_in_container(other_node),
+                other_node.node_list,
+            )
+        )
+
+        return self_node_name_list == other_node_name_list
+
+    def branch_assign_check(self,branch_tree: BranchRoot) -> bool:
+        self_node_name_list = tuple(
+            map(
+                lambda x: x.get_name_in_container(self),
+                self.node_list,
+            )
+        )
+
+        driver_list = branch_tree.leaf_node_list
+        for i in range(len(driver_list)):
+            driver_node = driver_list[i]
+            if is_singleton_node(driver_node):
+                driver_list[i] = self.gen_virtual_container(driver_node)
+                return True
+            if not driver_node.is_container:
+                # 检查是否是container
+                ADD_ERROR(4,self, driver_node)
+                return False
+            else:
+                other_node_name_list = tuple(
+                    map(
+                        lambda x: x.get_name_in_container(driver_node),
+                        driver_node.node_list,
+                    )
+                )
+                if self_node_name_list != other_node_name_list:
+                    ADD_ERROR(14, self, driver_node)
+                    return False
+        return True
+
+    def assign_proc(self,other_node:BaseNode):
+        if isinstance(other_node,ContainerNode):
+            if not self.assign_check(other_node):
+                raise Exception("Container Assignment Error, found mismatch in members of two containers")
+            for i,node in enumerate(self.node_list):
+                node.assign_list = (other_node.node_list[i],)
+            if not self.independent_flag:
+                for node in self.node_list:
+                    node.branch_driver = None
+            super().assign_proc(other_node)
+        elif is_singleton_node(other_node):
+            for node in self.node_list:
+                node.assign_list = (other_node,)
+            self.assign_list = (self.gen_virtual_container(other_node),)
+        # 和叶子节点不同，container的直接赋值必须声明独立标志
+        self.as_independent_cell()
+
+    def assign_branch_proc(self, branch_tree: BranchRoot):
+        if self.branch_assign_check(branch_tree):
+            if not self.independent_flag:
+                # 清空所有叶子节点的driver
+                for node in self.node_list:
+                    node.assign_list = None
+                    node.branch_driver = None
+
+            if (curr_branch := self.branch_driver) is None:
+                self.branch_driver = branch_tree
+            elif branch_tree is not None:
+                # 已经存在branch，需要判断是否有Else，并在分支后追加
+                if not curr_branch.have_default_branch:
+                    curr_branch.add_new_branch(branch_tree.first_child)
+                    curr_branch.leaf_node_list.extend(branch_tree.leaf_node_list)
+                else:
+                    raise Exception("AssignError! Cannot assign new branch to a cell with old full branch")
+            self.as_independent_cell()
+
+    def gen_virtual_container(self,node):
+        new_container = ContainerNode()
+        new_container._node_list = [node,] * len(self.node_list)
+        new_container.cell_name = "Virtual Container"
+        new_container.cell_init_completed = True
         return new_container
 
 
@@ -581,6 +678,29 @@ class InterfaceNode(ContainerNode):
             return self
         else:
             return self.origin
+
+
+class VectorNode(ContainerNode):
+    def assign_check(self,other_node:"ContainerNode") -> bool:
+        """
+            Vector assignment check
+        """
+        if not isinstance(other_node,VectorNode):
+            return False
+
+        return vector_equal_check(self,other_node)
+
+    def branch_assign_check(self,branch_tree: BranchRoot) -> bool:
+        """
+            Vector branch assignment check
+        """
+        other_list = branch_tree.leaf_node_list
+        for i, node in enumerate(other_list):
+            if is_singleton_node(node):
+                other_list[i] = self.gen_virtual_container(node)
+            elif not vector_equal_check(self,node):
+                return False
+        return True
 
 
 class OperatorNode(BaseNode):
@@ -958,7 +1078,7 @@ ZeroNode = deepcopy(ResetZero())
 
 
 @singleton
-class UnknownNode(NumNode):
+class _UnknownNode(NumNode):
     def __init__(self) -> None:
         super().__init__()
         self.base = ""
@@ -968,6 +1088,10 @@ class UnknownNode(NumNode):
     def get_full_name_in_module(self) -> str:
         return "'x"
 
+UnknownNode = _UnknownNode()
+
+def is_singleton_node(node) -> bool :
+    return node is ZeroNode or node is UnknownNode
 
 @singleton
 class PosRst(NumNode):

@@ -209,7 +209,7 @@ end
 assign iq_comb1_o_data_vld = i_op == 10'b1;
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
-        iq_comb2_o_data_data_i <= '0;
+        iq_comb2_o_data_data_i <= 16'd3;
         iq_comb2_o_data_data_q <= '0;
     end
     else if (i_op <= 10'b1) begin
