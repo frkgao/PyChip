@@ -6,8 +6,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from typing import List
 
 from pychip.backend.base_node import BaseNode
-from pychip.backend.node import OperatorNode
-from pychip.comm.comm import verilog_range
+from pychip.backend.node import NumNode, OperatorNode
+from pychip.comm.comm import get_min_width, verilog_range
 from pychip.comm.log import ADD_ERROR
 
 
@@ -106,26 +106,33 @@ def op_comm(self, other, op: str):
 
 
 def mon_op_comm(self, op: str, op_num: int, pos: bool = True):
-    tmp_op_cell = Cell(OperatorNode("mon_op"))
-    tmp_op_cell.__node__.op_info = (pos, op, op_num)
-    tmp_op_cell.__node__.assign_list = (self.__node__,)
+    tmp_op_cell = Cell(OperatorNode(op))
+    num_node = NumNode()
+    num_node.value = op_num
+    num_node.min_width = get_min_width(op_num,op_num < 0)
+    num_node.signed = op_num < 0
+    num_node.assign_list = (self.__node__,)
+    tmp_op_cell.__node__.op_info = op
+    tmp_op_cell.__node__.assign_list = (num_node,self.__node__) if pos else (self.__node__,num_node)
     return tmp_op_cell
 
 
 def comm_op_wrapper(self, other, op_str: str):
+    if isinstance(other, Cell):
+        return op_comm(self, other, op_str)
     if isinstance(other, int):
         return mon_op_comm(self, op_str, other, False)
-    elif isinstance(other, Cell):
-        return op_comm(self, other, op_str)
-    else:
-        ADD_ERROR(6, self.__node__, other, op_str)
+    if isinstance(other,float):
+        return mon_op_comm(self, op_str, int(other))
+    ADD_ERROR(6, self.__node__, other, op_str)
 
 
 def right_op_wrapper(self, other, op_str: str):
     if isinstance(other, int):
         return mon_op_comm(self, op_str, other)
-    else:
-        ADD_ERROR(6, self.__node__, other, op_str)
+    if isinstance(other,float):
+        return mon_op_comm(self, op_str, int(other))
+    ADD_ERROR(6, self.__node__, other, op_str)
 
 
 def reduce_op(cell, op_str):

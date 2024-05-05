@@ -122,7 +122,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         o_data <= i_a[i_b];
     end
     else if (i_op == -10'sb1111111001) begin
-        o_data <= i_a[(i_b * 2) +:2];
+        o_data <= i_a[(i_b * 32'd2) +:2];
     end
     else if (i_op == 10'b1000) begin
         o_data <= adder_2_o_sum;
@@ -170,6 +170,7 @@ always_comb begin
         iq_comb0_o_data_q = iq_b_i_data_q;
     end
 end
+assign iq_comb1_o_data_vld = (i_op == 10'b1);
 always_ff @(posedge clock ) begin
     iq_comb1_o_data_data_i <= iq_a_i_data_i;
     iq_comb1_o_data_data_q <= iq_a_i_data_q;
@@ -206,7 +207,14 @@ always_ff @(posedge clock ) begin
         iq_comb1_o_data_data_q <= '0;
     end
 end
-assign iq_comb1_o_data_vld = i_op == 10'b1;
+always_ff @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        iq_comb2_o_data_vld <= '0;
+    end
+    else begin
+        iq_comb2_o_data_vld <= i_op == 10'b11;
+    end
+end
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         iq_comb2_o_data_data_i <= 16'd3;
@@ -243,14 +251,6 @@ always_ff @(posedge clock or negedge reset_n) begin
     else begin
         iq_comb2_o_data_data_i <= 'x;
         iq_comb2_o_data_data_q <= 'x;
-    end
-end
-always_ff @(posedge clock or negedge reset_n) begin
-    if (reset_n == 1'b0) begin
-        iq_comb2_o_data_vld <= '0;
-    end
-    else begin
-        iq_comb2_o_data_vld <= i_op == 10'b11;
     end
 end
 

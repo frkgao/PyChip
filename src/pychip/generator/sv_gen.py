@@ -12,7 +12,6 @@ from pychip.backend.node import (
     MemoryNode,
     OperatorNode,
     RegNode,
-    ResetZero,
     RstEdge,
     WireNode,
 )
@@ -425,9 +424,9 @@ def get_reset_branch(obj: Obj, node: Union[WireNode,ContainerNode]):
         width = node.width
         if width < node.reset_value.min_width:
             raise ValueError(f"The minimal width required by reset value of \
-                             [{node.get_full_name_in_module()}] is larger than cell width!")
+[{node.get_full_name_in_module()}] is larger than cell width!")
     else:
-        node.reset_value = node.gen_virtual_container(ResetZero())
+        node.reset_value = node.gen_virtual_container(None)
         for i,sub_node in enumerate(node.node_list):
             node.reset_value._node_list[i] = sub_node.reset_value
 
@@ -508,45 +507,44 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
     reg_init_list = []
     independent_list = []
     expression_list = []
-    if node.assign_list is None and node.branch_driver is None:
-        # 没有对本层做操作
-        independent_list = node._node_list
-    else:
-        # 根据cell类型对每个node进行筛选
-        independent_list = node.get_independent_nodes
-        for sub_node in node.get_dependent_nodes:
-            if sub_node.is_reg():
-                # 如果是Reg节点
-                # node节点的时钟和复位与本模块不同，也要独立生成rtl
-                if sub_node.have_same_reg_param(node):
-                    if sub_node.reset_flag:
-                        # 异步复位寄存器
-                        reg_init_list.append(sub_node)
-                    else:
-                        # 无复位寄存器
-                        reg_list.append(sub_node)
+    # if node.assign_list is None and node.branch_driver is None:
+    #     # 没有对本层做操作
+    #     independent_list = node._node_list
+    # else:
+    # 根据cell类型对每个node进行筛选
+    independent_list = node.get_independent_nodes
+    for sub_node in node.get_dependent_nodes:
+        if sub_node.is_reg():
+            # 如果是Reg节点
+            # node节点的时钟和复位与本模块不同，也要独立生成rtl
+            if sub_node.have_same_reg_param(node):
+                if sub_node.reset_flag:
+                    # 异步复位寄存器
+                    reg_init_list.append(sub_node)
                 else:
-                    independent_list.append(sub_node)
+                    # 无复位寄存器
+                    reg_list.append(sub_node)
             else:
-                # wire节点
-                wire_list.append(sub_node)
+                independent_list.append(sub_node)
+        else:
+            # wire节点
+            wire_list.append(sub_node)
 
     if len(independent_list) == 0 and node.assign_list is None and node.branch_driver is None:
-        WARNING(
+        DEBUG(
             1,
             f"{obj.file_path}: Cannot find any driver cell for the container'{node.get_name_in_module(obj)}'",
         )
-        return ()
 
     # 如果存在单独复制的成员，则所有成员必须全部单独复制
-    for ind_node in independent_list:
-        expression_list.extend(node_expression_gen(obj, ind_node))
     if len(wire_list) > 0:
         expression_list.extend(wire_group_gen(obj, node, wire_list))
     if len(reg_list) > 0:
         expression_list.extend(reg_group_gen(obj, node, reg_list))
     if len(reg_init_list) > 0:
         expression_list.extend(reg_init_group_gen(obj, node, reg_init_list))
+    for ind_node in independent_list:
+        expression_list.extend(node_expression_gen(obj, ind_node))
     return expression_list
 
 
@@ -583,6 +581,10 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
         branch_expression = []
         branch_expression.append(f"always_ff @{get_active_list(obj,container)} begin\n")
         for node in reg_list:
+            if node.assign_list is None:
+                ERROR(1,f"{obj.full_path_in_design}: \
+Cannot find any driver for container {container.get_full_name_in_module()}")
+                return ()
             node.width_check_start(obj)
             branch_expression.append(
                 f"    {node.get_name_in_module(obj)} <= {node.assign_list[0].get_name_in_module(obj)};\n"
@@ -616,6 +618,12 @@ def reg_init_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNod
     if container.branch_driver is None:
         # 没有分支但有复位的寄存器，需要生成新的branch
         # 此时一定有赋值表达式，将该值作为else分支表达式
+        if container.assign_list is None:
+            vir_container = container.gen_virtual_container(None)
+            container.assign_list = (vir_container,)
+            for sub_node in reg_list:
+                vir_container._node_list[sub_node.dependent_id] = sub_node.assign_list[0]
+
         container.branch_driver = BranchTree()
         container.branch_driver.add_child(rst_branch)
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)

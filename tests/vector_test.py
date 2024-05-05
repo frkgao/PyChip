@@ -74,6 +74,7 @@ class VecTest(Module):
         self.v1_err @= self.v_err[4:3] # pass
         self.v3_err @= self.v_err[self.i_0] # pass
         # self.w0_err @= self.v_err[self.i_1] fail
+        self.v_err @= ZERO
 
 
 if __name__ == "__main__":

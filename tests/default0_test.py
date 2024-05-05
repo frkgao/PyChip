@@ -153,7 +153,7 @@ class DefaultZeroTest(Module):
 
     def vector_slice_test(self):
         self.t_vs1 = vector(4,logic(3)).as_reg()
-        self.t_vs2 = vector(4,logic(3)).as_reg()
+        # self.t_vs2 = vector(4,logic(3)).as_reg()
 
         self.t_vs1[0] @= self.t_v0[0]
         self.t_vs1[2:1] @= self.t_v1

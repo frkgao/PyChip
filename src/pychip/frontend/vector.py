@@ -98,7 +98,7 @@ class Vector(Container):
     def __setitem__(self, key, value):
         if isinstance(key, int):
             self.__vec__[key] = value
-            self.__vec__[key].__node__.as_independent_cell()
+            # self.__vec__[key].__node__.as_independent_cell()
         elif isinstance(key, slice):
             """
             对应 v1[m:n] @= v2[m:n] 的场景

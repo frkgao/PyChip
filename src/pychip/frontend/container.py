@@ -167,7 +167,8 @@ class Container(BaseCell, metaclass=ContainerMeta):
         Convert the cell type of all the members into register WITHOUT reset pin
         """
         self.__convert_to_reg(False)
-        self.__node__.as_independent_cell()
+        if self.__node__.parent_container is not None:
+            self.__node__.as_independent_cell()
         return self
 
     def as_reg_init(self):
@@ -177,7 +178,8 @@ class Container(BaseCell, metaclass=ContainerMeta):
         The reset value will be set to zero, user could change the set value of each member individually
         """
         self.__convert_to_reg(True)
-        self.__node__.as_independent_cell()
+        if self.__node__.parent_container is not None:
+            self.__node__.as_independent_cell()
         return self
 
     def __iter__(self):

@@ -67,29 +67,27 @@ logic        [2:0]           v3_err_0;
 logic        [2:0]           v3_err_1;
 logic        [2:0]           w0_err;
 
+assign v_0_2 = i_2;
+assign v_0_3 = i_3;
 always_ff @(posedge clock ) begin
     v_0_0 <= i_0;
 end
 always_ff @(posedge clock ) begin
     v_0_1 <= i_1;
 end
-assign v_0_2 = i_2;
-assign v_0_3 = i_3;
 always_ff @(posedge clock ) begin
     v_1_0 <= v_0_3;
     v_1_1 <= v_0_2;
 end
 always_ff @(posedge clock ) begin
     v_2_0 <= i_2;
+    v_2_3 <= i_3;
 end
 always_ff @(posedge clock ) begin
     v_2_1 <= v_1_0;
 end
 always_ff @(posedge clock ) begin
     v_2_2 <= v_1_1;
-end
-always_ff @(posedge clock ) begin
-    v_2_3 <= i_3;
 end
 always_ff @(posedge clock ) begin
     v_3_0 <= v_0_1;
@@ -132,7 +130,7 @@ always_comb begin
             v_c_0_0_b = v_0_3;
         end
         default : begin
-            v_c_0_0_b = v_0_3;
+            v_c_0_0_b = 'x;
         end
     endcase
 end
@@ -151,7 +149,7 @@ always_comb begin
             v_c_0_0_c = v_2_3;
         end
         default : begin
-            v_c_0_0_c = v_2_3;
+            v_c_0_0_c = 'x;
         end
     endcase
 end
@@ -164,7 +162,7 @@ always_comb begin
             v_c_0_1_a = v_1_1;
         end
         default : begin
-            v_c_0_1_a = v_1_1;
+            v_c_0_1_a = 'x;
         end
     endcase
 end
@@ -183,7 +181,7 @@ always_comb begin
             v_c_0_1_b = vv_1_0_3;
         end
         default : begin
-            v_c_0_1_b = vv_1_0_3;
+            v_c_0_1_b = 'x;
         end
     endcase
 end
@@ -199,9 +197,27 @@ always_comb begin
             v_c_0_1_c = m_vec_2_2;
         end
         default : begin
-            v_c_0_1_c = m_vec_2_2;
+            v_c_0_1_c = 'x;
         end
     endcase
+end
+always_ff @(posedge clock ) begin
+    v_err_0_0 <= '0;
+    v_err_0_1 <= '0;
+    v_err_1_0 <= '0;
+    v_err_1_1 <= '0;
+    v_err_2_0 <= '0;
+    v_err_2_1 <= '0;
+    v_err_3_0 <= '0;
+    v_err_3_1 <= '0;
+    v_err_4_0 <= '0;
+    v_err_4_1 <= '0;
+    v_err_5_0 <= '0;
+    v_err_5_1 <= '0;
+    v_err_6_0 <= '0;
+    v_err_6_1 <= '0;
+    v_err_7_0 <= '0;
+    v_err_7_1 <= '0;
 end
 always_ff @(posedge clock ) begin
     v0_err_0 <= v_err_2_0;
@@ -248,8 +264,8 @@ always_ff @(posedge clock ) begin
             v3_err_1 <= v_err_7_1;
         end
         default : begin
-            v3_err_0 <= v_err_7_0;
-            v3_err_1 <= v_err_7_1;
+            v3_err_0 <= 'x;
+            v3_err_1 <= 'x;
         end
     endcase
 end
@@ -257,4 +273,4 @@ assign o_1 = (v_0_0 + v_1_1) + vv_1_0_1;
 
 
 endmodule
-//End VecTest
+//================= End Module [VecTest] =================//

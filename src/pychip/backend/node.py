@@ -13,7 +13,6 @@ from pychip.comm.comm import (
     USER_TEMP_CELL_NAME,
     USER_TEMP_MOD_NAME,
     clog2,
-    get_min_width,
     negative_singed_formatter,
     remove_brackets,
     singleton,
@@ -47,7 +46,7 @@ class WireNode(BaseNode):
         # 在模块中的全路径（包含自身名称）
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
-        self.dependent_id: int = 0  # container生成语句时使用
+        self.dependent_id: Optional[int] = 0  # container生成语句时使用
         self.container_idx = None
 
     @property
@@ -710,12 +709,89 @@ class OperatorNode(BaseNode):
         super().__init__()
         self._node_type = NodeType.operator
         self.op_type = op_type
-        # necessary information for
         self.op_info = None
 
-    """
-    组合逻辑
-    """
+    def width_gen(self) -> int:
+        """
+        位宽推断
+        """
+        if self.op_type in ("+", "-", "&", "|", "^"):
+            # 加减法的位宽和driver中最大位宽相同
+            return max(self.assign_list[0].width, self.assign_list[1].width)
+        elif self.op_type == "*":
+            return self.assign_list[0].width + self.assign_list[1].width
+        elif (
+            self.op_type == "/"
+            or self.op_type == ">>"
+            or self.op_type == "<<"
+            or self.op_type == ">>>"
+        ):
+            return self.assign_list[0].width
+        elif self.op_type == "%":
+            return self.assign_list[1].width
+        elif self.op_type in ("<", ">", "<=", ">=", "==", "!=", "&&", "||"):
+            return 1
+        elif self.op_type == "slice":
+            return abs(self.op_info[1] - self.op_info[2]) + 1
+        elif self.op_type == "slice_step":
+            return len(self.op_info[0])
+        elif self.op_type == "bus_mux" or self.op_type == "bit_mux":  # 使用cell索引
+            return self.op_info[1]
+        elif self.op_type == ",":
+            return sum([node.width for node in self.assign_list])
+        elif self.op_type == "repeat":
+            return self.op_info[0] * self.assign_list[0].width
+        elif self.op_type == "reduce":
+            if self.op_info == "~":
+                return self.assign_list[0].width
+            elif self.op_info in ("|", "&", "^", "!"):
+                return 1
+            else:  # + -
+                tmp_width = self.assign_list[0].width
+                if tmp_width > 0:
+                    return clog2(tmp_width)
+                else:
+                    return 0
+        elif self.op_type == "sign_op":
+            return self.assign_list[0].width
+        elif self.op_type == "vector_reduce":
+            return max(map(lambda x:x.width,self.assign_list))
+        else:
+            raise TypeError("Illegal operator in width gen")
+
+    def width_check(self, obj):
+        """
+        位宽检查
+        """
+
+        if self.op_info is None:
+            raise Exception("illegal operator found")
+
+        if self.op_type in ("&", "|", "^"):
+            if self.assign_list[0].width != self.assign_list[1].width:
+                WARNING(
+                    5,
+                    f"Widths of operands in {self.get_name_in_module(obj)} don't match,Please Check!",
+                )
+        elif self.op_type in ("slice", "slice_step", "bus_mux"):
+            if self.op_info[1] >= self.assign_list[0].width:
+                ERROR(
+                    17,
+                    f"Slice bit position bit [{self.op_info[1]}] in expression '{self.get_name_in_module(obj)}'"
+                    f" is out of range of [{self.assign_list[0].get_name_in_module(obj)}]"
+                    f" which only have {self.assign_list[0].width} bits.",
+                )
+            if self.op_info[2] < 0:
+                ERROR(
+                    18,
+                    f"Slice bit position in expression [{self.get_name_in_module(obj)}] is negative.",
+                )
+        elif self.op_type == "bit_mux" and (2 ** self.assign_list[1].width < self.assign_list[0].width):
+            WARNING(
+                6,
+                f"width of [{self.assign_list[1].get_name_in_module(obj)}] is {self.assign_list[1].width}, "
+                f"cannot index all elements of [{self.assign_list[0].get_name_in_module(obj)}]",
+            )
 
     def get_name_in_module(self, obj):
         """
@@ -727,8 +803,6 @@ class OperatorNode(BaseNode):
             return self.slice_op_gen(obj)
         elif self.op_type == "slice_step":
             return self.slice_step_gen(obj)
-        elif self.op_type == "mon_op":
-            return self.mon_op_gen(obj)
         elif self.op_type == "bus_mux":
             return self.bus_mux_gen(obj)
         elif self.op_type == "bit_mux":
@@ -759,25 +833,6 @@ class OperatorNode(BaseNode):
                 tmp_list.append(" ")
 
         return "".join(tmp_list)
-
-    def mon_op_gen(self, obj):
-        """
-        单目运算生成,
-        op_info[0] 标识cell和int的位置
-        op_info[1] 操作符字符串
-        op_info[2] 操作数, 应该为int
-        """
-        if len(self.assign_list) == 1:
-            cell_name = self.assign_list[0].get_name_in_module(obj)
-
-            if self.op_info[0]:
-                return f"({self.op_info[2]} {self.op_info[1]} {cell_name})"
-            else:
-                return f"({cell_name} {self.op_info[1]} {self.op_info[2]})"
-
-        else:
-            ADD_ERROR(2, self.op_info[1], self, obj)
-            return ""
 
     def slice_op_gen(self, obj) -> str:
         """
@@ -892,102 +947,6 @@ class OperatorNode(BaseNode):
             tmp_list.append(f" {self.op_info}")
         tmp_list[-1] = ")"
         return "".join(tmp_list)
-
-    """
-    # 位宽推断和检查
-    """
-
-    def width_gen(self) -> int:
-        """
-        位宽推断
-        """
-        if self.op_type in ("+", "-", "&", "|", "^"):
-            # 加减法的位宽和driver中最大位宽相同
-            return max(self.assign_list[0].width, self.assign_list[1].width)
-        elif self.op_type == "*":
-            return self.assign_list[0].width + self.assign_list[1].width
-        elif (
-            self.op_type == "/"
-            or self.op_type == ">>"
-            or self.op_type == "<<"
-            or self.op_type == ">>>"
-        ):
-            return self.assign_list[0].width
-        elif self.op_type == "%":
-            return self.assign_list[1].width
-        elif self.op_type in ("<", ">", "<=", ">=", "==", "!=", "&&", "||"):
-            return 1
-        elif self.op_type == "slice":
-            return abs(self.op_info[1] - self.op_info[2]) + 1
-        elif self.op_type == "slice_step":
-            return len(self.op_info[0])
-        elif self.op_type == "bus_mux" or self.op_type == "bit_mux":  # 使用cell索引
-            return self.op_info[1]
-        elif self.op_type == "mon_op":
-            tmp_num = self.op_info[2]
-            if self.op_info[1] in ("+", "-"):
-                return max(self.assign_list[0].width, get_min_width(tmp_num, tmp_num < 0))
-            elif self.op_info[1] == "*":
-                return self.assign_list[0].width + get_min_width(tmp_num, tmp_num < 0)
-            elif self.op_info[1] in ("/", ">>", "<<", ">>>"):
-                return self.assign_list[0].width
-            elif self.op_info[1] == "%":
-                return get_min_width(tmp_num, tmp_num < 0)
-        elif self.op_type == ",":
-            return sum([node.width for node in self.assign_list])
-        elif self.op_type == "repeat":
-            return self.op_info[0] * self.assign_list[0].width
-        elif self.op_type == "reduce":
-            if self.op_info == "~":
-                return self.assign_list[0].width
-            elif self.op_info in ("|", "&", "^", "!"):
-                return 1
-            else:  # + -
-                tmp_width = self.assign_list[0].width
-                if tmp_width > 0:
-                    return clog2(tmp_width)
-                else:
-                    return 0
-        elif self.op_type == "sign_op":
-            return self.assign_list[0].width
-        elif self.op_type == "vector_reduce":
-            return max(map(lambda x:x.width,self.assign_list))
-        else:
-            raise TypeError("Illegal operator in width gen")
-
-    def width_check(self, obj):
-        """
-        位宽检查
-        """
-
-        if self.op_info is None:
-            raise Exception("illegal operator found")
-
-        if self.op_type in ("&", "|", "^"):
-            if self.assign_list[0].width != self.assign_list[1].width:
-                WARNING(
-                    5,
-                    f"Widths of operands in {self.get_name_in_module(obj)} don't match,Please Check!",
-                )
-        elif self.op_type in ("slice", "slice_step", "bus_mux"):
-            if self.op_info[1] >= self.assign_list[0].width:
-                ERROR(
-                    17,
-                    f"Slice bit position bit [{self.op_info[1]}] in expression '{self.get_name_in_module(obj)}'"
-                    f" is out of range of [{self.assign_list[0].get_name_in_module(obj)}]"
-                    f" which only have {self.assign_list[0].width} bits.",
-                )
-            if self.op_info[2] < 0:
-                ERROR(
-                    18,
-                    f"Slice bit position in expression [{self.get_name_in_module(obj)}] is negative.",
-                )
-        elif self.op_type == "bit_mux" and (2 ** self.assign_list[1].width < self.assign_list[0].width):
-            WARNING(
-                6,
-                f"width of [{self.assign_list[1].get_name_in_module(obj)}] is {self.assign_list[1].width}, "
-                f"cannot index all elements of [{self.assign_list[0].get_name_in_module(obj)}]",
-            )
 
     def width_check_start(self, obj):
         if self.width_check_done:

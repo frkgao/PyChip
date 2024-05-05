@@ -7,7 +7,6 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 # file name: fir.py
 #######################
 
-from random import randint
 from pychip import *
 
 class FIR(Module):
