@@ -131,7 +131,7 @@ def module_begin(module: Obj) -> List:
         wr_list.extend(io_declare(node))
 
     if len(module.io_list) > 0:
-        wr_list[-1] = "\n"
+        wr_list[-1] = " " + wr_list[-1][1:]
 
     wr_list.append(");\n\n")
 
@@ -213,8 +213,8 @@ def io_declare(node: WireNode):
     width_str = f" [{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
     return (
-        f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module()}",
-        ",\n",
+        f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module():<16}",
+        f", //{node.get_type_str()}\n",
     )
 
 
@@ -232,13 +232,13 @@ def signal_declare(obj: Obj, node: WireNode, is_io:bool=False) -> Iterable[str]:
 
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
-    return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj)};\n",)
+    return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj):<16}; // {node.get_type_str()}\n",)
 
 
 def memory_declare(node: WireNode):
     cell_name = node.get_full_name_in_module()
     width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
-    return (f"logic {width_str:<15}{cell_name} [{node.mem_depth}];\n",)
+    return (f"logic {width_str:<15}{cell_name} [{node.mem_depth}]; // memory\n",)
 
 
 def io_declare_in_upper_module(obj: Obj, node: WireNode) -> str:

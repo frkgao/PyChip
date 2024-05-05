@@ -88,6 +88,9 @@ class BaseNode:
     def is_reg(self) -> bool:
         return self._node_type == NodeType.reg
 
+    def is_reg_init(self) -> bool:
+        return False
+
     def is_memory(self) -> bool:
         return self._node_type == NodeType.memory
 
@@ -134,6 +137,14 @@ class BaseNode:
 
     def width_check_start(self, obj):
         pass
+
+    def get_type_str(self) -> str:
+        if self.is_wire():
+            return "wire"
+        elif self.is_reg_init():
+            return "reg_init"
+        else:
+            return "reg"
 
 
 class BranchTree(Tree):

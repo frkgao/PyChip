@@ -93,6 +93,9 @@ class BaseCell:
     def __len__(self):
         return 0
 
+    def is_container(self) -> bool:
+        return self.__node__.is_container()
+
 
 def op_comm(self, other, op: str):
     tmp_op_cell = Cell(OperatorNode(op))

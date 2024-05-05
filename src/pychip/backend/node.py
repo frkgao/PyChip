@@ -352,6 +352,8 @@ class RegNode(WireNode):
         self.reset_value = reset_node
         self.reset_value.assign_list = (self,)
 
+    def is_reg_init(self) -> bool:
+        return self.reset_flag
 
 class ContainerNode(RegNode):
     __slots__ = (
