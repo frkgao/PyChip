@@ -300,6 +300,9 @@ def branch_expression_gen(
     assign_type: str,
     indent_idx: int,
 ):
+    if driver_node is None:
+        ERROR(0,f"{obj.get_full_path_str()}, Cannot find driver for {load_node.get_full_name_in_module()}")
+        return ""
     r_value = remove_brackets(driver_node.get_name_in_module(obj))
     l_value = load_node.get_name_in_module(obj)
     return f"{' ' * PRINT_TAG_NUM * indent_idx}{l_value}{assign_type}{r_value};\n"
@@ -457,7 +460,8 @@ def reg_expression_gen(obj: Obj, node: RegNode):
             node.branch_driver.add_default_branch(node.assign_list[0])
             node.branch_driver.leaf_node_list.append(node.assign_list[0])
         else:
-            raise ValueError("Error! Cannot append new default value to a branch which already has an Else branch")
+            ERROR(78, f"Error! Module: {obj.full_path_in_design}, signal: {node.get_full_name_in_module()}, \
+Cannot append new default value to a branch which already has an Else branch")
     if node.reset_flag:
         rst_branch = get_reset_branch(obj, node)
         if node.branch_driver is None:
@@ -553,9 +557,12 @@ def wire_group_gen(obj: Obj, container: ContainerNode, wire_list: List[WireNode]
         branch_expression = []
         for node in wire_list:
             node.width_check_start(obj)
-            branch_expression.append(
-                f"assign {node.get_name_in_module(obj)} = {node.assign_list[0].get_name_in_module(obj)};\n"
-            )
+            if node.assign_list is not None:
+                branch_expression.append(
+                    f"assign {node.get_name_in_module(obj)} = {node.assign_list[0].get_name_in_module(obj)};\n"
+                )
+            else:
+                return ()
         return branch_expression
     else:
         # 存在分支语句
@@ -596,10 +603,17 @@ Cannot find any driver for container {container.get_full_name_in_module()}")
         branch_expression = [f"always_ff @{get_active_list(obj,container)} begin\n"]
         if container.assign_list is not None:
             # 存在默认分支
-            for node in reg_list:
-                node.width_check_start(obj)
-                branch_expression.append(
-                    f"    {node.get_name_in_module(obj)} <= {node.assign_list[0].get_name_in_module(obj)};\n"
+            if not container.branch_driver.have_default_branch:
+                assign_branch = BranchTree()
+                assign_branch.branch_name = "else"
+                assign_branch.expression = container.assign_list[0]
+                container.branch_driver.add_child(assign_branch)
+                container.branch_driver.leaf_node_list.append(container.assign_list[0])
+            else:
+                ERROR(
+                    20,
+                    f"cannot assign value to the register\
+[{container.get_full_name_in_module()}] who already have default branch",
                 )
         branch_expression.extend(group_condition_branch_gen(obj,
                                                             container,
@@ -622,7 +636,11 @@ def reg_init_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNod
             vir_container = container.gen_virtual_container(None)
             container.assign_list = (vir_container,)
             for sub_node in reg_list:
-                vir_container._node_list[sub_node.dependent_id] = sub_node.assign_list[0]
+                if (node_driver := sub_node.assign_list) is None:
+                    ERROR(0,f"{obj.get_full_path_str()}, Cannot find driver for {sub_node.get_full_name_in_module()}")
+                    return ()
+                else:
+                    vir_container._node_list[sub_node.dependent_id] = node_driver[0]
 
         container.branch_driver = BranchTree()
         container.branch_driver.add_child(rst_branch)

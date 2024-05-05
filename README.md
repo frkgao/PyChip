@@ -80,22 +80,22 @@ python /PATH_TO/fir.py
 
 ```verilog
 module FIR(
-    input  logic                    clock,
-    input  logic                    reset_n,
-    input  logic         [11:0]     data_in,
-    output logic         [23:0]     data_out
+    input  logic                    clock           , //wire
+    input  logic                    reset_n         , //wire
+    input  logic         [11:0]     data_in         , //wire
+    output logic         [23:0]     data_out          //wire
 );
 
-logic        [11:0]          z_vec_0;
-logic        [11:0]          z_vec_1;
-logic        [11:0]          z_vec_2;
-logic        [11:0]          z_vec_3;
-logic        [11:0]          z_vec_4;
-logic        [23:0]          m_vec_0;
-logic        [23:0]          m_vec_1;
-logic        [23:0]          m_vec_2;
-logic        [23:0]          m_vec_3;
-logic        [23:0]          m_vec_4;
+logic        [11:0]          z_vec_0         ; // reg_init
+logic        [11:0]          z_vec_1         ; // reg_init
+logic        [11:0]          z_vec_2         ; // reg_init
+logic        [11:0]          z_vec_3         ; // reg_init
+logic        [11:0]          z_vec_4         ; // reg_init
+logic        [23:0]          m_vec_0         ; // wire
+logic        [23:0]          m_vec_1         ; // wire
+logic        [23:0]          m_vec_2         ; // wire
+logic        [23:0]          m_vec_3         ; // wire
+logic        [23:0]          m_vec_4         ; // wire
 
 always_ff @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin

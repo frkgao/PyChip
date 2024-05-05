@@ -269,6 +269,15 @@ class WireNode(BaseNode):
                 driver.loaders.append(branch_tree)
         self.as_independent_cell()
 
+    def assign_clear(self):
+        self.dependent_id = 0
+        self.assign_list = None
+        self.branch_driver = None
+
+    def assign_branch_clear(self):
+        self.dependent_id = 0
+        self.branch_driver = None
+
     def concise_input_declare(self,obj) -> bool:
         """
         对于子模块的input和inout来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
@@ -557,6 +566,7 @@ class ContainerNode(RegNode):
         return True
 
     def assign_proc(self,other_node:BaseNode):
+        self.assign_clear()
         if isinstance(other_node,ContainerNode):
             if not self.assign_check(other_node):
                 raise Exception("Container Assignment Error, found mismatch in members of two containers")
@@ -574,6 +584,7 @@ class ContainerNode(RegNode):
         self.as_independent_cell()
 
     def assign_branch_proc(self, branch_tree: BranchRoot):
+        self.assign_branch_clear()
         if self.branch_assign_check(branch_tree):
             if not self.independent_flag:
                 # 清空所有叶子节点的driver
@@ -591,6 +602,21 @@ class ContainerNode(RegNode):
                 else:
                     raise Exception("AssignError! Cannot assign new branch to a cell with old full branch")
             self.as_independent_cell()
+
+    def assign_clear(self):
+        for node in self._node_list:
+            if node.is_container():
+                node.dependent_id = 0
+                node.assign_list = None
+                node.branch_driver = None
+            node.assign_clear()
+
+    def assign_branch_clear(self):
+        for node in self._node_list:
+            if node.is_container():
+                node.dependent_id = 0
+                node.branch_driver = None
+            node.assign_branch_clear()
 
     def gen_virtual_container(self,node):
         new_container = ContainerNode()
