@@ -1,39 +1,39 @@
 module AssignTest(
-    input  logic                    clock           , //wire
-    input  logic                    reset_n         , //wire
-    input  logic                    sel             , //wire
-    input  logic                    sel2            , //wire
-    input  logic         [7:0]      data1_i         , //wire
-    input  logic         [7:0]      data2_i         , //wire
-    input  logic         [7:0]      data3_i         , //wire
-    input  logic         [7:0]      my_data_i_i     , //wire
-    input  logic         [7:0]      my_data_i_q     , //wire
-    input  logic                    my_data_bd1_i_vld, //wire
-    input  logic         [7:0]      my_data_bd1_i_data_i, //wire
-    input  logic         [7:0]      my_data_bd1_i_data_q, //wire
-    input  logic                    my_data_bd2_i_vld, //wire
-    input  logic         [7:0]      my_data_bd2_i_data_i, //wire
-    input  logic         [7:0]      my_data_bd2_i_data_q  //wire
+    input  logic                    clock                   , //wire       * clock
+    input  logic                    reset_n                 , //wire       * reset_n
+    input  logic                    sel                     , //wire       * sel
+    input  logic                    sel2                    , //wire       * sel2
+    input  logic         [7:0]      data1_i                 , //wire       * data1_i
+    input  logic         [7:0]      data2_i                 , //wire       * data2_i
+    input  logic         [7:0]      data3_i                 , //wire       * data3_i
+    input  logic         [7:0]      my_data_i_i             , //wire       * my_data_i.i
+    input  logic         [7:0]      my_data_i_q             , //wire       * my_data_i.q
+    input  logic                    my_data_bd1_i_vld       , //wire       * my_data_bd1_i.vld
+    input  logic         [7:0]      my_data_bd1_i_data_i    , //wire       * my_data_bd1_i.data.i
+    input  logic         [7:0]      my_data_bd1_i_data_q    , //wire       * my_data_bd1_i.data.q
+    input  logic                    my_data_bd2_i_vld       , //wire       * my_data_bd2_i.vld
+    input  logic         [7:0]      my_data_bd2_i_data_i    , //wire       * my_data_bd2_i.data.i
+    input  logic         [7:0]      my_data_bd2_i_data_q      //wire       * my_data_bd2_i.data.q
 );
 
-logic        [7:0]           wire_data       ; // wire
-logic        [7:0]           reg_data        ; // reg
-logic        [7:0]           reg_init_data   ; // reg_init
-logic                        wire_bundle1_vld; // wire
-logic        [7:0]           wire_bundle1_data_i; // wire
-logic        [7:0]           wire_bundle1_data_q; // wire
-logic                        wire_bundle2_vld; // wire
-logic        [7:0]           wire_bundle2_data_i; // wire
-logic        [7:0]           wire_bundle2_data_q; // wire
-logic                        wire_bundle3_vld; // wire
-logic        [7:0]           wire_bundle3_data_i; // wire
-logic        [7:0]           wire_bundle3_data_q; // wire
-logic                        reg_bundle1_vld ; // reg
-logic        [7:0]           reg_bundle1_data_i; // reg
-logic        [7:0]           reg_bundle1_data_q; // reg
-logic                        reg_init_bundle1_vld; // reg_init
-logic        [7:0]           reg_init_bundle1_data_i; // reg_init
-logic        [7:0]           reg_init_bundle1_data_q; // reg_init
+logic        [7:0]           wire_data               ; // wire       * wire_data
+logic        [7:0]           reg_data                ; // reg        * reg_data
+logic        [7:0]           reg_init_data           ; // reg_init   * reg_init_data
+logic                        wire_bundle1_vld        ; // wire       * wire_bundle1.vld
+logic        [7:0]           wire_bundle1_data_i     ; // wire       * wire_bundle1.data.i
+logic        [7:0]           wire_bundle1_data_q     ; // wire       * wire_bundle1.data.q
+logic                        wire_bundle2_vld        ; // wire       * wire_bundle2.vld
+logic        [7:0]           wire_bundle2_data_i     ; // wire       * wire_bundle2.data.i
+logic        [7:0]           wire_bundle2_data_q     ; // wire       * wire_bundle2.data.q
+logic                        wire_bundle3_vld        ; // wire       * wire_bundle3.vld
+logic        [7:0]           wire_bundle3_data_i     ; // wire       * wire_bundle3.data.i
+logic        [7:0]           wire_bundle3_data_q     ; // wire       * wire_bundle3.data.q
+logic                        reg_bundle1_vld         ; // reg        * reg_bundle1.vld
+logic        [7:0]           reg_bundle1_data_i      ; // reg        * reg_bundle1.data.i
+logic        [7:0]           reg_bundle1_data_q      ; // reg        * reg_bundle1.data.q
+logic                        reg_init_bundle1_vld    ; // reg_init   * reg_init_bundle1.vld
+logic        [7:0]           reg_init_bundle1_data_i ; // reg_init   * reg_init_bundle1.data.i
+logic        [7:0]           reg_init_bundle1_data_q ; // reg_init   * reg_init_bundle1.data.q
 
 always_comb begin
     wire_data = data1_i;

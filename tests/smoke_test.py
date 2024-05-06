@@ -86,7 +86,7 @@ class ALU(Module):
                         ).Elif(self.i_op == Hex(0xffff))(
                             self.iq_a_i
                         ).Else(
-                            self.iq_b_i
+                            ZERO
                         )
 
         self.iq_comb1_o.data_vld @= self.i_op == Bin(1)
@@ -105,10 +105,7 @@ class ALU(Module):
                             self.iq_b_i
                         ).Elif(self.i_op == Bin(7))(
                             self.iq_a_i
-                        ).Else(
-                            ZERO
                         )
-
         self.iq_comb2_o.data_vld @= self.i_op == Bin(3)
         # self.iq_comb2_o.data @= self.iq_a_i
         self.iq_comb2_o.data @= If(self.i_op <= Bin(1))(

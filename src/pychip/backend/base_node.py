@@ -94,6 +94,9 @@ class BaseNode:
     def is_memory(self) -> bool:
         return self._node_type == NodeType.memory
 
+    def is_vector(self) -> bool:
+        return False
+
     def is_input(self) -> bool:
         return False
 

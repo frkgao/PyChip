@@ -1,33 +1,33 @@
 module ALU(
-    input  logic                    clock           , //wire
-    input  logic                    reset_n         , //wire
-    input  logic         [31:0]     i_a             , //wire
-    input  logic         [31:0]     i_b             , //wire
-    input  logic         [9:0]      i_op            , //wire
-    output logic signed  [31:0]     o_data          , //reg_init
-    input  logic         [15:0]     iq_a_i_data_i   , //wire
-    input  logic         [15:0]     iq_a_i_data_q   , //wire
-    input  logic         [15:0]     iq_b_i_data_i   , //wire
-    input  logic         [15:0]     iq_b_i_data_q   , //wire
-    output logic         [15:0]     iq_comb0_o_data_i, //wire
-    output logic         [15:0]     iq_comb0_o_data_q, //wire
-    output logic         [15:0]     iq_comb1_o_data_data_i, //wire
-    output logic         [15:0]     iq_comb1_o_data_data_q, //wire
-    output logic                    iq_comb1_o_data_vld, //wire
-    output logic         [15:0]     iq_comb2_o_data_data_i, //reg_init
-    output logic         [15:0]     iq_comb2_o_data_data_q, //reg_init
-    output logic                    iq_comb2_o_data_vld  //reg_init
+    input  logic                    clock                   , //wire       * clock
+    input  logic                    reset_n                 , //wire       * reset_n
+    input  logic         [31:0]     i_a                     , //wire       * i_a
+    input  logic         [31:0]     i_b                     , //wire       * i_b
+    input  logic         [9:0]      i_op                    , //wire       * i_op
+    output logic signed  [31:0]     o_data                  , //reg_init   * o_data
+    input  logic         [15:0]     iq_a_i_data_i           , //wire       * iq_a_i.data_i
+    input  logic         [15:0]     iq_a_i_data_q           , //wire       * iq_a_i.data_q
+    input  logic         [15:0]     iq_b_i_data_i           , //wire       * iq_b_i.data_i
+    input  logic         [15:0]     iq_b_i_data_q           , //wire       * iq_b_i.data_q
+    output logic         [15:0]     iq_comb0_o_data_i       , //wire       * iq_comb0_o.data_i
+    output logic         [15:0]     iq_comb0_o_data_q       , //wire       * iq_comb0_o.data_q
+    output logic         [15:0]     iq_comb1_o_data_data_i  , //wire       * iq_comb1_o.data.data_i
+    output logic         [15:0]     iq_comb1_o_data_data_q  , //wire       * iq_comb1_o.data.data_q
+    output logic                    iq_comb1_o_data_vld     , //wire       * iq_comb1_o.data_vld
+    output logic         [15:0]     iq_comb2_o_data_data_i  , //reg_init   * iq_comb2_o.data.data_i
+    output logic         [15:0]     iq_comb2_o_data_data_q  , //reg_init   * iq_comb2_o.data.data_q
+    output logic                    iq_comb2_o_data_vld       //reg_init   * iq_comb2_o.data_vld
 );
 
-logic        [3:0]           num1            ; // reg_init
-logic        [1:0]           num2            ; // reg
-logic                        any1            ; // wire
-logic        [31:0]          adder_i_c       ; // wire
-logic        [31:0]          adder_o_sum     ; // wire
-logic        [15:0]          adder_2_i_a     ; // wire
-logic        [15:0]          adder_2_i_b     ; // wire
-logic        [15:0]          adder_2_i_c     ; // wire
-logic        [15:0]          adder_2_o_sum   ; // wire
+logic        [3:0]           num1                    ; // reg_init   * num1
+logic        [1:0]           num2                    ; // reg        * num2
+logic                        any1                    ; // wire       * any1
+logic        [31:0]          adder_i_c               ; // wire       * i_c
+logic        [31:0]          adder_o_sum             ; // wire       * o_sum
+logic        [15:0]          adder_2_i_a             ; // wire       * i_a
+logic        [15:0]          adder_2_i_b             ; // wire       * i_b
+logic        [15:0]          adder_2_i_c             ; // wire       * i_c
+logic        [15:0]          adder_2_o_sum           ; // wire       * o_sum
 
 always_ff @(posedge clock or posedge reset_n) begin
     if (reset_n == 1'b1) begin
@@ -166,14 +166,12 @@ always_comb begin
         iq_comb0_o_data_q = iq_a_i_data_q;
     end
     else begin
-        iq_comb0_o_data_i = iq_b_i_data_i;
-        iq_comb0_o_data_q = iq_b_i_data_q;
+        iq_comb0_o_data_i = '0;
+        iq_comb0_o_data_q = '0;
     end
 end
 assign iq_comb1_o_data_vld = (i_op == 10'b1);
 always_ff @(posedge clock ) begin
-    iq_comb1_o_data_data_i <= iq_a_i_data_i;
-    iq_comb1_o_data_data_q <= iq_a_i_data_q;
     if (i_op <= 10'b1) begin
         iq_comb1_o_data_data_i <= iq_a_i_data_i;
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
@@ -203,8 +201,8 @@ always_ff @(posedge clock ) begin
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
     end
     else begin
-        iq_comb1_o_data_data_i <= '0;
-        iq_comb1_o_data_data_q <= '0;
+        iq_comb1_o_data_data_i <= iq_a_i_data_i;
+        iq_comb1_o_data_data_q <= iq_a_i_data_q;
     end
 end
 always_ff @(posedge clock or negedge reset_n) begin

@@ -127,6 +127,14 @@ class WireNode(BaseNode):
         else:
             return self.full_path_in_module
 
+    def get_original_name(self) -> str:
+        if self.parent_container is None:
+            return self.cell_name
+        elif self.parent_container.is_vector():
+            return f"{self.parent_container.get_original_name()}[{self.cell_name}]"
+        else:
+            return f"{self.parent_container.get_original_name()}.{self.cell_name}"
+
     def get_name_in_upper_module(self) -> str:
         return self.get_parent_module().obj_name + "_" + self.get_full_name_in_module()
 
@@ -588,9 +596,7 @@ class ContainerNode(RegNode):
         if self.branch_assign_check(branch_tree):
             if not self.independent_flag:
                 # 清空所有叶子节点的driver
-                for node in self.node_list:
-                    node.assign_list = None
-                    node.branch_driver = None
+                self.assign_clear()
 
             if (curr_branch := self.branch_driver) is None:
                 self.branch_driver = branch_tree
@@ -708,6 +714,10 @@ class InterfaceNode(ContainerNode):
 
 
 class VectorNode(ContainerNode):
+
+    def is_vector(self) -> bool:
+        return True
+
     def assign_check(self,other_node:"ContainerNode") -> bool:
         """
             Vector assignment check

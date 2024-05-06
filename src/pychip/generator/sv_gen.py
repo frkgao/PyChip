@@ -213,8 +213,8 @@ def io_declare(node: WireNode):
     width_str = f" [{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
     return (
-        f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module():<16}",
-        f", //{node.get_type_str()}\n",
+        f"    {io_str:<7}logic {sign_str} {width_str:<12}{node.get_full_name_in_module():<24}",
+        f", //{node.get_type_str():<10} * {node.get_original_name()}\n",
     )
 
 
@@ -232,7 +232,8 @@ def signal_declare(obj: Obj, node: WireNode, is_io:bool=False) -> Iterable[str]:
 
     width_str = f"[{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
-    return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj):<16}; // {node.get_type_str()}\n",)
+    return (f"logic {sign_str} {width_str:<16}{node.get_name_in_module(obj):<24}; \
+// {node.get_type_str():<10} * {node.get_original_name()}\n",)
 
 
 def memory_declare(node: WireNode):
