@@ -30,11 +30,11 @@ class CaseTree(BranchTree):
 
 
 class IsTree(BranchTree):
-    def __init__(self, cond_node:Optional[BaseNode]) -> None:
+    def __init__(self, cond_node: Optional[BaseNode]) -> None:
         super().__init__()
         if cond_node is None:
             self.condition = None
-        elif (cond_node.is_number() or not cond_node.is_operator()):
+        elif cond_node.is_number() or not cond_node.is_operator():
             self.condition = cond_node
         else:
             raise TypeError("Case list must be Num or RealCell")
@@ -69,7 +69,7 @@ class IsTree(BranchTree):
 class BranchRoot(BranchTree):
     @property
     def have_default_branch(self):
-        if isinstance(self.first_child,CaseTree) :
+        if isinstance(self.first_child, CaseTree):
             return self.last_child.last_child.is_default
         elif isinstance(self.last_child, BranchTree):
             return self.last_child.branch_name == "else"
@@ -78,7 +78,7 @@ class BranchRoot(BranchTree):
         self.add_new_branch(default)
 
     def add_new_branch(self, new_branch):
-        if isinstance(self.first_child,CaseTree) :
+        if isinstance(self.first_child, CaseTree):
             new_default = IsTree(None)
             if isinstance(new_branch, BranchTree):
                 new_default.add_child(new_branch)
@@ -96,7 +96,7 @@ class BranchRoot(BranchTree):
                 self.add_child(new_node)
 
     def insert_node_to_head(self, node):
-        if isinstance(self.first_child,CaseTree) :
+        if isinstance(self.first_child, CaseTree):
             new_branch = BranchTree()
             new_branch.branch_name = "else"
             new_branch.add_child(self.first_child)

@@ -1,102 +1,102 @@
 module DefaultZeroTest(
-    input  logic                    clock                   , //wire       * clock
-    input  logic                    reset_n                 , //wire       * reset_n
-    input  logic                    i_1                     , //wire       * i_1
-    input  logic         [1:0]      i_2                     , //wire       * i_2
-    input  logic         [2:0]      i_3                     , //wire       * i_3
-    input  logic         [3:0]      i_4                     , //wire       * i_4
-    input  logic         [4:0]      i_5                     , //wire       * i_5
-    input  logic         [2:0]      sel                     , //wire       * sel
-    output logic                    o1                      , //wire       * o1
-    output logic         [1:0]      o2                      , //wire       * o2
-    output logic         [2:0]      o3                      , //wire       * o3
-    output logic         [3:0]      o4                        //wire       * o4
+    input  logic                    clock                   , //Wire     * clock
+    input  logic                    reset_n                 , //Wire     * reset_n
+    input  logic                    i_1                     , //Wire     * i_1
+    input  logic         [1:0]      i_2                     , //Wire     * i_2
+    input  logic         [2:0]      i_3                     , //Wire     * i_3
+    input  logic         [3:0]      i_4                     , //Wire     * i_4
+    input  logic         [4:0]      i_5                     , //Wire     * i_5
+    input  logic         [2:0]      sel                     , //Wire     * sel
+    output logic                    o1                      , //Wire     * o1
+    output logic         [1:0]      o2                      , //Wire     * o2
+    output logic         [2:0]      o3                      , //Wire     * o3
+    output logic         [3:0]      o4                        //Wire     * o4
 );
 
-logic                        t_w1                    ; // wire       * t_w1
-logic        [1:0]           t_w2                    ; // wire       * t_w2
-logic        [2:0]           t_w3                    ; // wire       * t_w3
-logic                        t_w_any                 ; // wire       * t_w_any
-logic                        t_c1_a                  ; // wire       * t_c1.a
-logic        [1:0]           t_c1_b                  ; // wire       * t_c1.b
-logic        [2:0]           t_c1_c                  ; // wire       * t_c1.c
-logic        [3:0]           t_c1_d                  ; // wire       * t_c1.d
-logic                        t_c2_a                  ; // wire       * t_c2.a
-logic        [1:0]           t_c2_b                  ; // wire       * t_c2.b
-logic        [2:0]           t_c2_c                  ; // wire       * t_c2.c
-logic        [3:0]           t_c2_d                  ; // wire       * t_c2.d
-logic                        t_c3_a                  ; // wire       * t_c3.a
-logic        [1:0]           t_c3_b                  ; // wire       * t_c3.b
-logic        [2:0]           t_c3_c                  ; // wire       * t_c3.c
-logic        [4:0]           t_c3_d                  ; // wire       * t_c3.d
-logic        [2:0]           t_v0_0                  ; // wire       * t_v0[0]
-logic        [2:0]           t_v0_1                  ; // wire       * t_v0[1]
-logic        [2:0]           t_v1_0                  ; // reg        * t_v1[0]
-logic        [2:0]           t_v1_1                  ; // reg        * t_v1[1]
-logic        [4:0]           t_v2_0                  ; // reg_init   * t_v2[0]
-logic        [4:0]           t_v2_1                  ; // reg_init   * t_v2[1]
-logic        [4:0]           t_v2_2                  ; // reg_init   * t_v2[2]
-logic        [2:0]           t_v3_0                  ; // wire       * t_v3[0]
-logic        [2:0]           t_v3_1                  ; // wire       * t_v3[1]
-logic        [2:0]           t_v4_0                  ; // reg        * t_v4[0]
-logic        [2:0]           t_v4_1                  ; // reg        * t_v4[1]
-logic        [2:0]           t_v4_2                  ; // reg        * t_v4[2]
-logic        [2:0]           t_v4_3                  ; // reg        * t_v4[3]
-logic        [4:0]           t_v5_0                  ; // reg_init   * t_v5[0]
-logic        [4:0]           t_v5_1                  ; // reg_init   * t_v5[1]
-logic        [4:0]           t_v5_2                  ; // reg_init   * t_v5[2]
-logic                        t_vc1_0_a               ; // wire       * t_vc1[0].a
-logic        [1:0]           t_vc1_0_b               ; // wire       * t_vc1[0].b
-logic        [2:0]           t_vc1_0_c               ; // wire       * t_vc1[0].c
-logic        [3:0]           t_vc1_0_d               ; // wire       * t_vc1[0].d
-logic                        t_vc1_1_a               ; // wire       * t_vc1[1].a
-logic        [1:0]           t_vc1_1_b               ; // wire       * t_vc1[1].b
-logic        [2:0]           t_vc1_1_c               ; // wire       * t_vc1[1].c
-logic        [3:0]           t_vc1_1_d               ; // wire       * t_vc1[1].d
-logic                        t_vc1_2_a               ; // wire       * t_vc1[2].a
-logic        [1:0]           t_vc1_2_b               ; // wire       * t_vc1[2].b
-logic        [2:0]           t_vc1_2_c               ; // wire       * t_vc1[2].c
-logic        [3:0]           t_vc1_2_d               ; // wire       * t_vc1[2].d
-logic                        t_vc2_0_a               ; // wire       * t_vc2[0].a
-logic        [1:0]           t_vc2_0_b               ; // wire       * t_vc2[0].b
-logic        [2:0]           t_vc2_0_c               ; // wire       * t_vc2[0].c
-logic        [3:0]           t_vc2_0_d               ; // wire       * t_vc2[0].d
-logic                        t_vc2_1_a               ; // wire       * t_vc2[1].a
-logic        [1:0]           t_vc2_1_b               ; // wire       * t_vc2[1].b
-logic        [2:0]           t_vc2_1_c               ; // wire       * t_vc2[1].c
-logic        [3:0]           t_vc2_1_d               ; // wire       * t_vc2[1].d
-logic                        t_vc2_2_a               ; // wire       * t_vc2[2].a
-logic        [1:0]           t_vc2_2_b               ; // wire       * t_vc2[2].b
-logic        [2:0]           t_vc2_2_c               ; // wire       * t_vc2[2].c
-logic        [3:0]           t_vc2_2_d               ; // wire       * t_vc2[2].d
-logic                        t_vv1_0_0               ; // wire       * t_vv1[0][0]
-logic                        t_vv1_0_1               ; // wire       * t_vv1[0][1]
-logic                        t_vv1_0_2               ; // wire       * t_vv1[0][2]
-logic                        t_vv1_0_3               ; // wire       * t_vv1[0][3]
-logic                        t_vv1_1_0               ; // wire       * t_vv1[1][0]
-logic                        t_vv1_1_1               ; // wire       * t_vv1[1][1]
-logic                        t_vv1_1_2               ; // wire       * t_vv1[1][2]
-logic                        t_vv1_1_3               ; // wire       * t_vv1[1][3]
-logic                        t_vv2_0_0               ; // wire       * t_vv2[0][0]
-logic                        t_vv2_0_1               ; // wire       * t_vv2[0][1]
-logic                        t_vv2_0_2               ; // wire       * t_vv2[0][2]
-logic                        t_vv2_0_3               ; // wire       * t_vv2[0][3]
-logic                        t_vv2_1_0               ; // wire       * t_vv2[1][0]
-logic                        t_vv2_1_1               ; // wire       * t_vv2[1][1]
-logic                        t_vv2_1_2               ; // wire       * t_vv2[1][2]
-logic                        t_vv2_1_3               ; // wire       * t_vv2[1][3]
-logic        [2:0]           t_vs1_0                 ; // reg        * t_vs1[0]
-logic        [2:0]           t_vs1_1                 ; // reg        * t_vs1[1]
-logic        [2:0]           t_vs1_2                 ; // reg        * t_vs1[2]
-logic        [2:0]           t_vs1_3                 ; // reg        * t_vs1[3]
-logic        [2:0]           tvs3_0                  ; // reg_init   * tvs3[0]
-logic        [2:0]           tvs3_1                  ; // reg_init   * tvs3[1]
-logic        [2:0]           tvs3_2                  ; // reg_init   * tvs3[2]
-logic        [2:0]           tvs3_3                  ; // reg_init   * tvs3[3]
-logic        [2:0]           tvs4_0_0                ; // wire       * tvs4[0][0]
-logic        [2:0]           tvs4_0_1                ; // wire       * tvs4[0][1]
-logic        [2:0]           tvs4_1_0                ; // wire       * tvs4[1][0]
-logic        [2:0]           tvs4_1_1                ; // wire       * tvs4[1][1]
+logic                        t_w1                    ; // Wire     * t_w1
+logic        [1:0]           t_w2                    ; // Wire     * t_w2
+logic        [2:0]           t_w3                    ; // Wire     * t_w3
+logic                        t_w_any                 ; // Wire     * t_w_any
+logic                        t_c1_a                  ; // Wire     * t_c1.a
+logic        [1:0]           t_c1_b                  ; // Wire     * t_c1.b
+logic        [2:0]           t_c1_c                  ; // Wire     * t_c1.c
+logic        [3:0]           t_c1_d                  ; // Wire     * t_c1.d
+logic                        t_c2_a                  ; // Wire     * t_c2.a
+logic        [1:0]           t_c2_b                  ; // Wire     * t_c2.b
+logic        [2:0]           t_c2_c                  ; // Wire     * t_c2.c
+logic        [3:0]           t_c2_d                  ; // Wire     * t_c2.d
+logic                        t_c3_a                  ; // Wire     * t_c3.a
+logic        [1:0]           t_c3_b                  ; // Wire     * t_c3.b
+logic        [2:0]           t_c3_c                  ; // Wire     * t_c3.c
+logic        [4:0]           t_c3_d                  ; // Wire     * t_c3.d
+logic        [2:0]           t_v0_0                  ; // Wire     * t_v0[0]
+logic        [2:0]           t_v0_1                  ; // Wire     * t_v0[1]
+logic        [2:0]           t_v1_0                  ; // Reg      * t_v1[0]
+logic        [2:0]           t_v1_1                  ; // Reg      * t_v1[1]
+logic        [4:0]           t_v2_0                  ; // RegInit  * t_v2[0]
+logic        [4:0]           t_v2_1                  ; // RegInit  * t_v2[1]
+logic        [4:0]           t_v2_2                  ; // RegInit  * t_v2[2]
+logic        [2:0]           t_v3_0                  ; // Wire     * t_v3[0]
+logic        [2:0]           t_v3_1                  ; // Wire     * t_v3[1]
+logic        [2:0]           t_v4_0                  ; // Reg      * t_v4[0]
+logic        [2:0]           t_v4_1                  ; // Reg      * t_v4[1]
+logic        [2:0]           t_v4_2                  ; // Reg      * t_v4[2]
+logic        [2:0]           t_v4_3                  ; // Reg      * t_v4[3]
+logic        [4:0]           t_v5_0                  ; // RegInit  * t_v5[0]
+logic        [4:0]           t_v5_1                  ; // RegInit  * t_v5[1]
+logic        [4:0]           t_v5_2                  ; // RegInit  * t_v5[2]
+logic                        t_vc1_0_a               ; // Wire     * t_vc1[0].a
+logic        [1:0]           t_vc1_0_b               ; // Wire     * t_vc1[0].b
+logic        [2:0]           t_vc1_0_c               ; // Wire     * t_vc1[0].c
+logic        [3:0]           t_vc1_0_d               ; // Wire     * t_vc1[0].d
+logic                        t_vc1_1_a               ; // Wire     * t_vc1[1].a
+logic        [1:0]           t_vc1_1_b               ; // Wire     * t_vc1[1].b
+logic        [2:0]           t_vc1_1_c               ; // Wire     * t_vc1[1].c
+logic        [3:0]           t_vc1_1_d               ; // Wire     * t_vc1[1].d
+logic                        t_vc1_2_a               ; // Wire     * t_vc1[2].a
+logic        [1:0]           t_vc1_2_b               ; // Wire     * t_vc1[2].b
+logic        [2:0]           t_vc1_2_c               ; // Wire     * t_vc1[2].c
+logic        [3:0]           t_vc1_2_d               ; // Wire     * t_vc1[2].d
+logic                        t_vc2_0_a               ; // Wire     * t_vc2[0].a
+logic        [1:0]           t_vc2_0_b               ; // Wire     * t_vc2[0].b
+logic        [2:0]           t_vc2_0_c               ; // Wire     * t_vc2[0].c
+logic        [3:0]           t_vc2_0_d               ; // Wire     * t_vc2[0].d
+logic                        t_vc2_1_a               ; // Wire     * t_vc2[1].a
+logic        [1:0]           t_vc2_1_b               ; // Wire     * t_vc2[1].b
+logic        [2:0]           t_vc2_1_c               ; // Wire     * t_vc2[1].c
+logic        [3:0]           t_vc2_1_d               ; // Wire     * t_vc2[1].d
+logic                        t_vc2_2_a               ; // Wire     * t_vc2[2].a
+logic        [1:0]           t_vc2_2_b               ; // Wire     * t_vc2[2].b
+logic        [2:0]           t_vc2_2_c               ; // Wire     * t_vc2[2].c
+logic        [3:0]           t_vc2_2_d               ; // Wire     * t_vc2[2].d
+logic                        t_vv1_0_0               ; // Wire     * t_vv1[0][0]
+logic                        t_vv1_0_1               ; // Wire     * t_vv1[0][1]
+logic                        t_vv1_0_2               ; // Wire     * t_vv1[0][2]
+logic                        t_vv1_0_3               ; // Wire     * t_vv1[0][3]
+logic                        t_vv1_1_0               ; // Wire     * t_vv1[1][0]
+logic                        t_vv1_1_1               ; // Wire     * t_vv1[1][1]
+logic                        t_vv1_1_2               ; // Wire     * t_vv1[1][2]
+logic                        t_vv1_1_3               ; // Wire     * t_vv1[1][3]
+logic                        t_vv2_0_0               ; // Wire     * t_vv2[0][0]
+logic                        t_vv2_0_1               ; // Wire     * t_vv2[0][1]
+logic                        t_vv2_0_2               ; // Wire     * t_vv2[0][2]
+logic                        t_vv2_0_3               ; // Wire     * t_vv2[0][3]
+logic                        t_vv2_1_0               ; // Wire     * t_vv2[1][0]
+logic                        t_vv2_1_1               ; // Wire     * t_vv2[1][1]
+logic                        t_vv2_1_2               ; // Wire     * t_vv2[1][2]
+logic                        t_vv2_1_3               ; // Wire     * t_vv2[1][3]
+logic        [2:0]           t_vs1_0                 ; // Reg      * t_vs1[0]
+logic        [2:0]           t_vs1_1                 ; // Reg      * t_vs1[1]
+logic        [2:0]           t_vs1_2                 ; // Reg      * t_vs1[2]
+logic        [2:0]           t_vs1_3                 ; // Reg      * t_vs1[3]
+logic        [2:0]           tvs3_0                  ; // RegInit  * tvs3[0]
+logic        [2:0]           tvs3_1                  ; // RegInit  * tvs3[1]
+logic        [2:0]           tvs3_2                  ; // RegInit  * tvs3[2]
+logic        [2:0]           tvs3_3                  ; // RegInit  * tvs3[3]
+logic        [2:0]           tvs4_0_0                ; // Wire     * tvs4[0][0]
+logic        [2:0]           tvs4_0_1                ; // Wire     * tvs4[0][1]
+logic        [2:0]           tvs4_1_0                ; // Wire     * tvs4[1][0]
+logic        [2:0]           tvs4_1_1                ; // Wire     * tvs4[1][1]
 
 assign t_w1 = '0;
 assign t_w2 = '0;

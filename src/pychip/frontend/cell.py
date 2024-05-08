@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import Iterable, Literal, Union, final
 
-from pychip.backend.node import NumNode, OperatorNode, RegNode, ResetZero, UnknownNode, WireNode, ZeroNode
+from pychip.backend.node import NumNode, OperatorNode, RegNode, UnknownNode, WireNode, ZeroNode, _ResetZeroNode
 from pychip.comm.comm import get_min_width, singleton, width_type_check
 from pychip.comm.log import ADD_ERROR, ERROR
 from pychip.frontend.base_cell import Cell, reduce_op
@@ -30,7 +30,7 @@ class RealCell(Cell):
 
         if isinstance(other, Branch):
             other_tree = other.__tree_node__
-            self.__node__.assign_branch_proc(other_tree.leaf_node_list,other_tree)
+            self.__node__.assign_branch_proc(other_tree.leaf_node_list, other_tree)
         elif isinstance(other, Cell):
             # 如果已存在直接赋值，则会覆盖之前的赋值
             self.__node__.assign_proc(other.__node__)
@@ -93,7 +93,7 @@ class RealCell(Cell):
         match_all_cell.__node__.op_info = ("||",)
         for cmp_section in cmp_sections:
             if (start_pos := cmp_section[0]) != (end_pos := cmp_section[1]):
-                tmp_cell = self[start_pos : end_pos]
+                tmp_cell = self[start_pos:end_pos]
             else:
                 tmp_cell = self[start_pos]
             num_node = NumNode()
@@ -269,7 +269,7 @@ class RegInit(RealCell):
         self.__node__._width = width_type_check(width, self)
         if init is None:
             # take的概率大很多，因此将其放到前面
-            self.__node__.set_reset_value(ResetZero())
+            self.__node__.set_reset_value(_ResetZeroNode)
         else:
             self.__node__.set_reset_value(init.__node__)
 
@@ -378,7 +378,8 @@ class Num(Cell):
 @singleton
 class NumZero(Num):
     def __init__(self):
-        super(Num,self).__init__(ZeroNode)
+        super(Num, self).__init__(ZeroNode)
+
 
 ZERO = NumZero()
 """
@@ -409,7 +410,8 @@ Example::
 @singleton
 class UnKnown(Num):
     def __init__(self):
-        super(Num,self).__init__(UnknownNode)
+        super(Num, self).__init__(UnknownNode)
+
 
 UNKNOWN = UnKnown()
 """

@@ -3,8 +3,6 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-
-
 __all__ = []
 
 from typing import Union
@@ -16,7 +14,7 @@ from pychip.frontend.cell import ZERO, Num, RealCell
 
 
 class Is(Branch):
-    def __init__(self,cond: Union[Num, RealCell]) -> None:
+    def __init__(self, cond: Union[Num, RealCell]) -> None:
         """used in Case expression
 
         Args:
@@ -48,7 +46,7 @@ class Default(Is):
         super().__init__(ZERO)
         tree_node = self.__tree_node__
         tree_node.condition = None  # 强制换为default case
-        if isinstance(expression,Branch):
+        if isinstance(expression, Branch):
             tree_node.copy(expression.__tree_node__)
             tree_node.leaf_node_list.extend(expression.__tree_node__.leaf_node_list)
         elif isinstance(expression, BaseCell):
@@ -56,6 +54,7 @@ class Default(Is):
             tree_node.leaf_node_list.append(expression.__node__)
         else:
             raise ValueError("Wrong type of expression in Default statement")
+
 
 def Case(C: Cell):
     """Case expression in Pychip:
@@ -84,9 +83,8 @@ def Case(C: Cell):
     case_branch.condition = C.__node__
     top_branch.__tree_node__.add_child(case_branch)
 
-    def get_expression(*case_items: Is, default:Union[Branch, BaseCell] = None) -> Branch:
-        """Case item
-        """
+    def get_expression(*case_items: Is, default: Union[Branch, BaseCell] = None) -> Branch:
+        """Case item"""
         for case_node in case_items:
             tree_node = case_node.__tree_node__
             if tree_node.condition.is_number():
@@ -101,7 +99,3 @@ def Case(C: Cell):
         return top_branch
 
     return get_expression
-
-
-
-

@@ -16,11 +16,12 @@ from pychip.frontend.cell import Num, RealCell, Reg, RegInit
 __all__ = []
 
 _container_type_names = set()
+_container_type_reserved = ("Container", "Interface", "Vector", "MixedVector")
 
 
 class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
-        if name != "Container" and name != "Interface" and name != "Vector" and name != "MixedVector":
+        if name not in _container_type_reserved:
             if "__pre__" in attrs:
                 raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
             if "__post__" in attrs:
@@ -28,9 +29,8 @@ class ContainerMeta(type):
 
         if name in _container_type_names:
             raise Exception(f"Found duplicated container type defined: {name}")
-        else:
-            _container_type_names.add(name)
 
+        _container_type_names.add(name)
         return type.__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):
@@ -111,9 +111,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
 
         if isinstance(other, Branch):
             self.__node__.assign_branch_proc(other.__tree_node__)
-        elif (isinstance(other,Container)
-              or other.__node__ is ZeroNode
-              or other.__node__ is UnknownNode):
+        elif isinstance(other, Container) or other.__node__ is ZeroNode or other.__node__ is UnknownNode:
             self.__node__.assign_proc(other.__node__)
         else:
             ADD_ERROR(4, self, other)
@@ -169,6 +167,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__convert_to_reg(False)
         if self.__node__.parent_container is not None:
             self.__node__.as_independent_cell()
+            self.__node__.parent_container.node_list_clear()
         return self
 
     def as_reg_init(self):
@@ -180,6 +179,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__convert_to_reg(True)
         if self.__node__.parent_container is not None:
             self.__node__.as_independent_cell()
+            self.__node__.parent_container.node_list_clear()
         return self
 
     def __iter__(self):

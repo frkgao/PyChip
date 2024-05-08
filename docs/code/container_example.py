@@ -40,4 +40,4 @@ class MyModule(Module):
 
 
 if __name__ == "__main__":
-    top = Top().module_gen(MyModule())
+    top = Top(history_clear=False).module_gen(MyModule())

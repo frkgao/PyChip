@@ -247,7 +247,6 @@ class PLogger:
         module_name = ".".join(node.parent_module.get_full_path)
         return f"[{node.get_full_name_in_module()}] in [{module_name}] is a result of operation, please check it!"
 
-
     """
     Direct Warning List
         003~008
@@ -368,7 +367,6 @@ class PLogger:
         module_name = ".".join(node.parent_module.get_full_path)
         return f"[{node.get_full_name_in_module()}] in [{module_name}] is be declared repeatedly! \
             You may directly assign a cell to new variable"
-
 
     @staticmethod
     def error_014(loader, driver):

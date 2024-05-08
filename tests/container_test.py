@@ -96,4 +96,4 @@ class ContainerModule(Module):
         )
 
 if __name__ == "__main__":
-   top = Top().module_gen(ContainerModule(width = 4))
+   top = Top(history_clear=False).module_gen(ContainerModule(width = 4))

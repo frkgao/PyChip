@@ -32,6 +32,7 @@ class WireNode(BaseNode):
         "full_path_in_module",
         "dependent_id",
         "container_idx",
+        "branch_exist"
     )
 
     def __init__(self) -> None:
@@ -46,8 +47,9 @@ class WireNode(BaseNode):
         # 在模块中的全路径（包含自身名称）
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
-        self.dependent_id: Optional[int] = 0  # container生成语句时使用
+        self.dependent_id: Optional[int] = 0  # 默认是非独立cell
         self.container_idx = None
+        self.branch_exist : bool = False
 
     @property
     def independent_flag(self) -> bool:
@@ -143,6 +145,62 @@ class WireNode(BaseNode):
             return self.get_full_name_in_module()
         else:
             return self.get_name_in_upper_module()
+
+    def concise_input_declare(self, obj) -> bool:
+        """
+        对于子模块的input和inout来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        """
+
+        return (
+            (self.is_input() or self.is_inout())
+            and self.branch_driver is None
+            and self.assign_list is not None
+            and not self.assign_list[0].is_operator()
+            and (self.assign_list[0].get_parent_module() is obj or self.assign_list[0].is_number())
+        )
+
+    def concise_output_declare(self, obj) -> bool:
+        """
+        对于子模块的output来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        """
+
+        return (
+            self.is_output()
+            and len(self.loaders) == 1
+            and isinstance(self.loaders[0], WireNode)
+            and self.loaders[0].get_parent_module() is obj
+            and self.loaders[0].branch_driver is None
+            and self.loaders[0].assign_list is not None
+            and len(self.loaders[0].assign_list) == 1
+        )
+
+    def concise_output_expr(self, obj) -> bool:
+        """
+        对于本模块的输出来说，如果其直接对应了子模块的输出，则可以不用生成赋值语句
+        1. 没有branch driver
+        2. driver是一个output
+        3. driver有且只有一个loader
+        """
+
+        return (
+            self.branch_driver is None
+            and isinstance(self.assign_list, tuple)
+            and self.assign_list[0].is_output()
+            and len(self.assign_list[0].loaders) == 1
+        )
+
+    def get_type_in_verilog(self) -> str:
+        """搜寻是否有可能定义成wire"""
+
+        # 时序逻辑，肯定是reg
+        if self.is_reg():
+            return "reg "
+
+        # 组合逻辑，需要遍历自身状态和容器状态
+        if self.branch_exist:
+            return "reg "
+        else:
+            return "wire"
 
     def set_user_tmp_node(self, obj: Obj):
         """
@@ -244,20 +302,19 @@ class WireNode(BaseNode):
         self.width_check_done = True
         self.width_check(obj)
 
-    def assign_proc(self,other_node:BaseNode):
-        self.assign_list= (other_node,)
+    def assign_proc(self, other_node: BaseNode):
+        self.assign_list = (other_node,)
         other_node.loaders.append(self)
         if other_node.is_number():
             other_node.assign_list = (self,)
 
         tmp_container = self.parent_container
-        while(tmp_container is not None):
+        while tmp_container is not None:
             if tmp_container.independent_flag:
                 self.as_independent_cell()
             tmp_container = tmp_container.parent_container
 
-    def assign_branch_proc(self,leaf_list:List[BaseNode],branch_tree:BranchRoot=None):
-
+    def assign_branch_proc(self, leaf_list: List[BaseNode], branch_tree: BranchRoot = None):
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
         elif branch_tree is not None:
@@ -268,6 +325,7 @@ class WireNode(BaseNode):
             else:
                 raise Exception("AssignError! Cannot assign new branch to a cell with old full branch")
 
+        self.branch_exist = True
         for driver in leaf_list:
             if driver.is_container():
                 raise Exception("Cannot assign a cell of Container to a cell of RealCell")
@@ -285,31 +343,7 @@ class WireNode(BaseNode):
     def assign_branch_clear(self):
         self.dependent_id = 0
         self.branch_driver = None
-
-    def concise_input_declare(self,obj) -> bool:
-        """
-        对于子模块的input和inout来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
-        """
-
-        return ((self.is_input() or self.is_inout())
-                and self.branch_driver is None
-                and self.assign_list is not None
-                and not self.assign_list[0].is_operator()
-                and (self.assign_list[0].get_parent_module() is obj
-                     or self.assign_list[0].is_number()))
-
-    def concise_output_declare(self,obj) -> bool:
-        """
-        对于子模块的output来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
-        """
-
-        return (self.is_output()
-                and len(self.loaders) == 1
-                and isinstance(self.loaders[0],WireNode)
-                and self.loaders[0].get_parent_module() is obj
-                and self.loaders[0].branch_driver is None
-                and self.loaders[0].assign_list is not None
-                and len(self.loaders[0].assign_list) == 1)
+        self.branch_exist = True
 
 
 class RegNode(WireNode):
@@ -372,6 +406,7 @@ class RegNode(WireNode):
     def is_reg_init(self) -> bool:
         return self.reset_flag
 
+
 class ContainerNode(RegNode):
     __slots__ = (
         "_node_list",
@@ -409,6 +444,9 @@ class ContainerNode(RegNode):
     def is_io(self) -> bool:
         return super().is_io() or self.is_interface()
 
+    def get_type_in_verilog(self):
+        raise Exception("Shouldn't reach here!")
+
     def get_io_unit(self, io_type: IOType) -> Iterable[WireNode]:
         if self.io_type == io_type:
             return (self,)
@@ -445,14 +483,13 @@ class ContainerNode(RegNode):
 
     @property
     def get_independent_nodes(self) -> List["WireNode | ContainerNode"]:
-        """ 返回每个独立节点
-        """
+        """返回每个独立节点"""
         independent_list = []
-        stack:List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack: List["WireNode | ContainerNode"] = self._node_list.copy()
         stack.reverse()
         while len(stack) != 0:
             stack_top = stack.pop()
-            if stack_top.is_container() :
+            if stack_top.is_container():
                 if not stack_top.independent_flag:
                     reverse_nodes = stack_top._node_list.copy()
                     reverse_nodes.reverse()
@@ -465,18 +502,16 @@ class ContainerNode(RegNode):
 
         return independent_list
 
-
     @property
     def get_dependent_nodes(self) -> List[WireNode]:
-        """ 返回每个依赖节点, 并设置该节点的idx
-        """
+        """返回每个依赖节点, 并设置该节点的idx"""
         dependent_list = []
-        stack:List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack: List["WireNode | ContainerNode"] = self._node_list.copy()
         stack.reverse()
         member_idx = 0
         while len(stack) != 0:
             stack_top = stack.pop()
-            if stack_top.is_container() :
+            if stack_top.is_container():
                 if not stack_top.independent_flag:
                     reverse_nodes = stack_top._node_list.copy()
                     reverse_nodes.reverse()
@@ -487,7 +522,7 @@ class ContainerNode(RegNode):
                 if not stack_top.independent_flag:
                     stack_top.dependent_id = member_idx
                     dependent_list.append(stack_top)
-                member_idx +=1
+                member_idx += 1
 
         return dependent_list
 
@@ -523,7 +558,7 @@ class ContainerNode(RegNode):
 
         return new_container
 
-    def assign_check(self,other_node:"ContainerNode") -> bool:
+    def assign_check(self, other_node: "ContainerNode") -> bool:
         """
         check whether the members name in other is consistent with self
         """
@@ -543,7 +578,7 @@ class ContainerNode(RegNode):
 
         return self_node_name_list == other_node_name_list
 
-    def branch_assign_check(self,branch_tree: BranchRoot) -> bool:
+    def branch_assign_check(self, branch_tree: BranchRoot) -> bool:
         self_node_name_list = tuple(
             map(
                 lambda x: x.get_name_in_container(self),
@@ -554,12 +589,12 @@ class ContainerNode(RegNode):
         driver_list = branch_tree.leaf_node_list
         for i in range(len(driver_list)):
             driver_node = driver_list[i]
-            if is_singleton_node(driver_node):
+            if driver_node.is_singleton():
                 driver_list[i] = self.gen_virtual_container(driver_node)
                 return True
             if not driver_node.is_container:
                 # 检查是否是container
-                ADD_ERROR(4,self, driver_node)
+                ADD_ERROR(4, self, driver_node)
                 return False
             else:
                 other_node_name_list = tuple(
@@ -573,29 +608,33 @@ class ContainerNode(RegNode):
                     return False
         return True
 
-    def assign_proc(self,other_node:BaseNode):
+    def assign_proc(self, other_node: BaseNode):
         self.assign_clear()
-        if isinstance(other_node,ContainerNode):
+        if isinstance(other_node, ContainerNode):
             if not self.assign_check(other_node):
                 raise Exception("Container Assignment Error, found mismatch in members of two containers")
-            for i,node in enumerate(self.node_list):
+            for i, node in enumerate(self.node_list):
                 node.assign_list = (other_node.node_list[i],)
             if not self.independent_flag:
                 for node in self.node_list:
                     node.branch_driver = None
             super().assign_proc(other_node)
-        elif is_singleton_node(other_node):
+        elif other_node.is_singleton():
             for node in self.node_list:
                 node.assign_list = (other_node,)
             self.assign_list = (self.gen_virtual_container(other_node),)
         # 和叶子节点不同，container的直接赋值必须声明独立标志
         self.as_independent_cell()
 
+        if self.branch_driver is None:
+            for node in self.node_list:
+                node.branch_exist = False
+
     def assign_branch_proc(self, branch_tree: BranchRoot):
         self.assign_branch_clear()
         if self.branch_assign_check(branch_tree):
             if not self.independent_flag:
-                # 清空所有叶子节点的driver
+                # 非独立节点赋值branch需要清空所有叶子节点的driver
                 self.assign_clear()
 
             if (curr_branch := self.branch_driver) is None:
@@ -624,9 +663,11 @@ class ContainerNode(RegNode):
                 node.branch_driver = None
             node.assign_branch_clear()
 
-    def gen_virtual_container(self,node):
+    def gen_virtual_container(self, node):
         new_container = ContainerNode()
-        new_container._node_list = [node,] * len(self.node_list)
+        new_container._node_list = [
+            node,
+        ] * len(self.node_list)
         new_container.cell_name = "Virtual Container"
         new_container.cell_init_completed = True
         return new_container
@@ -680,9 +721,9 @@ class InterfaceNode(ContainerNode):
         for i, node in enumerate(node1._node_list):
             other_node = node2._node_list[i]
             if node.is_container():
-                node.assign_list=(other_node,)
+                node.assign_list = (other_node,)
                 node.branch_driver = None
-                InterfaceNode.interface_connect(node,other_node)
+                InterfaceNode.interface_connect(node, other_node)
                 continue
             if node.is_input():
                 node.assign_list = (other_node,)
@@ -714,28 +755,27 @@ class InterfaceNode(ContainerNode):
 
 
 class VectorNode(ContainerNode):
-
     def is_vector(self) -> bool:
         return True
 
-    def assign_check(self,other_node:"ContainerNode") -> bool:
+    def assign_check(self, other_node: "ContainerNode") -> bool:
         """
-            Vector assignment check
+        Vector assignment check
         """
-        if not isinstance(other_node,VectorNode):
+        if not isinstance(other_node, VectorNode):
             return False
 
-        return vector_equal_check(self,other_node)
+        return vector_equal_check(self, other_node)
 
-    def branch_assign_check(self,branch_tree: BranchRoot) -> bool:
+    def branch_assign_check(self, branch_tree: BranchRoot) -> bool:
         """
-            Vector branch assignment check
+        Vector branch assignment check
         """
         other_list = branch_tree.leaf_node_list
         for i, node in enumerate(other_list):
-            if is_singleton_node(node):
+            if node.is_singleton():
                 other_list[i] = self.gen_virtual_container(node)
-            elif not vector_equal_check(self,node):
+            elif not vector_equal_check(self, node):
                 return False
         return True
 
@@ -758,12 +798,7 @@ class OperatorNode(BaseNode):
             return max(self.assign_list[0].width, self.assign_list[1].width)
         elif self.op_type == "*":
             return self.assign_list[0].width + self.assign_list[1].width
-        elif (
-            self.op_type == "/"
-            or self.op_type == ">>"
-            or self.op_type == "<<"
-            or self.op_type == ">>>"
-        ):
+        elif self.op_type == "/" or self.op_type == ">>" or self.op_type == "<<" or self.op_type == ">>>":
             return self.assign_list[0].width
         elif self.op_type == "%":
             return self.assign_list[1].width
@@ -793,7 +828,7 @@ class OperatorNode(BaseNode):
         elif self.op_type == "sign_op":
             return self.assign_list[0].width
         elif self.op_type == "vector_reduce":
-            return max(map(lambda x:x.width,self.assign_list))
+            return max(map(lambda x: x.width, self.assign_list))
         else:
             raise TypeError("Illegal operator in width gen")
 
@@ -853,7 +888,7 @@ class OperatorNode(BaseNode):
             return self.sign_op(obj)
         elif self.op_type == "reduce":
             return self.Reduce(obj)
-        elif self.op_type =="vector_reduce":
+        elif self.op_type == "vector_reduce":
             return self.vector_reduce(obj)
         else:
             # 二元运算
@@ -944,7 +979,6 @@ class OperatorNode(BaseNode):
             return self.assign_list[0].get_name_in_module(obj)
 
         if self.width > 0:
-
             padding_width = self.width - 1
             cell_name = self.assign_list[0].get_name_in_module(obj)
             padding_str = f"{str(padding_width)}'b0"
@@ -952,9 +986,7 @@ class OperatorNode(BaseNode):
 
             tmp_list = ["("]
             for i in range(self.assign_list[0].width):
-                tmp_list.append(
-                    f"{new_line_padding}{{{padding_str},{cell_name}[{i}]}}"
-                )
+                tmp_list.append(f"{new_line_padding}{{{padding_str},{cell_name}[{i}]}}")
                 tmp_list.append(f" {self.op_info}")
             tmp_list[-1] = ")"
 
@@ -973,15 +1005,13 @@ class OperatorNode(BaseNode):
 
         driver_len = len(self.assign_list)
         if driver_len * len(self.assign_list[0].get_name_in_module(obj)) < 80:
-            padding_str  = " "
+            padding_str = " "
         else:
-            padding_str  = "\n                    "
+            padding_str = "\n                    "
 
         tmp_list = ["("]
         for node in self.assign_list:
-            tmp_list.append(
-                f"{padding_str}{node.get_name_in_module(obj)}"
-            )
+            tmp_list.append(f"{padding_str}{node.get_name_in_module(obj)}")
             tmp_list.append(f" {self.op_info}")
         tmp_list[-1] = ")"
         return "".join(tmp_list)
@@ -1038,10 +1068,10 @@ class NumNode(BaseNode):
         if self.name_cache is not None:
             return self.name_cache
         tmp_base = "X" if self.base == "h" else self.base
-        if not self.signed or self.value >=0:
+        if not self.signed or self.value >= 0:
             tmp_str = format(self.value, tmp_base)
         else:
-            tmp_str = negative_singed_formatter(self.value,self.width,self.base)
+            tmp_str = negative_singed_formatter(self.value, self.width, self.base)
         sign = ""
         sign_flag = ""
         if self.signed:
@@ -1065,11 +1095,15 @@ class ResetZero(NumNode):
         super().__init__()
         self.base = ""
         self._width = 1
-        self.value = 0
+        self.value = "0"
 
     def get_full_name_in_module(self) -> str:
         return "'0"
 
+    def is_singleton(self) -> bool:
+        return True
+
+_ResetZeroNode = ResetZero()
 
 ZeroNode = deepcopy(ResetZero())
 
@@ -1085,10 +1119,11 @@ class _UnknownNode(NumNode):
     def get_full_name_in_module(self) -> str:
         return "'x"
 
+    def is_singleton(self) -> bool:
+        return True
+
 UnknownNode = _UnknownNode()
 
-def is_singleton_node(node) -> bool :
-    return node is ZeroNode or node is UnknownNode
 
 @singleton
 class PosRst(NumNode):
@@ -1156,6 +1191,9 @@ class MemoryNode(WireNode):
 
     def set_inout(self):
         raise TypeError("Cannot set memory as io port")
+
+    def get_type_in_verilog(self) -> str:
+        return "reg "
 
     @property
     def reset_flag(self):

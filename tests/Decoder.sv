@@ -1,16 +1,16 @@
 module Decoder(
-    input  logic                    clock,
-    input  logic                    reset_n,
-    input  logic         [15:0]     i_ins,
-    input  logic         [31:0]     i_ins2,
-    input  logic         [1:0]      i_curr_st,
-    output logic                    o_is_add,
-    output logic                    o_is_sub,
-    output logic                    o_is_r_op,
-    output logic                    o_is_i_op,
-    output logic                    o_is_test,
-    output logic                    o_is_m_st,
-    output logic                    o_priv_en
+    input  logic                    clock                   , //wire       * clock
+    input  logic                    reset_n                 , //wire       * reset_n
+    input  logic         [15:0]     i_ins                   , //wire       * i_ins
+    input  logic         [31:0]     i_ins2                  , //wire       * i_ins2
+    input  logic         [1:0]      i_curr_st               , //wire       * i_curr_st
+    output logic                    o_is_add                , //wire       * o_is_add
+    output logic                    o_is_sub                , //wire       * o_is_sub
+    output logic                    o_is_r_op               , //wire       * o_is_r_op
+    output logic                    o_is_i_op               , //wire       * o_is_i_op
+    output logic                    o_is_test               , //wire       * o_is_test
+    output logic                    o_is_m_st               , //wire       * o_is_m_st
+    output logic                    o_priv_en                 //wire       * o_priv_en
 );
 
 

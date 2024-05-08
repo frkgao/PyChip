@@ -1,20 +1,20 @@
 module CaseTest(
-    input  logic                    clock,
-    input  logic                    reset_n,
-    input  logic                    i_a,
-    input  logic         [1:0]      i_b,
-    input  logic         [2:0]      i_c,
-    input  logic         [7:0]      i_d,
-    input  logic         [1:0]      addr,
-    output logic         [2:0]      o_a
+    input  logic                    clock                   , //wire       * clock
+    input  logic                    reset_n                 , //wire       * reset_n
+    input  logic                    i_a                     , //wire       * i_a
+    input  logic         [1:0]      i_b                     , //wire       * i_b
+    input  logic         [2:0]      i_c                     , //wire       * i_c
+    input  logic         [7:0]      i_d                     , //wire       * i_d
+    input  logic         [1:0]      addr                    , //wire       * addr
+    output logic         [2:0]      o_a                       //wire       * o_a
 );
 
-logic        [2:0]           data;
-logic        [1:0]           tc_1_1;
-logic        [3:0]           tc_1_3;
-logic        [7:0]           tc_1_4;
-logic        [8:0]           tc_2_1;
-logic        [5:0]           tc_3_1;
+logic        [2:0]           data                    ; // wire       * data
+logic        [1:0]           tc_1_1                  ; // wire       * tc_1_1
+logic        [3:0]           tc_1_3                  ; // wire       * tc_1_3
+logic        [7:0]           tc_1_4                  ; // reg_init   * tc_1_4
+logic        [8:0]           tc_2_1                  ; // reg_init   * tc_2_1
+logic        [5:0]           tc_3_1                  ; // reg        * tc_3_1
 
 always_comb begin
     case(addr)
@@ -45,7 +45,7 @@ always_ff @(posedge clock or negedge reset_n) begin
                 tc_1_4 <= i_b;
             end
             tc_1_1: begin
-                if (tc_1_3 >= 12) begin
+                if (tc_1_3 >= 4'd12) begin
                     tc_1_4 <= i_d;
                 end
             end

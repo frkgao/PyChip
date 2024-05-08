@@ -101,6 +101,9 @@ class MyInterface(Interface):
 class MyModule(Module):
     def __init__(self):
         self.my_intf = MyInterface(8)
+        self.my_intf2 = MyInterface(10).flipped()
+
+        self.my_intf2.outcome.as_reg_init()
 
         self.my_intf.outcome @= If(self.my_intf.sel)(
                                         self.my_intf.data.real
@@ -111,14 +114,20 @@ class AnotherModule(Module):
         self.my_intf.sel @= Bin(1)
         self.my_intf.data @= ZERO
 
-class TopModule(Module):
+class InterfaceTest2(Module):
     def __init__(self):
+        self.intf2 = MyInterface(10).flipped()
+
         self.u_mm = MyModule()
         self.u_am = AnotherModule()
+
+        self.connect(self.intf2,self.u_mm.my_intf2)
+
         self.connect(self.u_mm.my_intf,self.u_am.my_intf)
 
 
 if __name__ == "__main__":
-    top = Top().module_gen(InterfaceTest())
+    # top = Top(history_clear=False).module_gen(InterfaceTest())
+    top = Top(history_clear=False).module_gen(InterfaceTest2())
     # print(top.file_list)
     # top = Top().module_gen(B())

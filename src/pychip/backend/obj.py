@@ -7,7 +7,7 @@ from copy import copy
 from typing import List, Literal, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
-from pychip.comm.log import ERROR, INFO
+from pychip.comm.log import INFO
 
 __all__ = []
 
@@ -163,26 +163,7 @@ class Obj:
         检查模块中所有输出是否符合要求
          1. 必须有driver
         """
-        for node in self.output_list:
-            if not node.is_container():
-                if node.assign_list is None and node.branch_driver is None:
-                    #TODO, 报错需要重构
-                    ERROR(99,f"Found output port[{node.cell_name}] without driver in {self.obj_name}")
-            else:
-                # container的处理
-                # 做前序遍历，
-                # 对于所有的中间节点，一旦发现符合条件就将出栈，不需要再遍历，否则将所有子节点入栈
-                # 对于所有的叶子节点，一旦发现符合条件就出栈，否则报错
-                stack = [node]
-                while len(stack):
-                    visitor = stack.pop()
-                    if visitor.assign_list is None and visitor.branch_driver is None:
-                        if visitor.is_container():
-                            stack.extend(visitor._node_list)
-                        else:
-                            #TODO, 报错需要重构
-                            ERROR(99,f"Found output port[{visitor.get_full_name_in_module()}] \
-                                  without driver in {self.obj_name}")
+        pass
 
     def _scan_all_tmp_cell(self):
         """

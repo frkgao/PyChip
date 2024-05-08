@@ -3,13 +3,11 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from copy import copy
 from datetime import datetime
 from difflib import Differ, SequenceMatcher
-from os import remove
 from pathlib import Path
 from pprint import pprint
-from typing import List, Literal
+from typing import List, Optional
 
 from pychip.comm.comm import (
     BB_FLIST_NAME,
@@ -21,8 +19,9 @@ from pychip.comm.comm import (
     make_tmp_dir,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
+from pychip.comm.types import FileList
 from pychip.frontend.base_module import BaseModule
-from pychip.generator.gen_config import rtl_engine
+from pychip.generator.gen_config import Generator, get_generator
 
 __all__ = []
 
@@ -33,7 +32,7 @@ class Top:
         log_file: str = None,
         log_level=PYCHIP_INFO,
         log_capacity: int = 2048,
-        history_clear = True,
+        history_clear=True,
     ):
         """initialize the PyChip Top execution environment
 
@@ -84,12 +83,24 @@ class Top:
 
         # step 3: init file path and log env information
         PLogger.pyc_logger.info(f"Start Time: {now_time}")
-        PLogger.pyc_logger.info(f"Current work dir: {self.__curdir}")
+        PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
         self.__top_parsed = False
-        self.__old_file_list = None
+        self.__old_file_list : Optional[FileList] = None
+        self.__history_clear = history_clear
         self.__file_init()
 
-    def module_gen(self, top_module: BaseModule, rtl_type: Literal["sv", "v"] = "sv"):
+    def module_gen(self, top_module: BaseModule, rtl_type: Generator = "sv") -> None:
+        """Generate the file of Modules in Design
+
+        Args:
+            * `top_module` (BaseModule): The top module of the Design needed to be generated
+
+            * `rtl_type` (Generator, optional): the format of output file.
+                - `"sv"`: generate file in format of `SystemVerilog`
+                - `"v"` : generate file in format of `Verilog`
+                - Defaults to `"sv"`.
+        """
+
         self.__top_obj_init(top_module)
         PLogger.print_log()
         if PLogger.err_cnt > 0:
@@ -102,10 +113,10 @@ class Top:
         if self.__old_file_list is not None:
             old_flist = "".join(self.__old_file_list)
             new_flist = "".join(self.__file_list)
-            flist_differ = SequenceMatcher(a=old_flist,b=new_flist)
+            flist_differ = SequenceMatcher(a=old_flist, b=new_flist)
             if flist_differ.quick_ratio() != 1.0:
                 print("Found file changes in your design:")
-                pprint(list(Differ().compare(self.__old_file_list,self.__file_list)),indent=4)
+                pprint(list(Differ().compare(self.__old_file_list, self.__file_list)), indent=4)
 
         return self
 
@@ -123,19 +134,24 @@ class Top:
         # 初始化所有模块层次
 
     def __file_init(self):
-        self.__file_list = []
-        self.__bb_file_list = []
+        self.__file_list: FileList = []
+        self.__bb_file_list: FileList = []
 
-        self.__tmpdir = get_tmp_dir_path()
-        self.__tmpdir_path = Path(self.__tmpdir)
+        self.__tmpdir_path = get_tmp_dir_path()
         if self.__tmpdir_path.exists():
-            self.__old_flist_parse(self.__tmpdir)
+            self.__old_flist_parse(self.__tmpdir_path)
         else:
-            make_tmp_dir(self.__tmpdir)
+            make_tmp_dir(self.__tmpdir_path)
 
-    def __file_gen(self, rtl_type: Literal["sv", "v"]):
-        # self.__top_obj.gen_obj_rtl(self.file_list,self.bb_file_list)
-        rtl_engine[rtl_type](self.__top_obj, self.__file_list, self.__bb_file_list)
+    def __file_gen(self, rtl_type: Generator):
+        """生成RTL代码文件
+
+        Args:
+            * rtl_type (Generator): 文件类型
+                - "sv": 生成`SystemVerilog` 文件
+                - "v" : 生成`Verilog` 文件
+        """
+        get_generator(rtl_type)(self.__top_obj, self.__file_list, self.__bb_file_list)
 
         file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME)
         bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME)
@@ -148,9 +164,9 @@ class Top:
         with bb_file_list_path.open("w") as f:
             f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
 
-    def gen_file_list(self):
+    def gen_file_list(self) -> None:
         """
-        generate a file list next to the top module
+        generate a file list next to the top module, which including all `Modules` and `Black Boxes`
 
         Example::
 
@@ -163,7 +179,7 @@ class Top:
             return
 
         flist_name = f"{self.__top_obj.module_name}.f"
-        file_list_path = Path(self.__top_file_dir).joinpath(flist_name)
+        file_list_path = self.__top_file_dir.joinpath(flist_name)
 
         with file_list_path.open("w") as f:
             f.write("// Design file list\n")
@@ -177,32 +193,43 @@ class Top:
 
     @property
     def file_list(self) -> List[str]:
-        return copy(self.__file_list)
+        """get the filelist of the modules in design
+
+        Returns:
+            List[str]: The list of modules in the design
+        """
+        return self.__file_list.copy()
 
     @property
     def bb_file_list(self) -> List[str]:
-        return copy(self.__bb_file_list)
+        """get the filelist of the black-box modules in design
 
-    def __old_flist_parse(self, dir_path) -> None:
+        Returns:
+            List[str]: The list of black-box modules in the design
+        """
+        return self.__bb_file_list.copy()
+
+    def __old_flist_parse(self, dir_path: Path) -> None:
         """
         根据file_list清理历史版本的RTL
         """
 
-        file_list_path = Path(dir_path).joinpath(FLIST_NAME).resolve()
+        file_list_path = dir_path.joinpath(FLIST_NAME).resolve()
 
         if file_list_path.exists():
-            self.__old_file_list = file_list_parse(str(file_list_path))
+            self.__old_file_list = file_list_parse(file_list_path,(".sv",".v"))
         else:
             INFO(0, "History file_list not found!")
             return
 
+        if not self.__history_clear:
+            return
         for f in self.__old_file_list:
-            if Path(f).exists():
-                remove(str(f))
+            if (fpath := Path(f)).exists():
+                fpath.unlink()
                 INFO(0, f"Remove old RTL file : {f}")
             else:
                 INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
-
 
     def print_all_module_hierarchy(self):
         if not self.__top_parsed:

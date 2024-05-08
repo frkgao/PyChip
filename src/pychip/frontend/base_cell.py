@@ -112,11 +112,11 @@ def mon_op_comm(self, op: str, op_num: int, pos: bool = True):
     tmp_op_cell = Cell(OperatorNode(op))
     num_node = NumNode()
     num_node.value = op_num
-    num_node.min_width = get_min_width(op_num,op_num < 0)
+    num_node.min_width = get_min_width(op_num, op_num < 0)
     num_node.signed = op_num < 0
     num_node.assign_list = (self.__node__,)
     tmp_op_cell.__node__.op_info = op
-    tmp_op_cell.__node__.assign_list = (num_node,self.__node__) if pos else (self.__node__,num_node)
+    tmp_op_cell.__node__.assign_list = (num_node, self.__node__) if pos else (self.__node__, num_node)
     return tmp_op_cell
 
 
@@ -125,7 +125,7 @@ def comm_op_wrapper(self, other, op_str: str):
         return op_comm(self, other, op_str)
     if isinstance(other, int):
         return mon_op_comm(self, op_str, other, False)
-    if isinstance(other,float):
+    if isinstance(other, float):
         return mon_op_comm(self, op_str, int(other))
     ADD_ERROR(6, self.__node__, other, op_str)
 
@@ -133,7 +133,7 @@ def comm_op_wrapper(self, other, op_str: str):
 def right_op_wrapper(self, other, op_str: str):
     if isinstance(other, int):
         return mon_op_comm(self, op_str, other)
-    if isinstance(other,float):
+    if isinstance(other, float):
         return mon_op_comm(self, op_str, int(other))
     ADD_ERROR(6, self.__node__, other, op_str)
 
@@ -154,13 +154,13 @@ class Cell(BaseCell):
         super().__init__(node)
 
     def andR(self):
-        return reduce_op(self,"&")
+        return reduce_op(self, "&")
 
     def orR(self):
-        return reduce_op(self,"|")
+        return reduce_op(self, "|")
 
     def xorR(self):
-        return reduce_op(self,"^")
+        return reduce_op(self, "^")
 
     def __add__(self, other):
         """
@@ -231,7 +231,7 @@ class Cell(BaseCell):
     def __lshift__(self, other):
         return comm_op_wrapper(self, other, "<<")
 
-    def arith_rshift(self, shamt:"Cell | int") -> "Cell":
+    def arith_rshift(self, shamt: "Cell | int") -> "Cell":
         """Arithmetic Right Shift
 
         Args:
@@ -335,9 +335,9 @@ class Cell(BaseCell):
                         # 检查step是否合法
                         if key_step == 0:
                             raise IndexError("Step cannot be zero!")
-                        elif (key_start <= key_stop and key_step < 0):
+                        elif key_start <= key_stop and key_step < 0:
                             raise IndexError("Step must be positive!")
-                        elif (key_start >= key_stop and key_step > 0):
+                        elif key_start >= key_stop and key_step > 0:
                             raise IndexError("Step must be negative!")
 
                         key_step = (key_step + 1) if key_step > 0 else (key_step - 1)
@@ -370,5 +370,3 @@ class Cell(BaseCell):
             return self.__op_bit_mux(key)
         else:
             raise TypeError("Error type found in []")
-
-

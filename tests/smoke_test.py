@@ -146,7 +146,7 @@ class TestTop():
         assert TestTop.top.o_sum.__node__.width == 16
 
 if __name__ == "__main__":
-    top = Top().module_gen(ALU())
+    top = Top(history_clear=False).module_gen(ALU(),rtl_type="v")
     top.print_all_module_hierarchy()
     # top.print_top_io()
     # print(top.file_list)

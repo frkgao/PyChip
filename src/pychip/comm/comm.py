@@ -4,8 +4,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from functools import wraps
-from os import getcwd, makedirs, path
-from typing import List, Literal, Optional
+from pathlib import Path
+from typing import List, Literal, Optional, Tuple
+
+from pychip.comm.types import FileList
 
 __all__ = []
 
@@ -28,6 +30,7 @@ BB_FLIST_NAME = "bb_file_list.f"
 """
 内部使用的公共函数
 """
+
 
 def unsigned_value_width(value: int):
     """
@@ -64,17 +67,16 @@ def signed_value_width(value: int):
 
 
 def get_min_width(value: int, signed: bool):
-    """获取表示一个数字需要的最小位宽
-    """
+    """获取表示一个数字需要的最小位宽"""
     if signed:
         return signed_value_width(value)
     else:
         return unsigned_value_width(value)
 
 
-def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]) -> str:
+def negative_singed_formatter(value: int, width: int, base: Literal["b", "h", "d"]) -> str:
     """
-        将负数转化为对应进制的数字并匹配指定的位宽
+    将负数转化为对应进制的数字并匹配指定的位宽
     """
 
     if base == "d":
@@ -82,23 +84,23 @@ def negative_singed_formatter(value: int, width: int, base: Literal["b","h","d"]
 
     tmp_list = []
     for _ in range(width):
-        tmp_list.append(value%2)
+        tmp_list.append(value % 2)
         value >>= 1
 
     if base == "b":
         tmp_list.reverse()
-        return "".join(map(lambda x:str(x),tmp_list))
+        return "".join(map(lambda x: str(x), tmp_list))
     else:
-        i:int = 0
+        i: int = 0
         hex_list = []
-        while(i < len(tmp_list)):
+        while i < len(tmp_list):
             proc_len = remain if (remain := len(tmp_list) - i) < 4 else 4
             sum = 0
             for j in range(proc_len):
-                sum += tmp_list[i+j] * (2**j)
-                assert(sum < 16)
+                sum += tmp_list[i + j] * (2**j)
+                assert sum < 16
             hex_list.append(hex(sum)[-1])
-            i+=4
+            i += 4
         hex_list.reverse()
         return "".join(hex_list)
 
@@ -117,70 +119,53 @@ def EvalMember(self: object, member_name: str, obj_type: type):
         return None
 
 
-def get_current_path(file_name):
+def get_current_path(file_name) -> Path:
     """
     返回文件的绝对路径
     """
-    return path.abspath(file_name)
+    return Path(file_name).resolve()
 
 
-def get_file_info(file_path):
+def get_file_info(file_path) -> Tuple[Path,Path]:
     """
     获取文件路径和名称信息\n
     输入：文件绝对路径
     输出：
         tuple[0]: file_path所在的目录的绝对地址
-        tuple[1]: file_path对应文件的文件名（去除后缀）
+        tuple[1]: file_path对应文件的文件名, 无后缀
     """
-    current_dir = path.dirname(file_path)  # 获取目标文件夹
-    file_name = path.basename(file_path)  # 获取原始Python文件的名称
-    file_name_no_suf = path.splitext(file_name)[0]  # 去除后缀
-
-    return current_dir, file_name_no_suf
-
-
-def get_curdir():
-    return getcwd()
+    filepath = Path(file_path)
+    current_dir = filepath.parent
+    file_name = filepath.stem
+    return current_dir, file_name
 
 
-def get_tmp_dir_path():
-    return path.join(get_curdir(), ".py_chip")
+def get_curdir() -> Path:
+    return Path.cwd()
 
 
-def make_tmp_dir(target_dir: str):
-    if path.exists(target_dir):
-        pass
-    else:
-        makedirs(target_dir)
+def get_tmp_dir_path() -> Path:
+    return get_curdir().joinpath(".py_chip")
 
 
-def file_list_parse(file_path,suffix=".sv") -> List:
+def make_tmp_dir(target_dir: Path) -> None:
+    if not target_dir.exists():
+        target_dir.mkdir(parents=True)
+
+
+def file_list_parse(file_path:Path, formats:Tuple["str"]) -> FileList:
     file_list = []
-    with open(file_path) as f:
+    with file_path.open() as f:
         line = f.readline()
         while line:
             # 去除换行符
             tmp_str = line.replace("\n", "")
-            if path.splitext(tmp_str)[-1] == suffix:
+            if Path(tmp_str).suffix in formats:
                 # 判断是否为.v文件
                 file_list.append(tmp_str)
-            line = line = f.readline()
+            line = f.readline()
 
     return file_list
-
-def file_list_str_parse(file_path,suffix=".sv") -> str:
-    file_list = []
-    with open(file_path) as f:
-        line = f.readline()
-        while line:
-            # 去除换行符
-            tmp_str = line.replace("\n", "")
-            if path.splitext(tmp_str)[-1] == suffix:
-                # 判断是否为.v文件
-                file_list.append(line)
-            line = line = f.readline()
-
-    return "".join(file_list)
 
 
 def verilog_range(start: int, stop: int, step: int) -> List:
@@ -220,10 +205,19 @@ def verilog_pos_sel(key: slice) -> List:
         return verilog_range(key.start, key.stop, key.step)
 
 
-def clog2(x: int):
-    """
-    获取正数x的以2为底数的对数，结果向上取整\n
-    x为无符号数，如果输入数字<=0，则报错
+def clog2(x: int) -> int:
+    """ get the ceil of the logarithm(integer) of number `x` to base 2
+
+    Note that if `x` is 1, this function return `1` rather than `0`
+
+    Args:
+        x (int): the number
+
+    Raises:
+        ValueError: if x <= 0
+
+    Returns:
+        int: ceil of log2(x)
     """
     if x <= 0:
         raise ValueError("X in func:[clog2] should be positive")
@@ -237,9 +231,19 @@ def clog2(x: int):
         return result
 
 
-def log2(x: int):
-    """
-    x : A positive num
+def log2(x: int) -> int:
+    """ get the logarithm(integer) of number `x` to base 2
+
+    Note that if `x` is 1, this function return `1` rather than `0`
+
+    Args:
+        x (int): the number
+
+    Raises:
+        ValueError: if x <= 0
+
+    Returns:
+        int: log2(x)
     """
     if x <= 0:
         raise ValueError("X in func:[log2] should be positive")

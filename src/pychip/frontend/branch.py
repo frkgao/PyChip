@@ -7,7 +7,7 @@ from pychip.frontend.base_cell import BaseCell, Cell
 
 
 class Branch:
-    def __init__(self, node: Union[BranchTree,BranchRoot]) -> None:
+    def __init__(self, node: Union[BranchTree, BranchRoot]) -> None:
         self.__tree_node = node
         self._getitem_flag = False
         self._setitem_driver = None
@@ -104,5 +104,3 @@ class ElifBranch(Branch):
             return self
 
         return elif_expression
-
-

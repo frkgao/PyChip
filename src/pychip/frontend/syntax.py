@@ -218,6 +218,7 @@ def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
 
     return Num(num, width, signed, "h")
 
+
 def AND(a: Cell, b: Cell) -> Cell:
     """Logical AND operation
 
@@ -247,7 +248,7 @@ def NOT(a: Cell) -> Cell:
     return reduce_op(a, "!")
 
 
-def Any(*exprs:Iterable[Cell]) -> Cell:
+def Any(*exprs: Iterable[Cell]) -> Cell:
     """Logical OR for expressions
 
     Args:
@@ -260,7 +261,8 @@ def Any(*exprs:Iterable[Cell]) -> Cell:
         tmp_op_cell.__node__.assign_list.append(cell.__node__)
     return tmp_op_cell
 
-def All(*exprs:Iterable[Cell]) -> Cell:
+
+def All(*exprs: Iterable[Cell]) -> Cell:
     """Logical AND for expressions
 
     Args:

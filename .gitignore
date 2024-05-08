@@ -155,3 +155,4 @@ docs/picture/*.drawio*
 docs/autodoc.db.json
 docs/_autodoc
 docs/code/*.sv
+result.json

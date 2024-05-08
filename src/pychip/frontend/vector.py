@@ -61,12 +61,11 @@ class Vector(Container):
             self.__node__._node_list.append(tmp_cell.__node__)
 
     def __pre__(self):
-        super(Container,self).__init__(VectorNode())
+        super(Container, self).__init__(VectorNode())
         super().__ctn_init__()
 
     def __post__(self):
-        """屏蔽父类方法
-        """
+        """屏蔽父类方法"""
         return None
 
     def __getitem__(self, key):
@@ -88,7 +87,7 @@ class Vector(Container):
         elif isinstance(key, Cell):
             case_list = [Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())]
             ADD_CHECK(1, self, key.__node__)
-            result = Case(key)(*case_list,default=UNKNOWN)
+            result = Case(key)(*case_list, default=UNKNOWN)
             result._getitem_flag = True
             result._setitem_driver = self
             return result

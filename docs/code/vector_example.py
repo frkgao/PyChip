@@ -3,7 +3,11 @@
 """
 
 from pychip import *
-from container_example import Complex
+
+class Complex(Container):
+    def __init__(self,width:int = 8):
+        self.real  = logic(width)
+        self.imag  = logic(width)
 
 
 class MyModule(Module):

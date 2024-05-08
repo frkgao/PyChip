@@ -77,5 +77,4 @@ class CaseTest(Module):
 
 
 if __name__ == "__main__":
-
-    Top().module_gen(CaseTest())
+    Top(history_clear=False).module_gen(CaseTest())
