@@ -7,7 +7,7 @@ from copy import copy
 from typing import List, Literal, Optional, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
-from pychip.comm.log import INFO
+from pychip.comm.types import Hierarchy
 
 __all__ = []
 
@@ -189,13 +189,14 @@ class Obj:
         """
         return separator.join(self.get_full_path)
 
-    def print_all_module_hierarchy(self):
+    def get_module_hierarchy(self) -> Hierarchy:
         """
         打印自身的以及所有子成员的层次
         """
-        INFO(0, self.get_full_path_str())
-        for son_obj in self.son_obj_list:
-            son_obj.print_all_module_hierarchy()
+
+        return Hierarchy(self.obj_name,
+                         self.get_module_name(),
+                         [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list])
 
     def get_module_no(self):
         """

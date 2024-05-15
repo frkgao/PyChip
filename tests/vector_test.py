@@ -79,5 +79,5 @@ class VecTest(Module):
 
 if __name__ == "__main__":
     top = Top(log_level=PYCHIP_DEBUG).module_gen(VecTest(width = 4))
-    # top.print_all_module_hierarchy()
+    # print(top.get_module_hierarchy())
     # top.print_all_expression()

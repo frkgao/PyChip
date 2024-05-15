@@ -11,8 +11,8 @@ module ALU(
     input  logic         [15:0]     iq_b_i_data_q           , //Wire     * iq_b_i.data_q
     output logic         [15:0]     iq_comb0_o_data_i       , //Wire     * iq_comb0_o.data_i
     output logic         [15:0]     iq_comb0_o_data_q       , //Wire     * iq_comb0_o.data_q
-    output logic         [15:0]     iq_comb1_o_data_data_i  , //Wire     * iq_comb1_o.data.data_i
-    output logic         [15:0]     iq_comb1_o_data_data_q  , //Wire     * iq_comb1_o.data.data_q
+    output logic         [15:0]     iq_comb1_o_data_data_i  , //Reg      * iq_comb1_o.data.data_i
+    output logic         [15:0]     iq_comb1_o_data_data_q  , //Reg      * iq_comb1_o.data.data_q
     output logic                    iq_comb1_o_data_vld     , //Wire     * iq_comb1_o.data_vld
     output logic         [15:0]     iq_comb2_o_data_data_i  , //RegInit  * iq_comb2_o.data.data_i
     output logic         [15:0]     iq_comb2_o_data_data_q  , //RegInit  * iq_comb2_o.data.data_q

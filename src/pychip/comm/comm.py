@@ -22,9 +22,7 @@ USER_TEMP_CELL_NAME = "_Tmp_Cell_"
 
 USER_TEMP_MOD_NAME = "_T_"
 
-FLIST_NAME = "file_list.f"
-
-BB_FLIST_NAME = "bb_file_list.f"
+DESIGN_FILE = "design.json"
 
 
 """

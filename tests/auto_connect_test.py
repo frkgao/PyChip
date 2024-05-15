@@ -63,4 +63,4 @@ if __name__ == "__main__":
     # top = Top().module_gen(WrapperA())
     top = Top().module_gen(WrapperC())
     top.auto_connect_report()
-    top.print_all_module_hierarchy()
+    print(top.get_module_hierarchy())

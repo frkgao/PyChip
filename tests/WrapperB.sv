@@ -1,7 +1,7 @@
 module WrapperB(
-    output logic                    A_B_0_a,
-    output logic                    A_B_0_b,
-    input  logic         [1:0]      A_B_0_c
+    output logic                    A_B_0_a                 , //Wire     * A_B_0.a
+    output logic                    A_B_0_b                 , //Wire     * A_B_0.b
+    input  logic         [1:0]      A_B_0_c                   //Wire     * A_B_0.c
 );
 
 
@@ -14,4 +14,4 @@ ModuleB u_b(
 
 
 endmodule
-//End WrapperB
+//================= End Module [WrapperB] =================//

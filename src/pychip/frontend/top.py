@@ -3,23 +3,23 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+import json
 from datetime import datetime
 from difflib import Differ, SequenceMatcher
 from pathlib import Path
 from pprint import pprint
 from typing import List, Optional
 
+from pychip import __version__
 from pychip.comm.comm import (
-    BB_FLIST_NAME,
-    FLIST_NAME,
-    file_list_parse,
+    DESIGN_FILE,
     get_curdir,
     get_file_info,
     get_tmp_dir_path,
     make_tmp_dir,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
-from pychip.comm.types import FileList
+from pychip.comm.types import FileList, Hierarchy
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import Generator, get_generator
 
@@ -77,6 +77,10 @@ class Top:
 
         self.__curdir = get_curdir()
         now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
+        self.__design = {
+                            "pychip_version":__version__,
+                            "start_time":now_time
+                        }
 
         ## step 2: Config logger
         log_config(log_file, (log_file is not None), log_level, log_capacity)
@@ -89,7 +93,7 @@ class Top:
         self.__history_clear = history_clear
         self.__file_init()
 
-    def module_gen(self, top_module: BaseModule, rtl_type: Generator = "sv") -> None:
+    def module_gen(self, top_module: BaseModule, rtl_type: Generator = "sv") -> "Top":
         """Generate the file of Modules in Design
 
         Args:
@@ -125,7 +129,7 @@ class Top:
         self.__top_obj = top_module.__obj__
 
         self.__top_obj.set_obj_name(top_module.__class__.__name__)
-
+        self.__design["design_name"] = top_module.__class__.__name__
         self.__top_obj.top_module = True
         self.__top_obj.hierarchy_in_design = []
         self.__top_obj.init_hierarchy()
@@ -138,8 +142,10 @@ class Top:
         self.__bb_file_list: FileList = []
 
         self.__tmpdir_path = get_tmp_dir_path()
+        self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
+
         if self.__tmpdir_path.exists():
-            self.__old_flist_parse(self.__tmpdir_path)
+            self.__old_flist_parse()
         else:
             make_tmp_dir(self.__tmpdir_path)
 
@@ -153,16 +159,13 @@ class Top:
         """
         get_generator(rtl_type)(self.__top_obj, self.__file_list, self.__bb_file_list)
 
-        file_list_path = self.__tmpdir_path.joinpath(FLIST_NAME)
-        bb_file_list_path = self.__tmpdir_path.joinpath(BB_FLIST_NAME)
+        self.__design["hierarchy"] = self.__top_obj.get_module_hierarchy().dump()
+        self.__design["file_list"] = self.__file_list.copy()
+        self.__design["bbox_list"] = self.__bb_file_list.copy()
+        with self.__design_file.open("w") as f:
+            # python 3.7之后的字典可以记录元素插入顺序，因此可以直接dump，无需排序
+            json.dump(self.__design,f,indent=4)
 
-        with file_list_path.open("w") as f:
-            f.writelines(map(lambda x: x.strip() + "\n", self.__file_list))
-
-        if len(self.__bb_file_list) == 0:
-            return
-        with bb_file_list_path.open("w") as f:
-            f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
 
     def gen_file_list(self) -> None:
         """
@@ -198,6 +201,8 @@ class Top:
         Returns:
             List[str]: The list of modules in the design
         """
+        if not self.__top_parsed:
+            raise Exception("Cannot get the filelist of the design before evaluating")
         return self.__file_list.copy()
 
     @property
@@ -207,39 +212,47 @@ class Top:
         Returns:
             List[str]: The list of black-box modules in the design
         """
+        if not self.__top_parsed:
+            raise Exception("Cannot get the filelist of BBox before design evaluating")
         return self.__bb_file_list.copy()
 
-    def __old_flist_parse(self, dir_path: Path) -> None:
+    def __old_flist_parse(self) -> None:
         """
         根据file_list清理历史版本的RTL
         """
 
-        file_list_path = dir_path.joinpath(FLIST_NAME).resolve()
-
-        if file_list_path.exists():
-            self.__old_file_list = file_list_parse(file_list_path,(".sv",".v"))
+        if self.__design_file.exists():
+            with self.__design_file.open() as f:
+                old_design = json.load(f)
+                if "file_list" in old_design:
+                    self.__old_file_list = old_design["file_list"]
+                else:
+                    raise Exception("Cannot find file list of old design")
         else:
-            INFO(0, "History file_list not found!")
+            INFO(0, "Design file not found!")
             return
 
         if not self.__history_clear:
             return
         for f in self.__old_file_list:
             if (fpath := Path(f)).exists():
-                fpath.unlink()
-                INFO(0, f"Remove old RTL file : {f}")
+                if (file_suffix:=fpath.suffix) in (".sv",".v"):
+                    fpath.unlink()
+                    INFO(0, f"Remove old RTL file : {f}")
+                else:
+                    raise Exception(f"Found file: {f} with illegal format[{file_suffix}] \
+in file_list of the old design file: {self.__design_file}")
             else:
                 INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
 
-    def print_all_module_hierarchy(self):
+    def get_module_hierarchy(self) -> Hierarchy:
         if not self.__top_parsed:
-            ERROR(0, "Cannot print hierarchy because Top module have not been parsed!")
-            PLogger.log_statistic_clr()
-        self.__top_obj.print_all_module_hierarchy()
+            raise Exception("Cannot get the hierarchy before design evaluating")
+        return self.__top_obj.get_module_hierarchy()
 
     def print_top_io(self):
         if not self.__top_parsed:
-            raise Exception("Cannot print the top module which has not been parsed!")
+            raise Exception("Cannot print the io in top module before design evaluating!")
 
         for name, width in self.__top_obj.get_io("i"):
             print(f"input:  {name:<40} width: {width}")
