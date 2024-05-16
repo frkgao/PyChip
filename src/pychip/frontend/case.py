@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 __all__ = []
 
-from typing import Union
+from typing import Optional, Union
 
 from pychip.backend.branch_node import BranchRoot, CaseTree, IsTree
 from pychip.frontend.base_cell import BaseCell, Cell
@@ -22,7 +22,7 @@ class Is(Branch):
         """
         super().__init__(IsTree(cond.__node__))
 
-    def __eq__(self, other: BaseCell) -> bool:
+    def __eq__(self, other: BaseCell) -> "Is":
         tree_node = self.__tree_node__
         tree_node.expression = other.__node__
         tree_node.leaf_node_list.append(other.__node__)
@@ -83,7 +83,7 @@ def Case(C: Cell):
     case_branch.condition = C.__node__
     top_branch.__tree_node__.add_child(case_branch)
 
-    def get_expression(*case_items: Is, default: Union[Branch, BaseCell] = None) -> Branch:
+    def get_expression(*case_items: Is, default: Optional[Union[Branch, BaseCell]] = None) -> Branch:
         """Case item"""
         for case_node in case_items:
             tree_node = case_node.__tree_node__

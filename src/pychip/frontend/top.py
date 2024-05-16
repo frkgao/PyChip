@@ -8,7 +8,7 @@ from datetime import datetime
 from difflib import Differ, SequenceMatcher
 from pathlib import Path
 from pprint import pprint
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pychip import __version__
 from pychip.comm.comm import (
@@ -19,7 +19,7 @@ from pychip.comm.comm import (
     make_tmp_dir,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
-from pychip.comm.types import FileList, Hierarchy
+from pychip.comm.types import DesignInfo, FileList, HierarchyDict
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import Generator, get_generator
 
@@ -29,7 +29,7 @@ __all__ = []
 class Top:
     def __init__(
         self,
-        log_file: str = None,
+        log_file: Optional[str] = None,
         log_level=PYCHIP_INFO,
         log_capacity: int = 2048,
         history_clear=True,
@@ -77,10 +77,15 @@ class Top:
 
         self.__curdir = get_curdir()
         now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
-        self.__design = {
-                            "pychip_version":__version__,
-                            "start_time":now_time
-                        }
+        self.__design: DesignInfo = {
+            "pychip_version": __version__,
+            "start_time": now_time,
+            "work_dir":str(self.__curdir),
+            "design_name": "",
+            "hierarchy": None,
+            "file_list": [],
+            "bbox_list": [],
+        }
 
         ## step 2: Config logger
         log_config(log_file, (log_file is not None), log_level, log_capacity)
@@ -89,9 +94,89 @@ class Top:
         PLogger.pyc_logger.info(f"Start Time: {now_time}")
         PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
         self.__top_parsed = False
-        self.__old_file_list : Optional[FileList] = None
+        self.__old_file_list: Optional[FileList] = None
         self.__history_clear = history_clear
         self.__file_init()
+
+    """
+    Private methods
+    """
+
+    def __old_flist_parse(self) -> None:
+        """
+        根据file_list清理历史版本的RTL
+        """
+
+        if self.__design_file.exists():
+            with self.__design_file.open() as f:
+                old_design: DesignInfo = json.load(f)
+                if "file_list" in old_design:
+                    self.__old_file_list = old_design["file_list"]
+                else:
+                    raise Exception("Cannot find file list of old design")
+        else:
+            INFO(0, "Design file not found!")
+            return
+
+        if not self.__history_clear:
+            return
+        for f in self.__old_file_list:
+            if (fpath := Path(f)).exists():
+                if (file_suffix := fpath.suffix) in (".sv", ".v"):
+                    fpath.unlink()
+                    INFO(0, f"Remove old RTL file : {f}")
+                else:
+                    raise Exception(f"Found file: {f} with illegal format[{file_suffix}] \
+in file_list of the old design file: {self.__design_file}")
+            else:
+                INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
+
+    def __file_init(self):
+        self.__file_list: FileList = []
+        self.__bb_file_list: FileList = []
+
+        self.__tmpdir_path = get_tmp_dir_path()
+        self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
+
+        if self.__tmpdir_path.exists():
+            self.__old_flist_parse()
+        else:
+            make_tmp_dir(self.__tmpdir_path)
+
+    def __top_obj_init(self, top_module: BaseModule):
+        # 初始化顶层信息
+        self.__top_obj = top_module.__obj__
+
+        self.__top_obj.set_obj_name(top_module.__class__.__name__)
+        self.__design["design_name"] = top_module.__class__.__name__
+        self.__design["hierarchy"] = None
+        self.__top_obj.top_module = True
+        self.__top_obj.hierarchy_in_design = []
+        self.__top_obj.init_hierarchy()
+
+        self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
+        # 初始化所有模块层次
+
+    def __file_gen(self, rtl_type: Generator):
+        """生成RTL代码文件
+
+        Args:
+            * rtl_type (Generator): 文件类型
+                - "sv": 生成`SystemVerilog` 文件
+                - "v" : 生成`Verilog` 文件
+        """
+        get_generator(rtl_type)(self.__top_obj, self.__file_list, self.__bb_file_list)
+
+        self.__design["hierarchy"] = self.__top_obj.get_module_hierarchy().dump()
+        self.__design["file_list"] = self.__file_list
+        self.__design["bbox_list"] = self.__bb_file_list
+        with self.__design_file.open("w") as f:
+            # python 3.7之后的字典可以记录元素插入顺序，因此可以直接dump，无需排序
+            json.dump(self.__design, f, indent=4)
+
+    """
+    Public methods
+    """
 
     def module_gen(self, top_module: BaseModule, rtl_type: Generator = "sv") -> "Top":
         """Generate the file of Modules in Design
@@ -123,49 +208,6 @@ class Top:
                 pprint(list(Differ().compare(self.__old_file_list, self.__file_list)), indent=4)
 
         return self
-
-    def __top_obj_init(self, top_module: BaseModule):
-        # 初始化顶层信息
-        self.__top_obj = top_module.__obj__
-
-        self.__top_obj.set_obj_name(top_module.__class__.__name__)
-        self.__design["design_name"] = top_module.__class__.__name__
-        self.__top_obj.top_module = True
-        self.__top_obj.hierarchy_in_design = []
-        self.__top_obj.init_hierarchy()
-
-        self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
-        # 初始化所有模块层次
-
-    def __file_init(self):
-        self.__file_list: FileList = []
-        self.__bb_file_list: FileList = []
-
-        self.__tmpdir_path = get_tmp_dir_path()
-        self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
-
-        if self.__tmpdir_path.exists():
-            self.__old_flist_parse()
-        else:
-            make_tmp_dir(self.__tmpdir_path)
-
-    def __file_gen(self, rtl_type: Generator):
-        """生成RTL代码文件
-
-        Args:
-            * rtl_type (Generator): 文件类型
-                - "sv": 生成`SystemVerilog` 文件
-                - "v" : 生成`Verilog` 文件
-        """
-        get_generator(rtl_type)(self.__top_obj, self.__file_list, self.__bb_file_list)
-
-        self.__design["hierarchy"] = self.__top_obj.get_module_hierarchy().dump()
-        self.__design["file_list"] = self.__file_list.copy()
-        self.__design["bbox_list"] = self.__bb_file_list.copy()
-        with self.__design_file.open("w") as f:
-            # python 3.7之后的字典可以记录元素插入顺序，因此可以直接dump，无需排序
-            json.dump(self.__design,f,indent=4)
-
 
     def gen_file_list(self) -> None:
         """
@@ -216,39 +258,11 @@ class Top:
             raise Exception("Cannot get the filelist of BBox before design evaluating")
         return self.__bb_file_list.copy()
 
-    def __old_flist_parse(self) -> None:
-        """
-        根据file_list清理历史版本的RTL
-        """
-
-        if self.__design_file.exists():
-            with self.__design_file.open() as f:
-                old_design = json.load(f)
-                if "file_list" in old_design:
-                    self.__old_file_list = old_design["file_list"]
-                else:
-                    raise Exception("Cannot find file list of old design")
-        else:
-            INFO(0, "Design file not found!")
-            return
-
-        if not self.__history_clear:
-            return
-        for f in self.__old_file_list:
-            if (fpath := Path(f)).exists():
-                if (file_suffix:=fpath.suffix) in (".sv",".v"):
-                    fpath.unlink()
-                    INFO(0, f"Remove old RTL file : {f}")
-                else:
-                    raise Exception(f"Found file: {f} with illegal format[{file_suffix}] \
-in file_list of the old design file: {self.__design_file}")
-            else:
-                INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
-
-    def get_module_hierarchy(self) -> Hierarchy:
+    def get_module_hierarchy(self) -> Dict[str, HierarchyDict]:
         if not self.__top_parsed:
             raise Exception("Cannot get the hierarchy before design evaluating")
-        return self.__top_obj.get_module_hierarchy()
+        # 重新生成，因为内容可能被修改
+        return self.__top_obj.get_module_hierarchy().dump()
 
     def print_top_io(self):
         if not self.__top_parsed:

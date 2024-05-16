@@ -124,7 +124,7 @@ def get_current_path(file_name) -> Path:
     return Path(file_name).resolve()
 
 
-def get_file_info(file_path) -> Tuple[Path,Path]:
+def get_file_info(file_path) -> Tuple[Path, Path]:
     """
     获取文件路径和名称信息\n
     输入：文件绝对路径
@@ -151,7 +151,7 @@ def make_tmp_dir(target_dir: Path) -> None:
         target_dir.mkdir(parents=True)
 
 
-def file_list_parse(file_path:Path, formats:Tuple["str"]) -> FileList:
+def file_list_parse(file_path: Path, formats: Tuple["str"]) -> FileList:
     file_list = []
     with file_path.open() as f:
         line = f.readline()
@@ -204,7 +204,7 @@ def verilog_pos_sel(key: slice) -> List:
 
 
 def clog2(x: int) -> int:
-    """ get the ceil of the logarithm(integer) of number `x` to base 2
+    """get the ceil of the logarithm(integer) of number `x` to base 2
 
     Note that if `x` is 1, this function return `1` rather than `0`
 
@@ -230,7 +230,7 @@ def clog2(x: int) -> int:
 
 
 def log2(x: int) -> int:
-    """ get the logarithm(integer) of number `x` to base 2
+    """get the logarithm(integer) of number `x` to base 2
 
     Note that if `x` is 1, this function return `1` rather than `0`
 

@@ -1,3 +1,4 @@
+from collections.abc import Iterable, Sequence
 from pychip import *
 
 class TestContainer(Container):
@@ -132,6 +133,12 @@ class DefaultZeroTest(Module):
 
         self.t_vc1 = vector(3,TestContainer())
         self.t_vc2 = vector(3,TestContainer())
+
+        print(isinstance(self.t_vc1,Sequence))
+        print(isinstance(self.t_vc1,Iterable))
+        print(isinstance(self.t_vc1[0],Sequence))
+        print(isinstance(self.t_vc1[0],Iterable))
+        print(isinstance(self.t_vc1[0],Interface))
 
         self.t_vc1 @= ZERO
 

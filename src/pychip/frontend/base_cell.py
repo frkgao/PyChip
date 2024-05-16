@@ -18,7 +18,7 @@ class BaseCell:
         """
         Cell 基类
         """
-        self.__node = node
+        self.__node: BaseNode = node
 
     @property
     def __node__(self):
@@ -40,7 +40,7 @@ class BaseCell:
         """
         判断Cell是否为IO
         """
-        return self.__node.is_io
+        return self.__node.is_io()
 
     def __add__(self, other):
         """
@@ -127,7 +127,7 @@ def comm_op_wrapper(self, other, op_str: str):
         return mon_op_comm(self, op_str, other, False)
     if isinstance(other, float):
         return mon_op_comm(self, op_str, int(other))
-    ADD_ERROR(6, self.__node__, other, op_str)
+    raise Exception(f"TypeError! found illegal type of the operand of {op_str}")
 
 
 def right_op_wrapper(self, other, op_str: str):

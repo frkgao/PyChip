@@ -9,7 +9,7 @@ from logging import ERROR as LOG_ERROR
 from logging import INFO as LOG_INFO
 from logging import WARNING as LOG_WARNING
 from logging import FileHandler, Formatter, Handler, StreamHandler, getLogger
-from typing import List
+from typing import List, Optional
 
 CHK_FAIL = True
 CHK_PASS = False
@@ -390,7 +390,7 @@ class PLogger:
 
 
 def log_config(
-    log_file_path: str = None,
+    log_file_path: Optional[str] = None,
     log_file_enable: bool = False,
     level: LogLevel = LogLevel.Info,
     log_capacity: int = 2048,

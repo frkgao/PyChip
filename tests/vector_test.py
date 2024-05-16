@@ -23,6 +23,7 @@ class VecTest(Module):
         self.v_3 = vector(3,logic(3)).as_reg()
 
         self.v_0[0].as_reg()
+        a = self.v_0[0]
         self.v_0[1].as_reg()
         # self.v_0[2].as_reg_init()
         self.v_0[0] @= self.i_0
@@ -35,6 +36,7 @@ class VecTest(Module):
         self.v_2[0]     @= self.i_2
         self.v_2[3]     @= self.i_3
         self.v_3        @= self.v_0[3:1]
+        b = self.v_0[3:1]
 
         self.nested_vector_test()
         self.mixed_vector_test()
@@ -78,6 +80,11 @@ class VecTest(Module):
 
 
 if __name__ == "__main__":
-    top = Top(log_level=PYCHIP_DEBUG).module_gen(VecTest(width = 4))
+    top = Top(log_level=PYCHIP_DEBUG,history_clear=False).module_gen(VecTest(width = 4))
     # print(top.get_module_hierarchy())
     # top.print_all_expression()
+    for cell in VecTest(width = 4).v_0:
+        print(cell.__node__.get_original_name())
+
+    for cell in reversed(VecTest(width = 4).v_0):
+        print(cell.__node__.get_original_name())

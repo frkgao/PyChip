@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Iterable, Optional, Tuple, Union
+from typing import Iterable, Optional, Union
 
 from pychip.backend.branch_node import BranchRoot
 from pychip.backend.node import OperatorNode
@@ -57,7 +57,7 @@ def If(condition: Cell):
     return if_expression
 
 
-def concat(*args: Tuple[Cell]) -> Cell:
+def concat(*args: Cell) -> Cell:
     """concatenate one or more cells into a bus
 
     Args::

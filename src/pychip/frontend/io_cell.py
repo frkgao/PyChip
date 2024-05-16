@@ -145,7 +145,7 @@ class InOut(Logic):
         return None  # cannot assign again
 
 
-def logic(width: int = None):
+def logic(width: Optional[int] = None):
     """Get a logic cell which is the alias of the wire and is used in Containers
 
     Args:

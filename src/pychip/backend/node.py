@@ -32,7 +32,7 @@ class WireNode(BaseNode):
         "full_path_in_module",
         "dependent_id",
         "container_idx",
-        "branch_exist"
+        "branch_exist",
     )
 
     def __init__(self) -> None:
@@ -49,7 +49,7 @@ class WireNode(BaseNode):
         # flag or value used during the process
         self.dependent_id: Optional[int] = 0  # 默认是非独立cell
         self.container_idx = None
-        self.branch_exist : bool = False
+        self.branch_exist: bool = False
 
     @property
     def independent_flag(self) -> bool:
@@ -438,9 +438,6 @@ class ContainerNode(RegNode):
         for node in self._node_list:
             node.set_output()
 
-    def is_interface(self) -> bool:
-        return False
-
     def is_io(self) -> bool:
         return super().is_io() or self.is_interface()
 
@@ -755,6 +752,13 @@ class InterfaceNode(ContainerNode):
 
 
 class VectorNode(ContainerNode):
+
+    __slots__ = ("interface_nodes")
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.interface_nodes:Optional[Iterable[InterfaceNode]] = None
+
     def is_vector(self) -> bool:
         return True
 
@@ -1103,6 +1107,7 @@ class ResetZero(NumNode):
     def is_singleton(self) -> bool:
         return True
 
+
 _ResetZeroNode = ResetZero()
 
 ZeroNode = deepcopy(ResetZero())
@@ -1121,6 +1126,7 @@ class _UnknownNode(NumNode):
 
     def is_singleton(self) -> bool:
         return True
+
 
 UnknownNode = _UnknownNode()
 

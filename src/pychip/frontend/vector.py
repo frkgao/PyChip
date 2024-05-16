@@ -3,8 +3,8 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from copy import copy, deepcopy
-from typing import Iterable, Literal, Union
+from copy import deepcopy
+from typing import Generic, Iterable, Literal, TypeVar, overload
 
 from pychip.backend.node import OperatorNode, VectorNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
@@ -12,16 +12,16 @@ from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
 from pychip.frontend.case import Case, Is
-from pychip.frontend.cell import UNKNOWN
+from pychip.frontend.cell import UNKNOWN, Reg, RegInit
 from pychip.frontend.container import Container
-from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Logic
 from pychip.frontend.syntax import Dec, If
 
 __all__ = []
 
+T = TypeVar("T",covariant=True,bound=BaseCell)
 
-class Vector(Container):
+class Vector(Container,Generic[T]):
     def __init__(self, n: int, cell):
         """Get a vector object
 
@@ -32,24 +32,20 @@ class Vector(Container):
 
         if n <= 0:
             raise ValueError("n must be a positive number")
-        self._Container__vec_len = n
-        self.__interface_vec = None
         if isinstance(cell, list):  # 创建临时Vector，getitem使用
-            self._Container__vec = cell
+            self.__vec__.extend(cell)
             for m_cell in cell:
                 self.__node__._node_list.append(m_cell.__node__)
         elif isinstance(cell, BaseCell):
             self.__init_vector(n, cell)
-            if isinstance(cell, Interface):
-                self.__interface_vec = copy(self._Container__vec)
-            elif isinstance(cell, Vector) and cell._get_interface_vec is not None:
-                raise Exception("cannot init nest interface vector")
+            # 处理vector中的interface
+            if cell.__node__.is_interface():
+                self.__node__.interface_nodes = self.__node__._node_list.copy
+            elif cell.__node__.is_vector() and cell.__node__.interface_nodes is not None:
+                self.__node__.interface_nodes = []
+                self.__node__.interface_nodes.extend(cell.__node__._node_list)
         else:
             raise TypeError("Illegal Cell Type in init() of Vector")
-
-    @property
-    def _get_interface_vec(self):
-        return self.__interface_vec
 
     def __init_vector(self, n: int, cell: BaseCell):
         for i in range(n):
@@ -57,7 +53,7 @@ class Vector(Container):
             tmp_cell.__node__.cell_name = str(i)
             tmp_cell.__node__.parent_container = self.__node__
             tmp_cell.__node__.container_idx = i
-            self._Container__vec.append(tmp_cell)
+            self.__vec__.append(tmp_cell)
             self.__node__._node_list.append(tmp_cell.__node__)
 
     def __pre__(self):
@@ -67,6 +63,13 @@ class Vector(Container):
     def __post__(self):
         """屏蔽父类方法"""
         return None
+
+    @overload
+    def __getitem__(self, idx:int) -> T:...
+    @overload
+    def __getitem__(self, s:slice) -> "Vector[T]":...
+    @overload
+    def __getitem__(self, c:Cell) -> Branch:...
 
     def __getitem__(self, key):
         # TODO, 重载索引检查的打印信息，方便调试
@@ -158,23 +161,43 @@ class Vector(Container):
         op_cell.__node__.assign_list = flatten_list
         return op_cell
 
+    def as_reg(self) -> "Vector[Reg]":
+        return super().as_reg()
 
-class MixedVector(Vector):
+    def as_reg_init(self) -> "Vector[RegInit]":
+        return super().as_reg_init()
+
+
+def has_interface(cell):
+    cell_node = cell.__node__
+    return cell_node.is_interface() or (cell_node.is_vector()
+                                        and (cell_node.interface_nodes is not None))
+
+def get_interface_node(cell):
+    cell_node = cell.__node__
+    if cell_node.is_interface():
+        return (cell_node,)
+    elif cell_node.is_vector() and cell_node.interface_nodes is not None:
+        return cell_node.interface_nodes
+    else:
+        return ()
+
+class MixedVector(Vector,Generic[T]):
     """
     混合的向量，每个元素可以不同
     """
 
     def __init__(self, elements: Iterable[BaseCell]):
-        self._Container__vec = []
-        self._Container__vec_len = 0
-        self._Vector__interface_vec = None
+        super().__ctn_init__()
 
-        tmp_elements = tuple(elements)
+        ele_tuple = tuple(elements)
 
-        is_interface_vec = tuple(map(lambda x: isinstance(x, Interface), tmp_elements))
+        is_interface_vec = tuple(map(has_interface, elements))
         if any(is_interface_vec):
             if all(is_interface_vec):
-                self._Vector__interface_vec = copy(elements)
+                self.__node__.interface_nodes = []
+                for nodes in map(get_interface_node,elements):
+                    self.__node__.interface_nodes.extend(nodes)
             else:
                 raise Exception(
                     "Found error when initializing the mixed-vector,\
@@ -182,21 +205,18 @@ class MixedVector(Vector):
                                 all elements must be interface"
                 )
 
-        for ele in tmp_elements:
-            ele.__node__.cell_name = str(self._Container__vec_len)
+        for i,ele in enumerate(ele_tuple):
+            ele.__node__.cell_name = str(i)
             ele.__node__.parent_container = self.__node__
-            ele.__node__.container_idx = self._Container__vec_len
-            self._Container__vec.append(ele)
+            ele.__node__.container_idx = i
+            self.__vec__.append(ele)
             self.__node__._node_list.append(ele.__node__)
-            self._Container__vec_len += 1
             # 针对interface需要特别处理
 
-            if isinstance(ele, Vector) and ele._get_interface_vec is not None:
-                # 禁止在多维向量中例化interface
-                raise Exception("Cannot create a multi-dimension vector for interface")
 
+_T_vec = TypeVar("_T_vec",Logic,Container,covariant=True)
 
-def vector(n: int, element: Union[Logic, Container]) -> Vector:
+def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
     """generate a new vector for a same cell
 
     Args:
@@ -232,11 +252,11 @@ def vector(n: int, element: Union[Logic, Container]) -> Vector:
     return Vector(n, element)
 
 
-def mixed_vector(elements: Iterable[Union[Logic, Container]]) -> MixedVector:
+def mixed_vector(elements: Iterable[_T_vec]) -> MixedVector[_T_vec]:
     """get a new vector for different cells
 
     Args:
-        elements: The cells stored in mixed-vector. Must be the Iterable of instance of Logic or Container
+        elements (Iterable[Union[Logic, Container]]): The cells stored in mixed-vector.
 
     Example::
 

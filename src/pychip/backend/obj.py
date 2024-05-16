@@ -194,9 +194,9 @@ class Obj:
         打印自身的以及所有子成员的层次
         """
 
-        return Hierarchy(self.obj_name,
-                         self.get_module_name(),
-                         [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list])
+        return Hierarchy(
+            self.obj_name, self.get_module_name(), [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list]
+        )
 
     def get_module_no(self):
         """

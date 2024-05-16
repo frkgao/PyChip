@@ -15,7 +15,6 @@ from pychip.frontend.base_cell import BaseCell
 from pychip.frontend.cell import Num, RealCell
 from pychip.frontend.interface import Interface
 from pychip.frontend.io_cell import Input
-from pychip.frontend.vector import Vector
 
 __all__ = []
 
@@ -184,18 +183,20 @@ class BaseModule(metaclass=ModuleMeta):
                     # bypass所有操作符节点
                     ADD_WARNING(3, cell_node)
                     continue
-                elif isinstance(tmp_var, Vector) and (tmp_vec := tmp_var._get_interface_vec) is not None:
+                elif cell_node.is_vector() and cell_node.interface_nodes is not None:
                     # 对于包含interface的MixedVector做特殊处理，
                     # 将其中的interface加入obj的io_list中
                     cell_node.cell_name = item
                     cell_node.parent_module = self.__obj__
-                    for interface in tmp_vec:
+                    for interface in cell_node.interface_nodes:
                         self.__obj__.cell_node_list_append(interface.__node__)
+                    # 跳过cell_node_list_append(cell_node)
                     continue
                 elif cell_node.is_container():
                     cell_node.io_check()
+
                 cell_node.cell_name = item
-                cell_node.parent_module = self.__obj__  # !实际是父模块中的OBJ
+                cell_node.parent_module = self.__obj__
                 self.__obj__.cell_node_list_append(cell_node)
         self.__obj__._scan_all_tmp_cell()
 

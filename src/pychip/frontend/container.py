@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from types import MethodType
-from typing import Iterable, List, Literal
+from typing import Generic, List, Literal, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
@@ -12,6 +12,7 @@ from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import BaseCell
 from pychip.frontend.branch import Branch
 from pychip.frontend.cell import Num, RealCell, Reg, RegInit
+from pychip.frontend.io_cell import Input, Output
 
 __all__ = []
 
@@ -45,10 +46,18 @@ class ContainerMeta(type):
         return new_container
 
 
-class Container(BaseCell, metaclass=ContainerMeta):
+T = TypeVar("T",covariant=True,bound=BaseCell)
+
+class Container(BaseCell,Generic[T], metaclass=ContainerMeta):
     """
     The Base Class of Containers, should be inherited by Child class
     """
+
+    __slots__ = (
+        "__vec",
+        "__init_cnt",
+        "__current_idx"
+    )
 
     def __init__(self):
         """User must override this method"""
@@ -73,7 +82,6 @@ class Container(BaseCell, metaclass=ContainerMeta):
             self.__node__._node_list.append(tmp_node)
             self.__vec.append(tmp_var)
             i += 1
-        self.__vec_len = i
 
     def __pre__(self):
         super().__init__(ContainerNode())
@@ -82,7 +90,6 @@ class Container(BaseCell, metaclass=ContainerMeta):
     def __ctn_init__(self):
         self.__init_cnt = 0
         self.__vec = []
-        self.__vec_len = 0
 
     def __post__(self):
         self.__scan_node()
@@ -95,14 +102,6 @@ class Container(BaseCell, metaclass=ContainerMeta):
     @property
     def __vec__(self):
         return self.__vec
-
-    @property
-    def __v_len__(self):
-        return self.__vec_len
-
-    def __setvec__(self, vec: Iterable[BaseCell]):
-        self.__vec = vec
-        self.__vec_len = len(self.__vec)
 
     def __imatmul__(self, other):
         """
@@ -127,12 +126,12 @@ class Container(BaseCell, metaclass=ContainerMeta):
             else:
                 node.set_inout()
 
-    def as_input(self):
+    def as_input(self) -> "Container[Input]":
         self.__node__.set_input()
         self.__set_io("i")
         return self
 
-    def as_output(self):
+    def as_output(self) -> "Container[Output]":
         self.__node__.set_output()
         self.__set_io("o")
         return self
@@ -160,7 +159,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__node__.node_list_clear()
         self.__init_cnt += 1
 
-    def as_reg(self):
+    def as_reg(self) -> "Container[Reg]":
         """
         Convert the cell type of all the members into register WITHOUT reset pin
         """
@@ -170,7 +169,7 @@ class Container(BaseCell, metaclass=ContainerMeta):
             self.__node__.parent_container.node_list_clear()
         return self
 
-    def as_reg_init(self):
+    def as_reg_init(self) -> "Container[RegInit]":
         """
         Convert the cell type of all the members into register WITH reset pin
 
@@ -186,15 +185,19 @@ class Container(BaseCell, metaclass=ContainerMeta):
         self.__current_idx = 0
         return self
 
+    @overload
+    def __next__() -> T:...
+
     def __next__(self):
-        if self.__current_idx > self.__vec_len - 1:
+        if self.__current_idx > len(self.__vec) - 1:
             raise StopIteration
         else:
+            _tmp = self.__vec[self.__current_idx]
             self.__current_idx += 1
-            return self.__vec[self.__current_idx - 1]
+            return _tmp
 
     def __len__(self):
-        return self.__vec_len
+        return len(self.__vec)
 
 
 """

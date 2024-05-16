@@ -61,6 +61,6 @@ class WrapperC(Wrapper):
 
 if __name__ == "__main__":
     # top = Top().module_gen(WrapperA())
-    top = Top().module_gen(WrapperC())
+    top = Top(history_clear=False).module_gen(WrapperC())
     top.auto_connect_report()
     print(top.get_module_hierarchy())

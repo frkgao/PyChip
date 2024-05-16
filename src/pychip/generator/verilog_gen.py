@@ -32,6 +32,7 @@ non_block_assign = "<="
 
 VlogGenerator = Literal["sv", "v"]
 
+
 def get_sv_assign_expr(obj: Obj, node: WireNode, expr: BaseNode, assign_type: str) -> str:
     loader_name = node.get_name_in_module(obj)
     driver_name = remove_brackets(expr.get_name_in_module(obj))
@@ -55,14 +56,18 @@ def config_node_type_func(vlog_type: VlogGenerator) -> None:
     global get_assign_expr
 
     if vlog_type == "sv":
+
         def get_node_type(node: WireNode):
             return "logic"
+
         get_assign_expr = get_sv_assign_expr
         always_ff_str = "always_ff"
         always_comb_str = "always_comb"
     else:
+
         def get_node_type(node: WireNode):
             return node.get_type_in_verilog()
+
         get_assign_expr = get_vlog_assign_expr
         always_ff_str = "always"
         always_comb_str = "always @(*)"
@@ -566,7 +571,7 @@ Cannot append new default value to a branch which already has an Else branch",
             # 存在分支, 直接赋值已经被处理
             branch_expression = []
             node.branch_driver.branch_name = f"{always_ff_str} @{get_active_list(obj,node)}"
-            branch_expression.extend(condition_branch_gen(obj, node, node.branch_driver,non_block_assign))
+            branch_expression.extend(condition_branch_gen(obj, node, node.branch_driver, non_block_assign))
             return branch_expression
 
 
@@ -623,9 +628,7 @@ def wire_group_gen(obj: Obj, container: ContainerNode, wire_list: List[WireNode]
         for node in wire_list:
             node.width_check_start(obj)
             if node.assign_list is not None:
-                branch_expression.append(
-                    f"assign {get_assign_expr(obj,node,node.assign_list[0],block_assign)};\n"
-                )
+                branch_expression.append(f"assign {get_assign_expr(obj,node,node.assign_list[0],block_assign)};\n")
             else:
                 return no_driver_proc(obj, node)
         return branch_expression
@@ -656,9 +659,7 @@ Cannot find any driver for container {container.get_full_name_in_module()}",
                 )
                 return ()
             node.width_check_start(obj)
-            branch_expression.append(
-                f"    {get_assign_expr(obj,node,node.assign_list[0],non_block_assign)};\n"
-            )
+            branch_expression.append(f"    {get_assign_expr(obj,node,node.assign_list[0],non_block_assign)};\n")
         branch_expression.append("end\n")
         return branch_expression
     else:
@@ -679,11 +680,9 @@ Cannot find any driver for container {container.get_full_name_in_module()}",
 [{container.get_full_name_in_module()}] who already have default branch",
                 )
         branch_expression.extend(
-            group_condition_branch_gen(obj,
-                                       container,
-                                       reg_list,
-                                       container.branch_driver.first_child,
-                                       non_block_assign, 1)
+            group_condition_branch_gen(
+                obj, container, reg_list, container.branch_driver.first_child, non_block_assign, 1
+            )
         )
         branch_expression.append("end\n")
         return branch_expression
@@ -732,12 +731,9 @@ def reg_init_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNod
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)
     container.branch_driver.branch_name = f"{always_ff_str} @{get_active_list(obj,container)}"
     branch_expression = []
-    branch_expression.extend(group_condition_branch_gen(obj,
-                                                        container,
-                                                        reg_list,
-                                                        container.branch_driver,
-                                                        non_block_assign)
-                                                        )
+    branch_expression.extend(
+        group_condition_branch_gen(obj, container, reg_list, container.branch_driver, non_block_assign)
+    )
     # branch_expression.append("\n")
     return branch_expression
 

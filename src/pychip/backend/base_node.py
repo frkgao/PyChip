@@ -53,7 +53,7 @@ class BaseNode:
         self.cell_init_completed: bool = False
         self.width_check_done: bool = False
         self.width_gen_done: bool = False
-        self.loaders: List["BaseNode", "BranchTree"] = []
+        self.loaders: List["BaseNode|BranchTree"] = []
 
     @property
     def is_tmp_cell(self) -> bool:
@@ -112,6 +112,9 @@ class BaseNode:
     def is_singleton(self) -> bool:
         return False
 
+    def is_interface(self) -> bool:
+        return False
+
     @abstractmethod
     def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
         pass
@@ -157,9 +160,9 @@ class BranchTree(Tree):
     def __init__(self) -> None:
         super().__init__()
 
-        self.condition = None
-        self.expression = None  # 只有在叶子节点上为表达式，其它节点上为空值
-        self.branch_name = None
+        self.condition: Optional[BaseNode] = None
+        self.expression: Optional[BaseNode] = None  # 只有在叶子节点上为表达式，其它节点上为空值
+        self.branch_name: Optional[str] = None
         self._width = None  # 表达式的位宽，由所有expression中的最大值确定
         # self.cycle_scan_flag= False    # 位宽遍历时，可能出现循环引用
         self.op_tmp_node_flag = True
