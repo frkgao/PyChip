@@ -281,13 +281,15 @@ always @(*) begin
 end
 always @(posedge clock ) begin
     t_vs1_0 <= t_v0_0;
-    t_vs1_3 <= 3'b0;
 end
 always @(posedge clock ) begin
     t_vs1_1 <= t_v1_0;
 end
 always @(posedge clock ) begin
     t_vs1_2 <= t_v1_1;
+end
+always @(posedge clock ) begin
+    t_vs1_3 <= 3'b0;
 end
 always @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin

@@ -162,7 +162,7 @@ def internal_expression_gen(obj: Obj, node_list: List[WireNode]):
     """生成本模块中internal的表达式,obj为本模块"""
     tmp_list = []
     for node in node_list:
-        if node.is_container() and node.auto:
+        if node.auto:
             # 对于自动连线产生的container，不需要生成表达式，可以直接连到output或input
             continue
         tmp_list.extend(node_expression_gen(obj, node))

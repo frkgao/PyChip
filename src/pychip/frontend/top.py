@@ -80,7 +80,7 @@ class Top:
         self.__design: DesignInfo = {
             "pychip_version": __version__,
             "start_time": now_time,
-            "work_dir":str(self.__curdir),
+            "work_dir": str(self.__curdir),
             "design_name": "",
             "hierarchy": None,
             "file_list": [],

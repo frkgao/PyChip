@@ -46,18 +46,15 @@ class ContainerMeta(type):
         return new_container
 
 
-T = TypeVar("T",covariant=True,bound=BaseCell)
+T = TypeVar("T", covariant=True, bound=BaseCell)
 
-class Container(BaseCell,Generic[T], metaclass=ContainerMeta):
+
+class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
     """
     The Base Class of Containers, should be inherited by Child class
     """
 
-    __slots__ = (
-        "__vec",
-        "__init_cnt",
-        "__current_idx"
-    )
+    __slots__ = ("__vec", "__init_cnt", "__current_idx")
 
     def __init__(self):
         """User must override this method"""
@@ -186,7 +183,7 @@ class Container(BaseCell,Generic[T], metaclass=ContainerMeta):
         return self
 
     @overload
-    def __next__() -> T:...
+    def __next__() -> T: ...
 
     def __next__(self):
         if self.__current_idx > len(self.__vec) - 1:

@@ -24,6 +24,10 @@ class Wrapper(RawModule):
 
     def __post__(self, kwargs, filepath):
         super().__post__(kwargs, filepath)
+        if len(self.__obj__.output_list) == 0:
+            self.__obj__._output_list = None
+        if len(self.__obj__.input_list) == 0:
+            self.__obj__._input_list = None
         self.__auto_connection()
 
     def add_interface_guard(self, interface_type: type):
@@ -73,7 +77,7 @@ class Wrapper(RawModule):
 
                         # 检查成功后，建立中间变量
                         internal_node = pair_node.convert_to_wire()
-                        internal_node.auto = True
+                        internal_node.set_auto()
                         internal_node.cell_name = "_".join(
                             ("_AUTO_CONNECT", pair_node.interface_name, str(pair_node.sub_id))
                         )
@@ -105,7 +109,7 @@ class Wrapper(RawModule):
         for node in unconnected_nodes:
             # 将未连接的io提升到上层模块
             node_to_upper = deepcopy(node)
-            node_to_upper.auto = True
+            node_to_upper.set_auto()
             node_to_upper.cell_name = "_".join((node.interface_name, str(node.sub_id)))
             node_to_upper.parent_module = self.__obj__
             node_to_upper.origin = node.get_origin()

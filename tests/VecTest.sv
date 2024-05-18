@@ -67,27 +67,29 @@ logic        [2:0]           v3_err_0                ; // Reg      * v3_err[0]
 logic        [2:0]           v3_err_1                ; // Reg      * v3_err[1]
 logic        [2:0]           w0_err                  ; // Wire     * w0_err
 
-assign v_0_2 = i_2;
-assign v_0_3 = i_3;
 always_ff @(posedge clock ) begin
     v_0_0 <= i_0;
 end
 always_ff @(posedge clock ) begin
     v_0_1 <= i_1;
 end
+assign v_0_2 = i_2;
+assign v_0_3 = i_3;
 always_ff @(posedge clock ) begin
     v_1_0 <= v_0_3;
     v_1_1 <= v_0_2;
 end
 always_ff @(posedge clock ) begin
     v_2_0 <= i_2;
-    v_2_3 <= i_3;
 end
 always_ff @(posedge clock ) begin
     v_2_1 <= v_1_0;
 end
 always_ff @(posedge clock ) begin
     v_2_2 <= v_1_1;
+end
+always_ff @(posedge clock ) begin
+    v_2_3 <= i_3;
 end
 always_ff @(posedge clock ) begin
     v_3_0 <= v_0_1;

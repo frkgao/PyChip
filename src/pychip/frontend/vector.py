@@ -19,9 +19,10 @@ from pychip.frontend.syntax import Dec, If
 
 __all__ = []
 
-T = TypeVar("T",covariant=True,bound=BaseCell)
+T = TypeVar("T", covariant=True, bound=BaseCell)
 
-class Vector(Container,Generic[T]):
+
+class Vector(Container, Generic[T]):
     def __init__(self, n: int, cell):
         """Get a vector object
 
@@ -65,11 +66,11 @@ class Vector(Container,Generic[T]):
         return None
 
     @overload
-    def __getitem__(self, idx:int) -> T:...
+    def __getitem__(self, idx: int) -> T: ...
     @overload
-    def __getitem__(self, s:slice) -> "Vector[T]":...
+    def __getitem__(self, s: slice) -> "Vector[T]": ...
     @overload
-    def __getitem__(self, c:Cell) -> Branch:...
+    def __getitem__(self, c: Cell) -> Branch: ...
 
     def __getitem__(self, key):
         # TODO, 重载索引检查的打印信息，方便调试
@@ -170,8 +171,8 @@ class Vector(Container,Generic[T]):
 
 def has_interface(cell):
     cell_node = cell.__node__
-    return cell_node.is_interface() or (cell_node.is_vector()
-                                        and (cell_node.interface_nodes is not None))
+    return cell_node.is_interface() or (cell_node.is_vector() and (cell_node.interface_nodes is not None))
+
 
 def get_interface_node(cell):
     cell_node = cell.__node__
@@ -182,7 +183,8 @@ def get_interface_node(cell):
     else:
         return ()
 
-class MixedVector(Vector,Generic[T]):
+
+class MixedVector(Vector, Generic[T]):
     """
     混合的向量，每个元素可以不同
     """
@@ -196,7 +198,7 @@ class MixedVector(Vector,Generic[T]):
         if any(is_interface_vec):
             if all(is_interface_vec):
                 self.__node__.interface_nodes = []
-                for nodes in map(get_interface_node,elements):
+                for nodes in map(get_interface_node, elements):
                     self.__node__.interface_nodes.extend(nodes)
             else:
                 raise Exception(
@@ -205,7 +207,7 @@ class MixedVector(Vector,Generic[T]):
                                 all elements must be interface"
                 )
 
-        for i,ele in enumerate(ele_tuple):
+        for i, ele in enumerate(ele_tuple):
             ele.__node__.cell_name = str(i)
             ele.__node__.parent_container = self.__node__
             ele.__node__.container_idx = i
@@ -214,7 +216,8 @@ class MixedVector(Vector,Generic[T]):
             # 针对interface需要特别处理
 
 
-_T_vec = TypeVar("_T_vec",Logic,Container,covariant=True)
+_T_vec = TypeVar("_T_vec", Logic, Container, covariant=True)
+
 
 def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
     """generate a new vector for a same cell

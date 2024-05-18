@@ -170,7 +170,6 @@ always @(*) begin
         iq_comb0_o_data_q = 16'b0;
     end
 end
-assign iq_comb1_o_data_vld = i_op == 10'b1;
 always @(posedge clock ) begin
     if (i_op <= 10'b1) begin
         iq_comb1_o_data_data_i <= iq_a_i_data_i;
@@ -205,14 +204,7 @@ always @(posedge clock ) begin
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
     end
 end
-always @(posedge clock or negedge reset_n) begin
-    if (reset_n == 1'b0) begin
-        iq_comb2_o_data_vld <= 1'b0;
-    end
-    else begin
-        iq_comb2_o_data_vld <= i_op == 10'b11;
-    end
-end
+assign iq_comb1_o_data_vld = i_op == 10'b1;
 always @(posedge clock or negedge reset_n) begin
     if (reset_n == 1'b0) begin
         iq_comb2_o_data_data_i <= 16'd3;
@@ -249,6 +241,14 @@ always @(posedge clock or negedge reset_n) begin
     else begin
         iq_comb2_o_data_data_i <= 16'bx;
         iq_comb2_o_data_data_q <= 16'bx;
+    end
+end
+always @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        iq_comb2_o_data_vld <= 1'b0;
+    end
+    else begin
+        iq_comb2_o_data_vld <= i_op == 10'b11;
     end
 end
 

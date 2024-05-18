@@ -33,6 +33,7 @@ class WireNode(BaseNode):
         "dependent_id",
         "container_idx",
         "branch_exist",
+        "auto",
     )
 
     def __init__(self) -> None:
@@ -50,6 +51,7 @@ class WireNode(BaseNode):
         self.dependent_id: Optional[int] = 0  # 默认是非独立cell
         self.container_idx = None
         self.branch_exist: bool = False
+        self.auto: bool = False
 
     @property
     def independent_flag(self) -> bool:
@@ -148,45 +150,48 @@ class WireNode(BaseNode):
 
     def concise_input_declare(self, obj) -> bool:
         """
-        对于子模块的input和inout来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        对于子模块的input和inout来说, 只要确认该输入满足一定条件，可以直接连接到内部某个信号
         """
 
         return (
             (self.is_input() or self.is_inout())
             and self.branch_driver is None
             and self.assign_list is not None
+            and not self.branch_exist
             and not self.assign_list[0].is_operator()
             and (self.assign_list[0].get_parent_module() is obj or self.assign_list[0].is_number())
         )
 
     def concise_output_declare(self, obj) -> bool:
         """
-        对于子模块的output来说, 只要确认该输入满足一定条件，即可不在父模块中生成信号
+        对于子模块的output来说, 只要确认该输入满足一定条件，可以直接连接到内部某个信号上
         """
 
         return (
             self.is_output()
             and len(self.loaders) == 1
-            and isinstance(self.loaders[0], WireNode)
-            and self.loaders[0].get_parent_module() is obj
-            and self.loaders[0].branch_driver is None
-            and self.loaders[0].assign_list is not None
-            and len(self.loaders[0].assign_list) == 1
+            and isinstance((loader := self.loaders[0]), WireNode)
+            and (loader.is_output() or loader.auto)
+            and loader.is_wire()
+            and loader.get_parent_module() is obj
+            and loader.auto
         )
 
     def concise_output_expr(self, obj) -> bool:
         """
         对于本模块的输出来说，如果其直接对应了子模块的输出，则可以不用生成赋值语句
-        1. 没有branch driver
-        2. driver是一个output
-        3. driver有且只有一个loader
+        1. 本模块的输出没有branch driver
+        2. 本模块的输出的driver是子模块的output
+        3. 该输出的driver有且只有一个loader
         """
 
         return (
-            self.branch_driver is None
-            and isinstance(self.assign_list, tuple)
-            and self.assign_list[0].is_output()
-            and len(self.assign_list[0].loaders) == 1
+            self.is_wire()
+            and self.auto
+            and (driver := self.assign_list[0]).is_output()
+            and driver.get_parent_module() is not self.get_parent_module()
+            and len(driver.loaders) == 1
+            and driver.loaders[0] is self
         )
 
     def get_type_in_verilog(self) -> str:
@@ -307,12 +312,7 @@ class WireNode(BaseNode):
         other_node.loaders.append(self)
         if other_node.is_number():
             other_node.assign_list = (self,)
-
-        tmp_container = self.parent_container
-        while tmp_container is not None:
-            if tmp_container.independent_flag:
-                self.as_independent_cell()
-            tmp_container = tmp_container.parent_container
+        self.as_independent_cell()
 
     def assign_branch_proc(self, leaf_list: List[BaseNode], branch_tree: BranchRoot = None):
         if (curr_branch := self.branch_driver) is None:
@@ -324,6 +324,9 @@ class WireNode(BaseNode):
                 curr_branch.leaf_node_list.extend(leaf_list)
             else:
                 raise Exception("AssignError! Cannot assign new branch to a cell with old full branch")
+
+        if not self.independent_flag:
+            self.assign_list = None
 
         self.branch_exist = True
         for driver in leaf_list:
@@ -411,7 +414,6 @@ class ContainerNode(RegNode):
     __slots__ = (
         "_node_list",
         "__flatten_list",
-        "auto",
     )
 
     def __init__(self) -> None:
@@ -419,7 +421,6 @@ class ContainerNode(RegNode):
         self._node_type = NodeType.container
         self._node_list: List["WireNode|ContainerNode"] = []
         self.__flatten_list: List[WireNode] = None
-        self.auto = False
 
     def node_list_clear(self):
         if self.__flatten_list is None:
@@ -669,6 +670,16 @@ class ContainerNode(RegNode):
         new_container.cell_init_completed = True
         return new_container
 
+    def set_auto(self):
+        """设置自动连接flag
+        1. 自动连线中创建的container
+        2. module.connect()函数中的internal_node
+        3. module.connect()函数中top node
+        """
+        self.auto = True
+        for node in self.node_list:
+            node.auto = True
+
 
 class InterfaceNode(ContainerNode):
     __slots__ = (
@@ -725,10 +736,12 @@ class InterfaceNode(ContainerNode):
             if node.is_input():
                 node.assign_list = (other_node,)
                 node.as_independent_cell()
+                node.branch_driver = None
                 other_node.loaders.append(node)
             else:
                 other_node.assign_list = (node,)
                 other_node.as_independent_cell()
+                other_node.branch_driver = None
                 node.loaders.append(other_node)
 
     def connect_to_parent_interface(self, other: "InterfaceNode"):
@@ -738,10 +751,12 @@ class InterfaceNode(ContainerNode):
             if node.is_input():
                 node.assign_list = (other_node,)
                 node.as_independent_cell()
+                node.branch_driver = None
                 other_node.loaders.append(node)
             else:
                 other_node.assign_list = (node,)
                 other_node.as_independent_cell()
+                other_node.branch_driver = None
                 node.loaders.append(other_node)
 
     def get_origin(self):
@@ -752,12 +767,11 @@ class InterfaceNode(ContainerNode):
 
 
 class VectorNode(ContainerNode):
-
-    __slots__ = ("interface_nodes")
+    __slots__ = "interface_nodes"
 
     def __init__(self) -> None:
         super().__init__()
-        self.interface_nodes:Optional[Iterable[InterfaceNode]] = None
+        self.interface_nodes: Optional[Iterable[InterfaceNode]] = None
 
     def is_vector(self) -> bool:
         return True

@@ -39,7 +39,7 @@ class Hierarchy:
 class DesignInfo(TypedDict):
     pychip_version: str
     start_time: str
-    work_dir:str
+    work_dir: str
     design_name: str
     hierarchy: Optional[Dict[str, HierarchyDict]]
     file_list: FileList

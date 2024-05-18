@@ -234,7 +234,9 @@ class BaseModule(metaclass=ModuleMeta):
             obj_intf = node1
         else:
             raise Exception("Only connect the interfaces with same direction from a module and its submodule")
-
+        obj_intf.set_auto()
+        obj_intf.as_independent_cell()
+        obj_intf.branch_driver = None
         sub_obj_intf.connect_to_parent_interface(obj_intf)
 
     def __connect_flipped_interface(self, node1: InterfaceNode, node2: InterfaceNode):
@@ -242,7 +244,7 @@ class BaseModule(metaclass=ModuleMeta):
             raise Exception("Cannot connect two interfaces outside the scope!")
 
         internal_node = node1.convert_to_wire()
-        internal_node.auto = True
+        internal_node.set_auto()
         internal_node.cell_name = "_".join(
             (
                 node1.get_parent_module().obj_name,
