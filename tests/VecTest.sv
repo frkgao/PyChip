@@ -275,4 +275,4 @@ assign o_1 = (v_0_0 + v_1_1) + vv_1_0_1;
 
 
 endmodule
-//================= End Module [VecTest] =================//
+// -- Module [VecTest] End -- //

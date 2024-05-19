@@ -18,7 +18,8 @@ class Is(Branch):
         """used in Case expression
 
         Args:
-           - cond (Num|RealCell): the condition matching the signal in Case expression
+           - cond (Num|RealCell): \
+            the condition matching the signal in Case expression
         """
         super().__init__(IsTree(cond.__node__))
 
@@ -32,7 +33,9 @@ class Is(Branch):
         tree_node = self.__tree_node__
         if isinstance(expression, Branch):
             tree_node.copy(expression.__tree_node__)
-            tree_node.leaf_node_list.extend(expression.__tree_node__.leaf_node_list)
+            tree_node.leaf_node_list.extend(
+                expression.__tree_node__.leaf_node_list
+            )
         elif isinstance(expression, BaseCell):
             tree_node.expression = expression.__node__
             tree_node.leaf_node_list.append(expression.__node__)
@@ -48,7 +51,9 @@ class Default(Is):
         tree_node.condition = None  # 强制换为default case
         if isinstance(expression, Branch):
             tree_node.copy(expression.__tree_node__)
-            tree_node.leaf_node_list.extend(expression.__tree_node__.leaf_node_list)
+            tree_node.leaf_node_list.extend(
+                expression.__tree_node__.leaf_node_list
+            )
         elif isinstance(expression, BaseCell):
             tree_node.expression = expression.__node__
             tree_node.leaf_node_list.append(expression.__node__)
@@ -83,18 +88,24 @@ def Case(C: Cell):
     case_branch.condition = C.__node__
     top_branch.__tree_node__.add_child(case_branch)
 
-    def get_expression(*case_items: Is, default: Optional[Union[Branch, BaseCell]] = None) -> Branch:
+    def get_expression(
+        *case_items: Is, default: Optional[Union[Branch, BaseCell]] = None
+    ) -> Branch:
         """Case item"""
         for case_node in case_items:
             tree_node = case_node.__tree_node__
             if tree_node.condition.is_number():
                 tree_node.condition.assign_list = (case_branch.condition,)
             case_branch.add_child(tree_node)
-            top_branch.__tree_node__.leaf_node_list.extend(tree_node.leaf_node_list)
+            top_branch.__tree_node__.leaf_node_list.extend(
+                tree_node.leaf_node_list
+            )
         if default is not None:
             default_node = Default(default).__tree_node__
             case_branch.add_child(default_node)
-            top_branch.__tree_node__.leaf_node_list.extend(default_node.leaf_node_list)
+            top_branch.__tree_node__.leaf_node_list.extend(
+                default_node.leaf_node_list
+            )
 
         return top_branch
 

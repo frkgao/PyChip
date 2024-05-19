@@ -80,7 +80,7 @@ class VecTest(Module):
 
 
 if __name__ == "__main__":
-    top = Top(log_level=PYCHIP_DEBUG,history_clear=False).module_gen(VecTest(width = 4))
+    top = Top(log_level=PYCHIP_DEBUG).module_gen(VecTest(width = 4))
     # print(top.get_module_hierarchy())
     # top.print_all_expression()
     for cell in VecTest(width = 4).v_0:

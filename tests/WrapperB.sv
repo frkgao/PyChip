@@ -14,4 +14,4 @@ ModuleB u_b(
 
 
 endmodule
-//================= End Module [WrapperB] =================//
+// -- Module [WrapperB] End -- //

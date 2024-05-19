@@ -60,7 +60,5 @@ class WrapperC(Wrapper):
         self.w_b = WrapperB()
 
 if __name__ == "__main__":
-    # top = Top().module_gen(WrapperA())
-    top = Top(history_clear=False).module_gen(WrapperC())
-    top.auto_connect_report()
-    print(top.get_module_hierarchy())
+
+    top = Top().module_gen(dut:=WrapperC())

@@ -200,5 +200,5 @@ class DefaultZeroTest(Module):
                         )
 
 if __name__ == "__main__":
-    top = Top(history_clear=False).module_gen(DefaultZeroTest(),rtl_type='v')
+    top = Top().module_gen(DefaultZeroTest(),rtl_type='v')
 

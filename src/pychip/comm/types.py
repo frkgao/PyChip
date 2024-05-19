@@ -13,7 +13,9 @@ class HierarchyDict(TypedDict, total=False):
 
 
 class Hierarchy:
-    def __init__(self, name: str, module: str, sub_obj_list: List["Hierarchy"]) -> None:
+    def __init__(
+        self, name: str, module: str, sub_obj_list: List["Hierarchy"]
+    ) -> None:
         self.name = name
         self.module = module
         self.sub_obj_list = sub_obj_list
@@ -22,17 +24,23 @@ class Hierarchy:
         if self.sub_obj_list == []:
             return f"{self.name} ({self.module})"
         else:
-            sub_obj_str = "\n".join([f"    {str(sub_obj)}" for sub_obj in self.sub_obj_list])
+            sub_obj_str = "\n".join(
+                [f"    {str(sub_obj)}" for sub_obj in self.sub_obj_list]
+            )
             return f"{self.name} ({self.module}):\n{sub_obj_str}"
 
     def __repr__(self) -> str:
         return self.__str__()
 
     def dump(self) -> Dict[str, HierarchyDict]:
-        hierarchy: Dict[str, HierarchyDict] = {self.name: {"__type": self.module}}
+        hierarchy: Dict[str, HierarchyDict] = {
+            self.name: {"__type": self.module}
+        }
         if self.sub_obj_list != []:
             for sub_obj in self.sub_obj_list:
-                hierarchy[self.name][sub_obj.name] = sub_obj.dump()[sub_obj.name]
+                hierarchy[self.name][sub_obj.name] = sub_obj.dump()[
+                    sub_obj.name
+                ]
         return hierarchy
 
 

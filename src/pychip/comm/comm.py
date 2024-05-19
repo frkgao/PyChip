@@ -72,7 +72,9 @@ def get_min_width(value: int, signed: bool):
         return unsigned_value_width(value)
 
 
-def negative_singed_formatter(value: int, width: int, base: Literal["b", "h", "d"]) -> str:
+def negative_singed_formatter(
+    value: int, width: int, base: Literal["b", "h", "d"]
+) -> str:
     """
     将负数转化为对应进制的数字并匹配指定的位宽
     """
@@ -270,9 +272,15 @@ def width_type_check(width, cell) -> Optional[int]:
     elif isinstance(width, float) and width > 0:
         return int(width)
     elif isinstance(width, (int, float)):
-        raise ValueError(f"set a minus number[{width}] to width,  width of Cell must be positive!")
+        raise ValueError(
+            f"set a minus number[{width}] to width, "
+            " width of Cell must be positive!"
+        )
     else:
-        raise ValueError(f"the Type of signal must be int or None, error type is {type(width)}")
+        raise ValueError(
+            f"the Type of signal must be int or None, "
+            f"error type is {type(width)}"
+        )
 
 
 def singleton(cls):

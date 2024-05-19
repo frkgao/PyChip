@@ -8,7 +8,7 @@ indent-width = 4
 cache-dir = ".ruff_cache"
 fix = false
 src = ["src"]
-line-length = 120
+line-length = 80
 
 [tool.ruff.lint]
 select = [

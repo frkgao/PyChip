@@ -6,7 +6,15 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from types import MethodType
 from typing import Iterable, Literal, Union, final
 
-from pychip.backend.node import NumNode, OperatorNode, RegNode, UnknownNode, WireNode, ZeroNode, _ResetZeroNode
+from pychip.backend.node import (
+    NumNode,
+    OperatorNode,
+    RegNode,
+    UnknownNode,
+    WireNode,
+    ZeroNode,
+    _ResetZeroNode,
+)
 from pychip.comm.comm import get_min_width, singleton, width_type_check
 from pychip.comm.log import ADD_ERROR, ERROR
 from pychip.frontend.base_cell import Cell, reduce_op
@@ -30,7 +38,9 @@ class RealCell(Cell):
 
         if isinstance(other, Branch):
             other_tree = other.__tree_node__
-            self.__node__.assign_branch_proc(other_tree.leaf_node_list, other_tree)
+            self.__node__.assign_branch_proc(
+                other_tree.leaf_node_list, other_tree
+            )
         elif isinstance(other, Cell):
             # 如果已存在直接赋值，则会覆盖之前的赋值
             self.__node__.assign_proc(other.__node__)
@@ -49,7 +59,11 @@ class RealCell(Cell):
             return reduce_op(self, operator)
 
     def __match_cell(self, other: Cell):
-        if other.__node__.is_number() or other.__node__.is_wire() or other.__node__.is_reg():
+        if (
+            other.__node__.is_number()
+            or other.__node__.is_wire()
+            or other.__node__.is_reg()
+        ):
             if other.__node__.is_number():
                 other.__node__.assign_list = (self.__node__,)
             return self == other
@@ -62,7 +76,11 @@ class RealCell(Cell):
         if base_type != "b" and base_type != "h":
             ERROR(
                 99,
-                f"Format error, the pattern must begin with the 'b' or 'h', But input Pattern is {pattern}",
+                (
+                    "Format error, the pattern "
+                    "must begin with the 'b' or 'h', "
+                    f"But input Pattern is {pattern}"
+                ),
             )
         base = 2 if base_type == "b" else 16
         tmp_str = tmp_str[1:]
@@ -76,13 +94,17 @@ class RealCell(Cell):
             cmp_len -= cmp_step
             if char == "x":
                 if len(cmp_str_tmp) != 0:
-                    cmp_sections.append((start_loc, cmp_len + cmp_step, "".join(cmp_str_tmp)))
+                    cmp_sections.append(
+                        (start_loc, cmp_len + cmp_step, "".join(cmp_str_tmp))
+                    )
                     cmp_str_tmp.clear()
                 start_loc = cmp_len - 1
             elif char in legal_char:
                 cmp_str_tmp.append(char)
             else:
-                raise TypeError(f"Found illegal char: {char} in pattern '{pattern}'")
+                raise TypeError(
+                    f"Found illegal char: {char} in pattern '{pattern}'"
+                )
 
         if len(cmp_str_tmp) != 0:
             cmp_sections.append((start_loc, cmp_len, "".join(cmp_str_tmp)))
@@ -158,11 +180,10 @@ class Wire(RealCell):
         """Get a wire cell, the logic attached on it will be combinational
 
         Args:
-          - width (int):
-
-                the width of the wire, must be a POSITIVE integer if it is set;
-
-                it will be inferred automatically if unset.
+          - width (int):\
+                the `width` of the wire. \
+                    Must be a POSITIVE integer if it is set. \
+                        It will be inferred automatically if unset.
 
         Example::
 
@@ -203,11 +224,10 @@ class Reg(RealCell):
         """Get a register without the Asynchronous Reset pin
 
         Args:
-          - width (int):
-
-                the width of the register, must be a POSITIVE integer if it is set;
-
-                it will be inferred automatically if unset.
+          - width (int): \
+            the `width` of the register. \
+                Must be a POSITIVE integer if it is set;\
+                It will be inferred automatically if unset.
 
         Example::
 
@@ -236,20 +256,21 @@ class RegInit(RealCell):
         """Get a register with the Asynchronous Reset pin
 
         Args:
-          - width (int):
+          - width (int):\
+            the `width` of the register. \
+                Must be a POSITIVE integer, if it is set. \
+                    It will be inferred automatically if unset.
 
-                the width of the register, must be a POSITIVE integer if it is set;
-
-                it will be inferred automatically if unset.
-
-          - init (Optional[Num], optional):
-
-                the reset value of the register, if it is unset, the default value (0) will be used.
+          - init (Optional[Num], optional): \
+            the `reset value` of the register, \
+                    if it is unset, the default value (0) will be used.
 
         Example::
 
-            sigA = reg_init(1) -> logic sigA  ; # sigA is a reg with reset pin in verilog
-            sigB = reg_init(1) -> logic sigB  ; # sigB is a reg with reset pin in verilog
+            sigA = reg_init(1) -> logic sigA  ; \
+                # sigA is a reg with reset pin in verilog
+            sigB = reg_init(1) -> logic sigB  ; \
+                # sigB is a reg with reset pin in verilog
 
             sigA @= sigB
                 ->
@@ -314,7 +335,13 @@ class Num(Cell):
     Hardware representation of Numbers
     """
 
-    def __init__(self, value: int, width: int = None, signed: bool = None, base: str = "d"):
+    def __init__(
+        self,
+        value: int,
+        width: int = None,
+        signed: bool = None,
+        base: str = "d",
+    ):
         super().__init__(NumNode())
         self.__node__.base = base
 
@@ -322,7 +349,9 @@ class Num(Cell):
         if signed is None:
             self.__node__.signed = value < 0
         elif value < 0 and (not signed):
-            raise ValueError("Declare a negative number[-7] but set as the unsigned type")
+            raise ValueError(
+                "Declare a negative number[-7] but set as the unsigned type"
+            )
         else:
             self.__node__.signed = signed
 
@@ -383,7 +412,8 @@ class NumZero(Num):
 
 ZERO = NumZero()
 """
-A cell represents zero that could adapt to loader(cells/containers) in any type and width
+A cell represents zero that \
+    could adapt to loader(cells/containers) in any type and width
 
 Example::
 
@@ -415,7 +445,9 @@ class UnKnown(Num):
 
 UNKNOWN = UnKnown()
 """
-A cell represents unknown-state that could adapt to loader(cells/containers) in any type and width
+A cell represents unknown-state \
+    that could adapt to loader(cells/containers) \
+        in any type and width
 
 Example::
 

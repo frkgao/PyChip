@@ -11,4 +11,4 @@ assign a_b_c = {a_b_a , a_b_b};
 
 
 endmodule
-//================= End Module [ModuleA] =================//
+// -- Module [ModuleA] End -- //

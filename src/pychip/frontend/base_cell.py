@@ -84,11 +84,17 @@ class BaseCell:
             # 已经存在branch，需要判断是否有Else，并在分支后追加
             if not self.__node__.branch_driver.have_default_branch:
                 # 不会创造新的driver
-                self.__node__.branch_driver.add_new_branch(other.__tree_node__.first_child)
-                self.__node__.branch_driver.leaf_node_list.extend(other.__tree_node__.first_child.leaf_node_list)
+                self.__node__.branch_driver.add_new_branch(
+                    other.__tree_node__.first_child
+                )
+                self.__node__.branch_driver.leaf_node_list.extend(
+                    other.__tree_node__.first_child.leaf_node_list
+                )
             else:
                 # Error_010，branch有else语句，无法追加新的branch
-                raise ValueError("Error_010: Cannot append new branch to an Else branch")
+                raise ValueError(
+                    "Error_010: Cannot append new branch to an Else branch"
+                )
 
     def __len__(self):
         return 0
@@ -116,7 +122,9 @@ def mon_op_comm(self, op: str, op_num: int, pos: bool = True):
     num_node.signed = op_num < 0
     num_node.assign_list = (self.__node__,)
     tmp_op_cell.__node__.op_info = op
-    tmp_op_cell.__node__.assign_list = (num_node, self.__node__) if pos else (self.__node__, num_node)
+    tmp_op_cell.__node__.assign_list = (
+        (num_node, self.__node__) if pos else (self.__node__, num_node)
+    )
     return tmp_op_cell
 
 
@@ -267,7 +275,11 @@ class Cell(BaseCell):
         """
         range_str = f"[{start}:{stop}]"
         tmp_op_cell = Cell(OperatorNode("slice"))
-        tmp_op_cell.__node__.op_info = (range_str, max(start, stop), min(start, stop))
+        tmp_op_cell.__node__.op_info = (
+            range_str,
+            max(start, stop),
+            min(start, stop),
+        )
         tmp_op_cell.__node__.assign_list = (self.__node__,)
         return tmp_op_cell
 
@@ -324,14 +336,26 @@ class Cell(BaseCell):
             raise TypeError("Cannot use [] on result of operator!")
 
         if isinstance(key, slice):
-            if isinstance(key.start, (int, float)) and isinstance(key.stop, (int, float)):
+            if isinstance(key.start, (int, float)) and isinstance(
+                key.stop, (int, float)
+            ):
                 # start和stop都是int
-                key_start = key.start if isinstance(key.start, int) else int(key.start)
-                key_stop = key.stop if isinstance(key.stop, int) else int(key.stop)
+                key_start = (
+                    key.start if isinstance(key.start, int) else int(key.start)
+                )
+                key_stop = (
+                    key.stop if isinstance(key.stop, int) else int(key.stop)
+                )
                 if key.step is not None:
                     # 存在step
-                    if isinstance(key.step, (int, float)):  # stop,start,step必须全部是int
-                        key_step = key.step if isinstance(key.step, int) else int(key.step)
+                    if isinstance(
+                        key.step, (int, float)
+                    ):  # stop,start,step必须全部是int
+                        key_step = (
+                            key.step
+                            if isinstance(key.step, int)
+                            else int(key.step)
+                        )
                         # 检查step是否合法
                         if key_step == 0:
                             raise IndexError("Step cannot be zero!")
@@ -340,18 +364,25 @@ class Cell(BaseCell):
                         elif key_start >= key_stop and key_step > 0:
                             raise IndexError("Step must be negative!")
 
-                        key_step = (key_step + 1) if key_step > 0 else (key_step - 1)
+                        key_step = (
+                            (key_step + 1) if key_step > 0 else (key_step - 1)
+                        )
                         sel_list = verilog_range(key_start, key_stop, key_step)
                         return self.__op_get_step(sel_list)
                     else:
-                        raise TypeError("Error type found in step of Slice, step must be int")
+                        raise TypeError(
+                            "Error type found in step of Slice, "
+                            "step must be int"
+                        )
                 else:
                     # 没有step
                     return self.__op_get_no_step(key_start, key_stop)
             elif isinstance(key.start, Cell):
                 # start是cell
                 if isinstance(key.stop, (int, float)):
-                    key_stop = key.stop if isinstance(key.stop, int) else int(key.stop)
+                    key_stop = (
+                        key.stop if isinstance(key.stop, int) else int(key.stop)
+                    )
                     if key.step is None:
                         return self.__op_slice_cell(key.start, key_stop)
                     else:

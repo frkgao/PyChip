@@ -42,7 +42,10 @@ class Vector(Container, Generic[T]):
             # 处理vector中的interface
             if cell.__node__.is_interface():
                 self.__node__.interface_nodes = self.__node__._node_list.copy
-            elif cell.__node__.is_vector() and cell.__node__.interface_nodes is not None:
+            elif (
+                cell.__node__.is_vector()
+                and cell.__node__.interface_nodes is not None
+            ):
                 self.__node__.interface_nodes = []
                 self.__node__.interface_nodes.extend(cell.__node__._node_list)
         else:
@@ -76,20 +79,27 @@ class Vector(Container, Generic[T]):
         # TODO, 重载索引检查的打印信息，方便调试
         if isinstance(key, int):
             if key >= self.__len__() or key < 0:
-                raise IndexError(f"Index:{key} to Vector is out of its range[{self.__len__() -1}:0]")
+                raise IndexError(
+                    f"Index:{key} to Vector"
+                    f"is out of its range[{self.__len__() -1}:0]"
+                )
             else:
                 return self.__vec__[key]
         elif isinstance(key, slice):
             if isinstance(key.start, int) and isinstance(key.stop, int):
                 sel_list = verilog_pos_sel(key)
-                tmp_vec = Vector(len(sel_list), [self.__vec__[i] for i in sel_list])
+                tmp_vec = Vector(
+                    len(sel_list), [self.__vec__[i] for i in sel_list]
+                )
                 tmp_vec.__node__.parent_container = self.__node__
                 tmp_vec.__node__.cell_name = f"[{key.start}:{key.stop}]"
                 return tmp_vec
             else:
                 raise TypeError("Slice Type to Vector is Not Int")
         elif isinstance(key, Cell):
-            case_list = [Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())]
+            case_list = [
+                Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())
+            ]
             ADD_CHECK(1, self, key.__node__)
             result = Case(key)(*case_list, default=UNKNOWN)
             result._getitem_flag = True
@@ -113,11 +123,17 @@ class Vector(Container, Generic[T]):
                     self.__vec__[i] = value.__vec__[i - min_idx]
                     self.__vec__[i].__node__.as_independent_cell()
                     if (assign_node := value.__node__.assign_list) is not None:
-                        self.__vec__[i].__node__.assign_list = (assign_node[0]._node_list[i - min_idx],)
-                    if (branch_driver := value.__node__.branch_driver) is not None:
+                        self.__vec__[i].__node__.assign_list = (
+                            assign_node[0]._node_list[i - min_idx],
+                        )
+                    if (
+                        branch_driver := value.__node__.branch_driver
+                    ) is not None:
                         tmp_branch = branch_driver.replicate()
                         for j in range(len(tmp_branch.leaf_node_list)):
-                            tmp_leaf_node = tmp_branch.leaf_node_list[j]._node_list[i - min_idx]
+                            tmp_leaf_node = tmp_branch.leaf_node_list[
+                                j
+                            ]._node_list[i - min_idx]
                             tmp_branch.leaf_node_list[j] = tmp_leaf_node
                         self.__vec__[i].__node__.branch_driver = tmp_branch
             else:
@@ -127,9 +143,15 @@ class Vector(Container, Generic[T]):
                 driver_cell = value[1]
                 if self.__len__() > 0:
                     if type(self.__vec__[0]) == type(driver_cell):
-                        if not vector_equal_check(self.__vec__[0].__node__, driver_cell.__node__):
+                        if not vector_equal_check(
+                            self.__vec__[0].__node__, driver_cell.__node__
+                        ):
                             # 只检查第一个元素，如果是mix_vec，则依靠后续的检查
-                            ADD_ERROR(14, self.__vec__[0].__node__, driver_cell.__node__)
+                            ADD_ERROR(
+                                14,
+                                self.__vec__[0].__node__,
+                                driver_cell.__node__,
+                            )
                             return
                     elif isinstance(driver_cell, Branch):
                         # 依靠Container类中的检查
@@ -147,7 +169,9 @@ class Vector(Container, Generic[T]):
 
     def reduce(self, operator: Literal["+", "-", "*", "&", "|", "^"]) -> Cell:
         """
-        Reduce operation for all Logic element in the vector, only support operator of +, -, *, &, |, ^
+        Reduce operation for all Logic element in the vector
+
+        Supported operators: `+`, `-`, `*`, `&`, `|`, `^`
         """
 
         if operator in ("+", "-", "*", "&", "|", "^"):
@@ -171,7 +195,9 @@ class Vector(Container, Generic[T]):
 
 def has_interface(cell):
     cell_node = cell.__node__
-    return cell_node.is_interface() or (cell_node.is_vector() and (cell_node.interface_nodes is not None))
+    return cell_node.is_interface() or (
+        cell_node.is_vector() and (cell_node.interface_nodes is not None)
+    )
 
 
 def get_interface_node(cell):
@@ -224,7 +250,8 @@ def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
 
     Args:
         n (int): the number of members in vector, must be positive
-        element (Union[Logic, Container]): the logic repetitively stored in the vector
+        element (Union[Logic, Container]): \
+            the logic repetitively stored in the vector
 
         Must be the instance of Logic or Container
 
@@ -248,9 +275,15 @@ def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
 
     if isinstance(element, Container):
         if element._get_init_cnt > 1:
-            raise Exception("Found a container that was be change the type, please check the cell")
+            raise Exception(
+                "Found a container that was be change the type, "
+                "please check the cell"
+            )
     elif not isinstance(element, Logic):
-        raise Exception("Found a cell that is not a Logic which is forbidden when initializing the vector")
+        raise Exception(
+            "Found a cell that is not a Logic "
+            "which is forbidden when initializing the vector"
+        )
 
     return Vector(n, element)
 
@@ -259,7 +292,8 @@ def mixed_vector(elements: Iterable[_T_vec]) -> MixedVector[_T_vec]:
     """get a new vector for different cells
 
     Args:
-        elements (Iterable[Union[Logic, Container]]): The cells stored in mixed-vector.
+        elements (Iterable[Union[Logic, Container]]): \
+            The cells stored in mixed-vector.
 
     Example::
 

@@ -39,7 +39,13 @@ class Obj:
         "is_wrapper",
     )
 
-    def __init__(self, module_name: str, file_path: str, default_clk=None, default_rst=None):
+    def __init__(
+        self,
+        module_name: str,
+        file_path: str,
+        default_clk=None,
+        default_rst=None,
+    ):
         """
         输入：
             module_name : 模块名称，表示模块的类型
@@ -195,7 +201,9 @@ class Obj:
         """
 
         return Hierarchy(
-            self.obj_name, self.get_module_name(), [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list]
+            self.obj_name,
+            self.get_module_name(),
+            [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list],
         )
 
     def get_module_no(self):
@@ -223,35 +231,59 @@ class Obj:
                 # 内部连接
                 pair_node1 = node.assign_list[0]
                 pair_node2 = node.assign_list[1]
-                interface_name = "_".join((pair_node1.interface_name, str(pair_node1.sub_id)))
-                rpt_list.append(f"{place}: connect interfaces: {interface_name}\n")
-                rpt_list.append(f"    source1:{pair_node1.get_full_name_in_module()} \
-                                from {pair_node1.get_parent_module().get_full_path_str('/')}\n")
-                rpt_list.append(f"    source2:{pair_node2.get_full_name_in_module()} \
-                                from {pair_node2.get_parent_module().get_full_path_str('/')}\n")
+                interface_name = "_".join(
+                    (pair_node1.interface_name, str(pair_node1.sub_id))
+                )
+                rpt_list.append(
+                    f"{place}: connect interfaces: {interface_name}\n"
+                )
+                rpt_list.append(
+                    f"    source1:{pair_node1.get_full_name_in_module()} "
+                    "from "
+                    f"{pair_node1.get_parent_module().get_full_path_str('/')}\n"
+                )
+                rpt_list.append(
+                    f"    source2:{pair_node2.get_full_name_in_module()} "
+                    "from "
+                    f"{pair_node2.get_parent_module().get_full_path_str('/')}\n"
+                )
 
         for node in self.io_list:
             # 对所有module遍历interface
-            if node.is_container() and node.is_interface() and node.origin is not None:
+            if (
+                node.is_container()
+                and node.is_interface()
+                and node.origin is not None
+            ):
                 origin_node = node.get_origin()
-                interface_name = "_".join((origin_node.interface_name, str(origin_node.sub_id)))
-                rpt_list.append(f"{place}: unconnected interfaces: {interface_name}\n")
-                rpt_list.append(f"    source:{origin_node.get_full_name_in_module()}\n")
+                interface_name = "_".join(
+                    (origin_node.interface_name, str(origin_node.sub_id))
+                )
+                rpt_list.append(
+                    f"{place}: unconnected interfaces: {interface_name}\n"
+                )
+                rpt_list.append(
+                    f"    source:{origin_node.get_full_name_in_module()}\n"
+                )
 
         for submodule in self.son_obj_list:
             rpt_list.extend(submodule.report_interface_connections())
 
         return rpt_list
 
-    def get_io(self, io_type: Literal["i", "o", "io"]) -> Tuple[Tuple[str, int]]:
+    def get_io(
+        self, io_type: Literal["i", "o", "io"]
+    ) -> Tuple[Tuple[str, int]]:
         """get the list of io cell in a wrapper
 
         Args:
-            io_type (Literal[&quot;i&quot;,&quot;o&quot;,&quot;io&quot;]): the io type
+            io_type (Literal[&quot;i&quot;,&quot;o&quot;,&quot;io&quot;]):\
+                  the io type
 
         Returns:
-            Tuple[Tuple[port_name,width]]: the tuple made up of the elements containing
-                                   the names and width of each io port
+            Tuple[Tuple[port_name,width]]: \
+                the tuple made up of the elements containing \
+                    the names and width of each io port
         """
         io_list = []
         if io_type == "i":
@@ -268,4 +300,6 @@ class Obj:
                 io_list.extend(node.node_list)
             else:
                 io_list.append(node)
-        return tuple(map(lambda x: (x.get_full_name_in_module(), x.width), io_list))
+        return tuple(
+            map(lambda x: (x.get_full_name_in_module(), x.width), io_list)
+        )

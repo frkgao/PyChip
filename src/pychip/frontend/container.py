@@ -24,9 +24,13 @@ class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
         if name not in _container_type_reserved:
             if "__pre__" in attrs:
-                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
+                raise Exception(
+                    f"Cannot override the func '__pre__' in class '{name}' "
+                )
             if "__post__" in attrs:
-                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
+                raise Exception(
+                    f"Cannot override the func '__post__' in class '{name}' "
+                )
 
         if name in _container_type_names:
             raise Exception(f"Found duplicated container type defined: {name}")
@@ -38,7 +42,9 @@ class ContainerMeta(type):
         """
         拦截实例的创建
         """
-        new_container = self.__new__(self, self.__name__, self.__base__, self.__doc__)
+        new_container = self.__new__(
+            self, self.__name__, self.__base__, self.__doc__
+        )
         new_container.__pre__()
         self.__init__(new_container, *args, **kwds)
         new_container.__post__()
@@ -107,7 +113,11 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
 
         if isinstance(other, Branch):
             self.__node__.assign_branch_proc(other.__tree_node__)
-        elif isinstance(other, Container) or other.__node__ is ZeroNode or other.__node__ is UnknownNode:
+        elif (
+            isinstance(other, Container)
+            or other.__node__ is ZeroNode
+            or other.__node__ is UnknownNode
+        ):
             self.__node__.assign_proc(other.__node__)
         else:
             ADD_ERROR(4, self, other)
@@ -146,7 +156,11 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
             else:
                 old_cell = vec_member
                 cell_name = old_cell.__node__.cell_name
-                new_cell = RegInit(old_cell.__node__._width) if has_reset else Reg(old_cell.__node__._width)
+                new_cell = (
+                    RegInit(old_cell.__node__._width)
+                    if has_reset
+                    else Reg(old_cell.__node__._width)
+                )
                 new_cell.__node__.io_type = old_cell.__node__.io_type
                 new_cell.__node__.parent_container = self.__node__
                 new_cell.__node__.cell_name = cell_name
@@ -170,7 +184,9 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
         """
         Convert the cell type of all the members into register WITH reset pin
 
-        The reset value will be set to zero, user could change the set value of each member individually
+        The reset value will be set to zero
+
+        User could change the set value of each member individually
         """
         self.__convert_to_reg(True)
         if self.__node__.parent_container is not None:

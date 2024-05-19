@@ -27,7 +27,9 @@ class Memory(BaseCell):
 
     def __init__(self, depth: int, width: int):
         if depth <= 0 or width <= 0:
-            raise ValueError(f"Illegal memory parameters, depth:{depth}, width:{width}")
+            raise ValueError(
+                "Illegal memory parameters, " f"depth:{depth}, width:{width}"
+            )
 
         super().__init__(MemoryNode())
 
@@ -52,7 +54,11 @@ class Memory(BaseCell):
             raise IndexError("Cannot use slice to index a memory")
         elif isinstance(key, Cell):
             tmp_op_cell = MemCell(OperatorNode("bit_mux"))
-            tmp_op_cell.__node__.op_info = ("reserved", self.mem_width, self.mem_width)
+            tmp_op_cell.__node__.op_info = (
+                "reserved",
+                self.mem_width,
+                self.mem_width,
+            )
             tmp_op_cell.__node__.assign_list = (self.__node__, key.__node__)
             return tmp_op_cell
         else:

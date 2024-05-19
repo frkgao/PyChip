@@ -32,27 +32,32 @@ class Top:
         log_file: Optional[str] = None,
         log_level=PYCHIP_INFO,
         log_capacity: int = 2048,
-        history_clear=True,
+        history_clean=False,
     ):
         """initialize the PyChip Top execution environment
 
         Args:
-            - log_file (str, optional): set the file path of the log. Defaults to None(no log file).
+            - log_file (str, optional): \
+                set the file path of the log. \
+                    Defaults to `None(no log file)`.
 
-            - log_level (LogLevel, optional): The minimal error level of the information that need to be logged.
-                Defaults to PYCHIP_INFO.
+            - log_level (LogLevel, optional):
+                The minimal error level of the information \
+                    that need to be logged.
+                Defaults to `PYCHIP_INFO`.
 
-                    PYCHIP_ERROR
+                    `PYCHIP_ERROR`
 
-                    PYCHIP_WARNING
+                    `PYCHIP_WARNING`
 
-                    PYCHIP_INFO
+                    `PYCHIP_INFO`
 
-                    PYCHIP_DEBUG
+                    `PYCHIP_DEBUG`
 
-            - log_capacity (int, optional): the maximal number of the information that will be logged. Defaults to 2048.
+            - log_capacity (int, optional): \
+                the capacity of the queue for logging. Defaults to `2048`
 
-            - history_clear (bool, optional): clear the history RTL generated before
+            - history_clean (bool, optional): clean the RTL generated before
         """
 
         # step 0: print logo
@@ -95,7 +100,7 @@ class Top:
         PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
         self.__top_parsed = False
         self.__old_file_list: Optional[FileList] = None
-        self.__history_clear = history_clear
+        self.__history_clean = history_clean
         self.__file_init()
 
     """
@@ -118,7 +123,7 @@ class Top:
             INFO(0, "Design file not found!")
             return
 
-        if not self.__history_clear:
+        if not self.__history_clean:
             return
         for f in self.__old_file_list:
             if (fpath := Path(f)).exists():
@@ -126,8 +131,11 @@ class Top:
                     fpath.unlink()
                     INFO(0, f"Remove old RTL file : {f}")
                 else:
-                    raise Exception(f"Found file: {f} with illegal format[{file_suffix}] \
-in file_list of the old design file: {self.__design_file}")
+                    raise Exception(
+                        f"Found file: {f} with illegal format[{file_suffix}]"
+                        "in file_list of the old "
+                        f"design file: {self.__design_file}"
+                    )
             else:
                 INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
 
@@ -165,26 +173,32 @@ in file_list of the old design file: {self.__design_file}")
                 - "sv": 生成`SystemVerilog` 文件
                 - "v" : 生成`Verilog` 文件
         """
-        get_generator(rtl_type)(self.__top_obj, self.__file_list, self.__bb_file_list)
+        get_generator(rtl_type)(
+            self.__top_obj, self.__file_list, self.__bb_file_list
+        )
 
-        self.__design["hierarchy"] = self.__top_obj.get_module_hierarchy().dump()
+        self.__design["hierarchy"] = (
+            self.__top_obj.get_module_hierarchy().dump()
+        )
         self.__design["file_list"] = self.__file_list
         self.__design["bbox_list"] = self.__bb_file_list
         with self.__design_file.open("w") as f:
-            # python 3.7之后的字典可以记录元素插入顺序，因此可以直接dump，无需排序
             json.dump(self.__design, f, indent=4)
 
     """
     Public methods
     """
 
-    def module_gen(self, top_module: BaseModule, rtl_type: Generator = "sv") -> "Top":
+    def module_gen(
+        self, top_module: BaseModule, rtl_type: Generator = "sv"
+    ) -> "Top":
         """Generate the file of Modules in Design
 
         Args:
-            * `top_module` (BaseModule): The top module of the Design needed to be generated
+            * top_module (BaseModule):\
+                The top module of the Design needed to be generated
 
-            * `rtl_type` (Generator, optional): the format of output file.
+            * rtl_type (Generator, optional): the format of output file.
                 - `"sv"`: generate file in format of `SystemVerilog`
                 - `"v"` : generate file in format of `Verilog`
                 - Defaults to `"sv"`.
@@ -205,13 +219,19 @@ in file_list of the old design file: {self.__design_file}")
             flist_differ = SequenceMatcher(a=old_flist, b=new_flist)
             if flist_differ.quick_ratio() != 1.0:
                 print("Found file changes in your design:")
-                pprint(list(Differ().compare(self.__old_file_list, self.__file_list)), indent=4)
+                pprint(
+                    list(
+                        Differ().compare(self.__old_file_list, self.__file_list)
+                    ),
+                    indent=4,
+                )
 
         return self
 
     def gen_file_list(self) -> None:
         """
-        generate a file list next to the top module, which including all `Modules` and `Black Boxes`
+        generate a file list next to the top module, \
+            which including all `Modules` and `Black Boxes`
 
         Example::
 
@@ -234,7 +254,9 @@ in file_list of the old design file: {self.__design_file}")
                 pass
             else:
                 f.write("// B-box file list\n")
-                f.writelines(map(lambda x: x.strip() + "\n", self.__bb_file_list))
+                f.writelines(
+                    map(lambda x: x.strip() + "\n", self.__bb_file_list)
+                )
 
     @property
     def file_list(self) -> List[str]:
@@ -244,7 +266,9 @@ in file_list of the old design file: {self.__design_file}")
             List[str]: The list of modules in the design
         """
         if not self.__top_parsed:
-            raise Exception("Cannot get the filelist of the design before evaluating")
+            raise Exception(
+                "Cannot get the filelist of the design before evaluating"
+            )
         return self.__file_list.copy()
 
     @property
@@ -255,7 +279,9 @@ in file_list of the old design file: {self.__design_file}")
             List[str]: The list of black-box modules in the design
         """
         if not self.__top_parsed:
-            raise Exception("Cannot get the filelist of BBox before design evaluating")
+            raise Exception(
+                "Cannot get the filelist of BBox before design evaluating"
+            )
         return self.__bb_file_list.copy()
 
     def get_module_hierarchy(self) -> Dict[str, HierarchyDict]:
@@ -266,7 +292,9 @@ in file_list of the old design file: {self.__design_file}")
 
     def print_top_io(self):
         if not self.__top_parsed:
-            raise Exception("Cannot print the io in top module before design evaluating!")
+            raise Exception(
+                "Cannot print the io in top module before design evaluating!"
+            )
 
         for name, width in self.__top_obj.get_io("i"):
             print(f"input:  {name:<40} width: {width}")
@@ -278,8 +306,9 @@ in file_list of the old design file: {self.__design_file}")
             print(f"output: {name:<40} width: {width}")
 
     def auto_connect_report(self):
-        """output the auto-connection results into a report file allocated at current work dir
-        with the name of 'auto_connect.rpt'
+        """output the auto-connection results into\
+              a report file allocated at current work dir\
+                with the name of 'auto_connect.rpt'
         """
         rpt_path = Path().cwd().resolve().joinpath("auto_connect.rpt")
         with rpt_path.open("w") as f:

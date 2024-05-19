@@ -196,11 +196,18 @@ class PLogger:
         loader_name = loader.get_full_name_in_module()
         driver_name = driver.get_full_name_in_module()
 
-        loader_list = "\n".join(map(lambda x: x.get_name_in_container(loader), loader.node_list))
-        driver_list = "\n".join(map(lambda x: x.get_name_in_container(driver), driver.node_list))
+        loader_list = "\n".join(
+            map(lambda x: x.get_name_in_container(loader), loader.node_list)
+        )
+        driver_list = "\n".join(
+            map(lambda x: x.get_name_in_container(driver), driver.node_list)
+        )
 
-        return f"DEBUG Container [{loader_name}] in {module_name}:\n \
-            cells in {loader_name}:\n{loader_list}\ncells in {driver_name}:\n{driver_list}"
+        return (
+            f"DEBUG Container [{loader_name}] in {module_name}:\n "
+            f"cells in {loader_name}:\n"
+            f"{loader_list}\ncells in {driver_name}:\n{driver_list}"
+        )
 
     @staticmethod
     def debug_002(if1, if2, node, pos):
@@ -211,11 +218,19 @@ class PLogger:
         if2_module_name = if2.get_parent_module().get_full_path
 
         if pos:
-            return f"Input:[{node.get_name_in_container(if1)}] in {if1_name} already has driver \
-                when {if1_module_name}:{if1_name} connect with {if2_module_name}:{if2_name}"
+            return (
+                f"Input:[{node.get_name_in_container(if1)}] "
+                f"in {if1_name} already has driver"
+                f"when {if1_module_name}:{if1_name} "
+                f"connect with {if2_module_name}:{if2_name}"
+            )
         else:
-            return f"Input:[{node.get_name_in_container(if2)}] in {if2_name} already has driver \
-                when {if1_module_name}:{if1_name} connect with {if2_module_name}:{if2_name}"
+            return (
+                f"Input:[{node.get_name_in_container(if2)}] "
+                f"in {if2_name} already has driver"
+                f"when {if1_module_name}:{if1_name} connect "
+                f"with {if2_module_name}:{if2_name}"
+            )
 
     # INFO
     @staticmethod
@@ -226,7 +241,10 @@ class PLogger:
     # WARNING
     @staticmethod
     def warning_001(obj, node) -> str:
-        return f"{obj.file_path}: Cannot find any driver cell for [{node.get_name_in_module(obj)}]"
+        return (
+            f"{obj.file_path}: Cannot find any driver "
+            f"for [{node.get_name_in_module(obj)}]"
+        )
 
     @staticmethod
     def warning_002(node, value):
@@ -234,8 +252,13 @@ class PLogger:
         声明了负数,却指定了符号位为0
         """
         if node.assign_list is not None:
-            parent_module_name = node.assign_list[0].get_parent_module().get_full_path_str()
-            return f"Declare a negative number[{value}] but set the unsigned flag in module:{parent_module_name}"
+            parent_module_name = (
+                node.assign_list[0].get_parent_module().get_full_path_str()
+            )
+            return (
+                f"Declare a negative number[{value}] but set the "
+                f"unsigned flag in module:{parent_module_name}"
+            )
         else:
             return None
 
@@ -245,7 +268,10 @@ class PLogger:
         语法错误, 将运算结果直接赋值给某个cell
         """
         module_name = ".".join(node.parent_module.get_full_path)
-        return f"[{node.get_full_name_in_module()}] in [{module_name}] is a result of operation, please check it!"
+        return (
+            f"[{node.get_full_name_in_module()}] in [{module_name}]"
+            " is a result of operation, please check it!"
+        )
 
     """
     Direct Warning List
@@ -275,7 +301,10 @@ class PLogger:
         OP Cell的driver个数发生错误
         """
         driver_len = len(node.driver_node_list)
-        return f"The operator({op_name}) has {driver_len} driver in module {obj.get_full_path}"
+        return (
+            f"The operator({op_name}) has {driver_len} "
+            f"driver in module {obj.get_full_path}"
+        )
 
     @staticmethod
     def error_003(loader, driver, l_len, d_len):
@@ -292,16 +321,21 @@ class PLogger:
         """
         Container @=操作符中的右值类型错误
         """
-        return f"The type({type(driver)}) of the right value in operator '@=' \
-                is inconsistent with \
-                Container {loader.__node__.get_full_name_in_module()}({type(loader)})"
+        return (
+            f"The type({type(driver)}) of the right value in operator '@=' "
+            "is inconsistent with Container "
+            f"{loader.__node__.get_full_name_in_module()}({type(loader)})"
+        )
 
     @staticmethod
     def error_005(node, user_width, value, min_width):
         if node.parent_module is not None:
             parent_module_name = ".".join(node.parent_module.get_full_path)
-            return f"The user-set width[{user_width}] of value[{value}] is smaller then \
-                needed[{min_width}] in module:{parent_module_name}"
+            return (
+                f"The user-set width[{user_width}] of value[{value}] "
+                "is smaller than "
+                f"needed[{min_width}] in module:{parent_module_name}"
+            )
         else:
             return None
 
@@ -312,8 +346,11 @@ class PLogger:
         """
         cell_name = node.get_full_name_in_module()
 
-        return f"The type({type(other)}) of operand[{other}] for \
-            operator [{op_str}] to ({cell_name}) is illegal, which must be [int] or [Cell]"
+        return (
+            f"The type({type(other)}) of operand[{other}] for "
+            f"operator [{op_str}] to ({cell_name}) is illegal, "
+            "which must be [int] or [Cell]"
+        )
 
     @staticmethod
     def error_007(node, other):
@@ -325,11 +362,16 @@ class PLogger:
         else:
             other_node = other.__node__
             if other_node.is_container():
-                return f"Illegal assignment: assigned a \
-                    container(vector)'{other_node.get_full_name_in_module()}' to \
-                    wire(reg)'{node.get_full_name_in_module()}'"
+                return (
+                    f"Illegal assignment: assigned a container(vector): "
+                    f"'{other_node.get_full_name_in_module()}' "
+                    f"to wire(reg)'{node.get_full_name_in_module()}'"
+                )
             else:
-                return f"Illegal type({type(other_node)}) of operand for '@=' to {node.get_full_name_in_module()}"
+                return (
+                    f"Illegal type({type(other_node)}) of operand for '@='"
+                    f" to {node.get_full_name_in_module()}"
+                )
 
     @staticmethod
     def error_008():
@@ -357,7 +399,10 @@ class PLogger:
         """
         使用非法的归约操作符
         """
-        return f"use illegal operator in reduce method for [{node.get_full_name_in_module()}]"
+        return (
+            "use illegal operator in reduce method "
+            f"for [{node.get_full_name_in_module()}]"
+        )
 
     @staticmethod
     def error_012(node):
@@ -365,13 +410,18 @@ class PLogger:
         语法错误, 将cell直接赋值给新的变量
         """
         module_name = ".".join(node.parent_module.get_full_path)
-        return f"[{node.get_full_name_in_module()}] in [{module_name}] is be declared repeatedly! \
-            You may directly assign a cell to new variable"
+        return (
+            f"[{node.get_full_name_in_module()}] "
+            f"in [{module_name}] is be declared repeatedly!"
+            "You may directly assign a cell to new variable"
+        )
 
     @staticmethod
     def error_014(loader, driver):
-        return f"cells in container {driver.get_full_name_in_module()} are different \
-            with {loader.get_full_name_in_module()}"
+        return (
+            f"cells in container {driver.get_full_name_in_module()} "
+            f"are different with {loader.get_full_name_in_module()}"
+        )
 
     """
     Direct ERROR LIST:
@@ -380,8 +430,11 @@ class PLogger:
 
     @staticmethod
     def error_016(node, if_node):
-        return f"{if_node.get_parent_module().file_path} : cell [{node.get_full_name_in_module()}] \
-                is in Interface [{if_node.get_full_name_in_module()}] is not IO"
+        return (
+            f"{if_node.get_parent_module().file_path} :"
+            f"cell [{node.get_full_name_in_module()}] is in Interface "
+            f"[{if_node.get_full_name_in_module()}] is not IO"
+        )
 
 
 """
@@ -423,7 +476,11 @@ def append_log(log: Log):
     elif PLogger.log_list_capacity == 0:
         ERROR(
             0,
-            "Remaining space of log buffer are zero, please check the log num or inc the top parameter [log_capacity]",
+            (
+                "Remaining space of log buffer are zero,"
+                "please check the log num or inc "
+                "the top parameter [log_capacity]"
+            ),
         )
 
     PLogger.log_list_capacity -= 1

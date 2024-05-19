@@ -22,7 +22,11 @@ class CaseTree(BranchTree):
         case_list.append(case_head)
         tmp_case = self.first_child
         while tmp_case is not None:
-            case_list.extend(tmp_case.get_right_expression(obj, load, tree_level + 1, assign_str))
+            case_list.extend(
+                tmp_case.get_right_expression(
+                    obj, load, tree_level + 1, assign_str
+                )
+            )
             tmp_case = tmp_case.next_sibling
         case_end = f"{tap_str}endcase\n"
         case_list.append(case_end)
@@ -53,11 +57,19 @@ class IsTree(BranchTree):
         """
         tap_str = " " * PRINT_TAG_NUM * tree_level
         case_list = [tap_str]
-        cond_str = "default : begin\n" if self.is_default else f"{self.condition.get_name_in_module(obj)}: begin\n"
+        cond_str = (
+            "default : begin\n"
+            if self.is_default
+            else f"{self.condition.get_name_in_module(obj)}: begin\n"
+        )
         case_list.append(cond_str)
 
         if self.expression is None and self.first_child is not None:
-            case_list.extend(self.first_child.get_right_expression(obj, load, tree_level + 1, assign_str))
+            case_list.extend(
+                self.first_child.get_right_expression(
+                    obj, load, tree_level + 1, assign_str
+                )
+            )
         else:
             # 右值为表达式
             case_list.append(tree_level + 1)

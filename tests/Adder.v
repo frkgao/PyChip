@@ -17,7 +17,7 @@ end
 
 
 endmodule
-//================= End Module [Adder] =================//
+// -- Module [Adder] End -- //
 module Adder1(
     input  wire                    clock                   , //Wire     * clock
     input  wire                    reset_n                 , //Wire     * reset_n
@@ -37,4 +37,4 @@ end
 
 
 endmodule
-//================= End Module [Adder1] =================//
+// -- Module [Adder1] End -- //

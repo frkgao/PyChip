@@ -45,7 +45,10 @@ def branch_expression(condition, expression: Union[BaseCell, Branch]):
             new_node = expression.__tree_node__
             new_node.condition = condition
         else:
-            raise ValueError("Error! Branch_Ctrl() - the root of branch tree is not a fake node")
+            raise ValueError(
+                "Error! Branch_Ctrl() "
+                "- the root of branch tree is not a fake node"
+            )
     elif isinstance(expression, BaseCell):
         # 分支表达式产生的叶子节点
         new_node = BranchTree()

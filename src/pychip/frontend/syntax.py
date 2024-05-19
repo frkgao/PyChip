@@ -106,7 +106,8 @@ def repeat(n: int, cell: Cell) -> Cell:
 
 
 def signed(cell: RealCell) -> Cell:
-    """transform the cell into the singed format, equal to the $signed() in verilog
+    """transform the cell into the singed format, \
+        equal to the `$signed()` in verilog
 
     Args:
         cell (RealCell): the signal transformed
@@ -120,7 +121,8 @@ def signed(cell: RealCell) -> Cell:
 
 
 def unsigned(cell: RealCell) -> Cell:
-    """transform the cell into the unsigned format, equal to the $unsigned() in verilog
+    """transform the cell into the unsigned format, \
+        equal to the `$unsigned()` in verilog
 
     Args:
         cell (RealCell): the signal transformed
@@ -132,7 +134,9 @@ def unsigned(cell: RealCell) -> Cell:
     return tmp_op_cell
 
 
-def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
+def Dec(
+    num: int, width: Optional[int] = None, signed: Optional[bool] = None
+) -> Num:
     """Get the hardware representation of a number in Decimal format
 
     Args:
@@ -147,7 +151,8 @@ def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
 
             True: use the signed number representation;
             False: use the unsigned number representation;
-            Default: None, it will be inferred automatically according to whether the num is less than 0
+            Default: None, it will be inferred automatically \
+                     according to whether the num is less than 0
 
     Returns:
         (Num): The Hardware Number Representation in PyChip
@@ -161,7 +166,9 @@ def Dec(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
     return Num(num, width, signed, "d")
 
 
-def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
+def Bin(
+    num: int, width: Optional[int] = None, signed: Optional[bool] = None
+) -> Num:
     """Get the hardware representation of a number in Binary format
 
     Args:
@@ -176,7 +183,8 @@ def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
 
             True: use the signed number representation;
             False: use the unsigned number representation;
-            Default: None, it will be inferred automatically according to whether the num is less than 0
+            Default: None, it will be inferred automatically \
+                           according to whether the num is less than 0
 
     Returns:
         (Num): The Hardware Number Representation in PyChip
@@ -190,7 +198,9 @@ def Bin(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
     return Num(num, width, signed, "b")
 
 
-def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None) -> Num:
+def Hex(
+    num: int, width: Optional[int] = None, signed: Optional[bool] = None
+) -> Num:
     """Get the hardware representation of a number in Hexadecimal format
 
     Args:
@@ -205,7 +215,8 @@ def Hex(num: int, width: Optional[int] = None, signed: Optional[bool] = None) ->
 
             True: use the signed number representation;
             False: use the unsigned number representation;
-            Default: None, it will be inferred automatically according to whether the num is less than 0
+            Default: None, it will be inferred automatically \
+                           according to whether the num is less than 0
 
     Returns:
         (Num): The Hardware Number Representation in PyChip

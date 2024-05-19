@@ -24,7 +24,9 @@ class Logic(RealCell):
         new_node.copy_from_wire(self.__node__)
         new_node.as_independent_cell()
         if old_node.parent_container is not None:
-            old_node.parent_container._node_list[old_node.container_idx] = new_node
+            old_node.parent_container._node_list[old_node.container_idx] = (
+                new_node
+            )
         super().__init__(new_node)
         return reg_cell
 
@@ -35,7 +37,9 @@ class Logic(RealCell):
         new_node.copy_from_wire(self.__node__)
         new_node.as_independent_cell()
         if old_node.parent_container is not None:
-            old_node.parent_container._node_list[old_node.container_idx] = new_node
+            old_node.parent_container._node_list[old_node.container_idx] = (
+                new_node
+            )
         super().__init__(new_node)
         return reg_cell
 
@@ -60,16 +64,18 @@ class Input(Logic):
         """Get a Input port for a module
 
         Args:
-          - width (int):
+          - width (int): `width` of the input port. \
+                    Must be a POSITIVE integer if it is set
 
-                The width of the input signal, must be a POSITIVE integer if it is set;
-
-                NOTE: the width of a input cell cannot be inferred automatically.
+                `NOTE`: the width of a input port \
+                     CANNOT be inferred automatically.
 
         Example::
 
-            inA = Input(1) -> input logic       inA; # inA is a input wire in verilog
-            inB = Input(2) -> input logic [1:0] inB; # inB is a input wire in verilog
+            inA = Input(1) -> input logic       inA; \
+# inA is a input wire in verilog
+            inB = Input(2) -> input logic [1:0] inB; \
+# inB is a input wire in verilog
         """
         super().__init__()
         self.__node__.set_input()
@@ -88,11 +94,8 @@ class Output(Logic):
         """Get a Output port for a module
 
         Args:
-          - width (Optional[int], optional):
-
-                the width of the output signal, must be a POSITIVE integer if it is set;
-
-                it will be inferred automatically if unset.
+          - width (Optional[int], optional):`width` of the output port. \
+                    Must be a POSITIVE integer if it is set
 
         Example::
 
@@ -102,10 +105,12 @@ class Output(Logic):
             # outB is a output wire in verilog
             outB = Output(2)              -> output logic [1:0] outB;
 
-            # outC is a output reg in verilog, and its width will be automatically inferred
+            # outC is a output reg in verilog
+            # its width will be automatically inferred
             outC = Output().as_reg()      -> output logic       outC;
 
-            # outD is a output reg with Reset in verilog, and its width will be automatically inferred
+            # outD is a output reg with Reset in verilog
+            # its width will be automatically inferred
             outD = Output().as_reg_init() -> output logic       outD;
         """
         super().__init__()
@@ -119,16 +124,18 @@ class InOut(Logic):
         """Get a Inout port for a module
 
         Args:
-          - width (int):
+          - width (int):`width` of the output port. \
+                    Must be a POSITIVE integer if it is set
 
-                The width of the Inout port, must be a POSITIVE integer if it is set;
-
-                NOTE: the width of a Inout cell cannot be inferred automatically.
+                NOTE: the width of a Inout port \
+                    CANNOT be inferred automatically.
 
         Example::
 
-            inA = InOut(1) -> inout logic       inA; # inA is a inout wire in verilog
-            inB = InOut(2) -> inout logic [1:0] inB; # inB is a inout wire in verilog
+            inA = InOut(1) -> inout logic       inA; \
+# inA is a inout wire in verilog
+            inB = InOut(2) -> inout logic [1:0] inB; \
+# inB is a inout wire in verilog
         """
         super().__init__()
         self.__node__.set_inout()

@@ -7,7 +7,12 @@ from typing import Callable, Dict, Literal, get_args
 
 from pychip.backend.obj import Obj
 from pychip.comm.types import FileList
-from pychip.generator.verilog_gen import VlogGenerator, config_node_type_func, obj_sv_entry, obj_v_entry
+from pychip.generator.verilog_gen import (
+    VlogGenerator,
+    config_node_type_func,
+    obj_sv_entry,
+    obj_v_entry,
+)
 
 __all__ = []
 
@@ -19,13 +24,17 @@ __all__ = []
 
 Generator = Literal[VlogGenerator]
 
-generator_engines: Dict[Generator, Callable[[Obj, FileList, FileList], None]] = {
+generator_engines: Dict[
+    Generator, Callable[[Obj, FileList, FileList], None]
+] = {
     "sv": obj_sv_entry,
     "v": obj_v_entry,
 }
 
 
-def get_generator(rtl_type: Generator) -> Callable[[Obj, FileList, FileList], None]:
+def get_generator(
+    rtl_type: Generator,
+) -> Callable[[Obj, FileList, FileList], None]:
     """Dispatch the generator
 
     Args:

@@ -10,4 +10,4 @@ assign a_b_b = 2'b10;
 
 
 endmodule
-//================= End Module [ModuleB] =================//
+// -- Module [ModuleB] End -- //

@@ -209,5 +209,5 @@ class B(Module):
 
 
 if __name__ == "__main__":
-    top = Top(history_clear=False).module_gen(B())
+    top = Top().module_gen(B())
     # print(top.get_module_hierarchy())

@@ -98,4 +98,4 @@ class AssignTest(Module):
         self.reg_init_bundle1.data @= self.my_data_i
 
 if __name__ == "__main__":
-    top = Top(history_clear=False).module_gen(AssignTest(),rtl_type="v")
+    top = Top().module_gen(AssignTest(),rtl_type="v")

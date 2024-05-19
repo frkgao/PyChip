@@ -127,7 +127,4 @@ class InterfaceTest2(Module):
 
 
 if __name__ == "__main__":
-    # top = Top(history_clear=False).module_gen(InterfaceTest())
-    top = Top(history_clear=False).module_gen(InterfaceTest2())
-    # print(top.file_list)
-    # top = Top().module_gen(B())
+    top = Top().module_gen(InterfaceTest2())

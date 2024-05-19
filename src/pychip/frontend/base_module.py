@@ -41,14 +41,22 @@ class ModuleMeta(type):
         if name not in _module_classes_reserved:
             # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
-                raise Exception(f"Cannot override the func '__pre__' in class '{name}' ")
+                raise Exception(
+                    f"Cannot override the func '__pre__' in class '{name}' "
+                )
             if "__post__" in attrs:
-                raise Exception(f"Cannot override the func '__post__' in class '{name}' ")
+                raise Exception(
+                    f"Cannot override the func '__post__' in class '{name}' "
+                )
             if "__obj__" in attrs:
-                raise Exception(f"Cannot override the func '__obj__' in class '{name}' ")
+                raise Exception(
+                    f"Cannot override the func '__obj__' in class '{name}' "
+                )
 
         if name in _all_modules_class:
-            raise Exception(f"Found duplicated module type defined in the design: {name}")
+            raise Exception(
+                f"Found duplicated module type defined in the design: {name}"
+            )
 
         _all_modules_class.add(name)
 
@@ -58,7 +66,9 @@ class ModuleMeta(type):
         """
         拦截Module实例的创建
         """
-        new_module = self.__new__(self, self.__name__, self.__base__, self.__dict__)
+        new_module = self.__new__(
+            self, self.__name__, self.__base__, self.__dict__
+        )
         module_filepath = str(Path(getfile(self)).resolve())
         new_module.__pre__(module_filepath)
         self.__init__(new_module, *args, **kwds)
@@ -83,8 +93,9 @@ class BaseModule(metaclass=ModuleMeta):
         if cls.__args_dic.__contains__(cls_name):
             if filepath != cls.__args_dic[cls_name][0]:
                 raise NameError(
-                    f"class[{cls_name}] declared in file {filepath} \
-                    has same name with class declared in {cls.__args_dic[cls_name][0]}"
+                    f"class[{cls_name}] declared in file {filepath} "
+                    "has same name with class declared "
+                    f"in {cls.__args_dic[cls_name][0]}"
                 )
 
             if kwargs in cls.__args_dic[cls_name]:
@@ -152,7 +163,9 @@ class BaseModule(metaclass=ModuleMeta):
 
     def __init_a_module(self, obj: Obj, name: str):
         if not self.__obj__.is_wrapper and obj.is_wrapper:
-            raise Exception("Cannot instantiation the wrapper in a normal module")
+            raise Exception(
+                "Cannot instantiation the wrapper in a normal module"
+            )
         obj.set_obj_name(name)  # 只需要设置模块名，层次最后例化
         obj.obj_found_flag = True  # 该模块已经被索引到
         self.__obj__.son_obj_list.append(obj)
@@ -167,7 +180,9 @@ class BaseModule(metaclass=ModuleMeta):
                 self.__init_a_module(tmp_var.__obj__, item)
             elif (tmp_var := EvalMember(self, item, ModuleVector)) is not None:
                 for i in range(len(tmp_var)):
-                    self.__init_a_module(tmp_var[i].__obj__, item + "_" + str(i))
+                    self.__init_a_module(
+                        tmp_var[i].__obj__, item + "_" + str(i)
+                    )
 
     def __init_all_cell(self):
         """
@@ -183,7 +198,10 @@ class BaseModule(metaclass=ModuleMeta):
                     # bypass所有操作符节点
                     ADD_WARNING(3, cell_node)
                     continue
-                elif cell_node.is_vector() and cell_node.interface_nodes is not None:
+                elif (
+                    cell_node.is_vector()
+                    and cell_node.interface_nodes is not None
+                ):
                     # 对于包含interface的MixedVector做特殊处理，
                     # 将其中的interface加入obj的io_list中
                     cell_node.cell_name = item
@@ -219,11 +237,16 @@ class BaseModule(metaclass=ModuleMeta):
             ):
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 
-    def __connect_same_direction(self, node1: InterfaceNode, node2: InterfaceNode):
+    def __connect_same_direction(
+        self, node1: InterfaceNode, node2: InterfaceNode
+    ):
         node1_module = node1.get_parent_module()
         node2_module = node2.get_parent_module()
 
-        if node1_module is not self.__obj__ and node2_module is not self.__obj__:
+        if (
+            node1_module is not self.__obj__
+            and node2_module is not self.__obj__
+        ):
             raise Exception("Only connect interfaces within current module")
 
         if node1_module in self.__obj__.son_obj_list:
@@ -233,14 +256,22 @@ class BaseModule(metaclass=ModuleMeta):
             sub_obj_intf = node2
             obj_intf = node1
         else:
-            raise Exception("Only connect the interfaces with same direction from a module and its submodule")
+            raise Exception(
+                "Only connect the interfaces with same direction "
+                "from a module and its submodule"
+            )
         obj_intf.set_auto()
         obj_intf.as_independent_cell()
         obj_intf.branch_driver = None
         sub_obj_intf.connect_to_parent_interface(obj_intf)
 
-    def __connect_flipped_interface(self, node1: InterfaceNode, node2: InterfaceNode):
-        if node1.get_parent_module() is None or node2.get_parent_module() is None:
+    def __connect_flipped_interface(
+        self, node1: InterfaceNode, node2: InterfaceNode
+    ):
+        if (
+            node1.get_parent_module() is None
+            or node2.get_parent_module() is None
+        ):
             raise Exception("Cannot connect two interfaces outside the scope!")
 
         internal_node = node1.convert_to_wire()
@@ -272,27 +303,45 @@ class BaseModule(metaclass=ModuleMeta):
 
         if not isinstance(node1, InterfaceNode):
             if isinstance(node1, ContainerNode):
-                raise Exception("The first input of the connect() is a Container but not a Interface")
+                raise Exception(
+                    "The first input of the connect() "
+                    "is a Container but not a Interface"
+                )
             else:
-                raise Exception("The first input of the connect() is not a Interface")
+                raise Exception(
+                    "The first input of the connect() is not a Interface"
+                )
 
         if not isinstance(node2, InterfaceNode):
             if isinstance(node2, ContainerNode):
-                raise Exception("The second input of the connect() is a Container but not a Interface")
+                raise Exception(
+                    "The second input of the connect() "
+                    "is a Container but not a Interface"
+                )
             else:
-                raise Exception("The second input of the connect() is not a Interface")
+                raise Exception(
+                    "The second input of the connect() is not a Interface"
+                )
 
         if node1.interface_id != node2.interface_id:
             raise Exception("Cannot connect two interface with different type!")
 
         if len(node1.node_list) != len(node2.node_list):
-            raise Exception("Cannot connect two interface with different parameters!")
+            raise Exception(
+                "Cannot connect two interface with different parameters!"
+            )
 
-        name_list1 = list(map(lambda x: x.get_name_in_container(node1), node1.node_list))
-        name_list2 = list(map(lambda x: x.get_name_in_container(node2), node2.node_list))
+        name_list1 = list(
+            map(lambda x: x.get_name_in_container(node1), node1.node_list)
+        )
+        name_list2 = list(
+            map(lambda x: x.get_name_in_container(node2), node2.node_list)
+        )
 
         if name_list1 != name_list2:
-            raise Exception("Cannot connect two interface with different members!")
+            raise Exception(
+                "Cannot connect two interface with different members!"
+            )
 
         if node1.flipped ^ node2.flipped:
             self.__internal_connect_list.append((node1, node2))
@@ -383,7 +432,9 @@ class BlackBox(BaseModule):
     def __post__(self, kwargs, filepath):
         super().__post__(kwargs, filepath)
         if self.__bb_path is None:
-            raise NotImplementedError(f"Must set file path for Block Box: {self.__obj__.module_name}!")
+            raise NotImplementedError(
+                f"Must set file path for Block Box: {self.__obj__.module_name}!"
+            )
         else:
             """
             设置黑盒属性
@@ -408,7 +459,8 @@ class BlackBox(BaseModule):
         """
         if not Path(file_path).is_file():
             raise ValueError(
-                f"The input file_path[{file_path}] of the Black Box[{self.__obj__.module_name}] is not file"
+                f"The input file_path[{file_path}] of the Black Box"
+                f"[{self.__obj__.module_name}] is not file"
             )
 
         if is_filelist:
