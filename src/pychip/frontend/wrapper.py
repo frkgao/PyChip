@@ -69,9 +69,9 @@ class Wrapper(RawModule):
         ignore all other signals like clock and reset_n
         """
         self.__interface_pool: Dict[int, InterfaceNode] = {}
-        connected_pairs: List[Tuple[int, int]] = (
-            []
-        )  # 保存已经完成配对的接口，用于后续的检查
+        connected_pairs: List[
+            Tuple[int, int]
+        ] = []  # 保存已经完成配对的接口，用于后续的检查
         for sub_module in self.__obj__.son_obj_list:
             for io in sub_module.io_list:
                 if io.is_container() and io.is_interface():

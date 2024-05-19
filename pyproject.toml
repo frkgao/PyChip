@@ -7,6 +7,14 @@ build-backend = "setuptools.build_meta"
 indent-width = 4
 cache-dir = ".ruff_cache"
 fix = false
+include = [
+    "pyproject.toml",
+    "src/**/*.py",
+    "src/**/**/*.py",
+    "misc/*.py",
+    "misc/**/*.py"
+]
+exclude = [".venv","tests","docs","example"]
 src = ["src"]
 line-length = 80
 
