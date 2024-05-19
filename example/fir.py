@@ -31,4 +31,4 @@ class FIR(Module):
 
 
 if __name__ == "__main__":
-    top = Top().module_gen(FIR(coef_table=[3, 5, 6, 8, 1], dw=12))
+    top = Top().rtl_gen(FIR(coef_table=[3, 5, 6, 8, 1], dw=12))

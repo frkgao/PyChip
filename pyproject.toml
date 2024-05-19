@@ -12,7 +12,7 @@ description = "A Python-based Hardware Description Language"
 readme = "README.md"
 keywords=["HDL", "DSL", "ASIC", "FPGA", "SoC"]
 requires-python = ">=3.8"
-license = {file = "NOTICE.txt"}
+license = {text = "LGPL v3.0, for details: https://www.gnu.org/licenses/lgpl-3.0.html"}
 dynamic = ["version"]
 classifiers=[
     "License :: OSI Approved :: GNU LGPL v3.0",

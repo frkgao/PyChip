@@ -52,6 +52,8 @@ class ModuleMeta(type):
                 raise Exception(
                     f"Cannot override the func '__obj__' in class '{name}' "
                 )
+            if "__slots__" in attrs:
+                raise Exception(f"'__slots__' is forbidden in Module {name}")
 
         if name in _all_modules_class:
             raise Exception(
@@ -90,19 +92,20 @@ class BaseModule(metaclass=ModuleMeta):
         """
         cls_name = cls.__name__
 
-        if cls.__args_dic.__contains__(cls_name):
-            if filepath != cls.__args_dic[cls_name][0]:
+        if cls_name in cls.__args_dic:
+            module_args_list = cls.__args_dic[cls_name]
+            if filepath != module_args_list[0]:
                 raise NameError(
                     f"class[{cls_name}] declared in file {filepath} "
                     "has same name with class declared "
-                    f"in {cls.__args_dic[cls_name][0]}"
+                    f"in {module_args_list[0]}"
                 )
 
-            if kwargs in cls.__args_dic[cls_name]:
-                return cls.__args_dic[cls_name].index(kwargs)
+            if kwargs in module_args_list:
+                return module_args_list.index(kwargs)
             else:
-                cls.__args_dic[cls_name].append(kwargs)
-                return len(cls.__args_dic[cls_name]) - 1
+                module_args_list.append(kwargs)
+                return len(module_args_list) - 1
         else:
             cls.__args_dic[cls_name] = [filepath, kwargs]
             return 1

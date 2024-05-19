@@ -1,0 +1,37 @@
+"""
+Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
+For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
+"""
+
+from pychip.comm.log import PLogger, log_config
+from pychip.comm.open_io import StreamPool, io_handler_set
+from pychip.frontend.base_module import BaseModule
+from pychip.generator.gen_config import get_generator
+from pychip.generator.verilog_gen import VlogGenerator
+
+
+def _get_verilog(module: BaseModule, rtl_type: VlogGenerator) -> str:
+    StreamPool().restart()
+    top_obj = module.__obj__
+    top_obj.set_obj_name(module.__class__.__name__)
+    top_obj.top_module = True
+    top_obj.hierarchy_in_design = []
+    top_obj.init_hierarchy()
+    log_config()
+    PLogger.print_log()
+    if PLogger.err_cnt > 0:
+        return "Found Error! Please check the log"
+    io_handler_set("stream")  # redirect IO
+    file_list = []
+    bb_file_list = []
+    get_generator(rtl_type)(top_obj, file_list, bb_file_list)
+
+    return str(StreamPool())
+
+
+def get_verilog(module: BaseModule):
+    return _get_verilog(module, "v")
+
+
+def get_sverilog(module: BaseModule):
+    return _get_verilog(module, "sv")

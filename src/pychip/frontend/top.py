@@ -19,6 +19,7 @@ from pychip.comm.comm import (
     make_tmp_dir,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
+from pychip.comm.open_io import io_handler_set
 from pychip.comm.types import DesignInfo, FileList, HierarchyDict
 from pychip.frontend.base_module import BaseModule
 from pychip.generator.gen_config import Generator, get_generator
@@ -154,16 +155,13 @@ class Top:
     def __top_obj_init(self, top_module: BaseModule):
         # 初始化顶层信息
         self.__top_obj = top_module.__obj__
-
-        self.__top_obj.set_obj_name(top_module.__class__.__name__)
-        self.__design["design_name"] = top_module.__class__.__name__
-        self.__design["hierarchy"] = None
+        self.__top_obj.set_obj_name(top_name := top_module.__class__.__name__)
         self.__top_obj.top_module = True
         self.__top_obj.hierarchy_in_design = []
         self.__top_obj.init_hierarchy()
-
         self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
         # 初始化所有模块层次
+        self.__design["design_name"] = top_name
 
     def __file_gen(self, rtl_type: Generator):
         """生成RTL代码文件
@@ -189,7 +187,7 @@ class Top:
     Public methods
     """
 
-    def module_gen(
+    def rtl_gen(
         self, top_module: BaseModule, rtl_type: Generator = "sv"
     ) -> "Top":
         """Generate the file of Modules in Design
@@ -209,6 +207,7 @@ class Top:
         if PLogger.err_cnt > 0:
             INFO(0, "Parse process exit because of above Errors! \n")
             return self
+        io_handler_set("file")  # redirect IO
         self.__file_gen(rtl_type)
         self.__top_parsed = True
         PLogger.print_log()

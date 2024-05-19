@@ -16,6 +16,6 @@ class ModuleTest(Module):
 
 
 if __name__ == "__main__":
-    top = Top().module_gen(ModuleTest())
+    top = Top().rtl_gen(ModuleTest())
     print(top.get_module_hierarchy())
     flist = top.file_list

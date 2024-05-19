@@ -23,4 +23,4 @@ class Decoder(Module):
         self.o_priv_en@= self.i_curr_st.match(Dec(3),"bx1",Hex(1))
 
 if __name__ == "__main__":
-    top = Top().module_gen(Decoder())
+    top = Top().rtl_gen(Decoder())

@@ -19,7 +19,7 @@ module ALU(
     output reg                     iq_comb2_o_data_vld       //RegInit  * iq_comb2_o.data_vld
 );
 
-reg         [15:0]          iq_a_i_data_i           ; // RegInit  * iq_a_i_data_i
+reg         [15:0]          iq_a_i_data_i/*FIXME, found name conflicts between two cells*/; // RegInit  * iq_a_i_data_i
 reg         [3:0]           num1                    ; // RegInit  * num1
 reg         [1:0]           num2                    ; // Reg      * num2
 wire                        any1                    ; // Wire     * any1

@@ -3,7 +3,6 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from copy import copy
 from typing import Any, List, Literal, Optional, Set, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
@@ -164,13 +163,15 @@ class Obj:
             ERROR(
                 90,
                 (
-                    f"{self.file_path}: the name of "
-                    f"cell: [{node.get_original_name()}] "
-                    f"in [{self.get_module_name()}] conflicts with "
-                    f"the previous signal name of [{node_name}]"
+                    f"{self.file_path}: Found the name conflict"
+                    f": [{node.get_original_name()}] between cells "
+                    f"in [{self.get_module_name()}], Please Check!"
                 ),
             )
-            return node.get_name_in_module(self)
+            return (
+                f"{node.get_name_in_module(self)}"
+                "/*FIXME, found name conflicts between two cells*/"
+            )
 
     def get_tmp_obj_cnt(self):
         self.tmp_obj_cnt += 1
@@ -204,7 +205,7 @@ class Obj:
 
     def init_hierarchy(self):
         for obj in self.son_obj_list:
-            new_hierarchy = copy(self.hierarchy_in_design)
+            new_hierarchy = self.hierarchy_in_design.copy()
             new_hierarchy.append(self.obj_name)
             obj.set_hierarchy(new_hierarchy)
             obj.init_hierarchy()

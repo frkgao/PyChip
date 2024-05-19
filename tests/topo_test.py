@@ -52,5 +52,5 @@ class WrapperEF(Wrapper):
         self.u_f = F(n)
 
 if __name__ == "__main__":
-    top = Top().module_gen(WrapperEF(2))
+    top = Top().rtl_gen(WrapperEF(2))
     top.auto_connect_report()

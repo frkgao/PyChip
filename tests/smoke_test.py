@@ -149,5 +149,6 @@ class TestTop():
         assert TestTop.top.o_sum.__node__.width == 16
 
 if __name__ == "__main__":
-
-    top = Top(PYCHIP_ERROR).module_gen(dut:=ALU(),rtl_type="v")
+    # dut = ALU()
+    # top = Top(PYCHIP_ERROR).rtl_gen(dut,rtl_type="v")
+    print(get_verilog(ALU()))

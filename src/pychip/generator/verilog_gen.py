@@ -123,7 +123,9 @@ def verilog_gen(obj: Obj, rtl_full_path: str, file_mode: str) -> None:
         0,
         f"## RTL Gen, Module Name : {obj_full_path} ##",
     )
-    with open(rtl_full_path, file_mode) as f:
+    from pychip.comm.open_io import open_io
+
+    with open_io(rtl_full_path, file_mode) as f:
         # 生成Module头和IO列表和内部信号列表
         f.writelines(module_begin(obj))
         # 生成cell的表达式

@@ -38,6 +38,7 @@ from .frontend.syntax import (
     signed,
     unsigned,
 )
+from .frontend.tools import get_sverilog, get_verilog
 from .frontend.top import Top
 from .frontend.vector import mixed_vector, vector
 from .frontend.wrapper import Wrapper
@@ -83,4 +84,6 @@ __all__ = [
     "Wrapper",
     "Any",
     "All",
+    "get_sverilog",
+    "get_verilog",
 ]

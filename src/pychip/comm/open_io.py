@@ -1,0 +1,76 @@
+"""
+Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
+For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
+"""
+
+from contextlib import contextmanager
+from typing import Dict, Iterable, List, Literal, Optional
+
+from pychip.comm.comm import singleton
+
+
+@singleton
+class StreamPool:
+    def __init__(self) -> None:
+        self.pool: Dict[str, List[str]] = {}
+        self.curr_list: Optional[List[str]] = None
+        self.out: Optional[str] = None
+
+    def restart(self):
+        self.clear()
+        self.curr_list = None
+        self.out = None
+
+    def writelines(self, lines: Iterable[str]):
+        self.curr_list.extend(lines)
+
+    def write(self, line: str):
+        self.curr_list.append(line)
+
+    def open_file(self, file: str):
+        if file not in self.pool:
+            self.pool[file] = [f"// target_file::{file}\n"]
+        self.curr_list = self.pool[file]
+
+    def __str__(self) -> str:
+        if self.out is not None:
+            return self.out
+
+        all_strings: List[str] = []
+
+        for _, file_strings in self.pool.items():
+            all_strings.extend(file_strings)
+
+        self.out = "".join(all_strings)
+        self.clear()
+
+        return self.out
+
+    def __repr__(self) -> str:
+        return self.__str__()
+
+    def close(self):
+        pass
+
+    def clear(self):
+        for _, file_strings in self.pool.items():
+            file_strings.clear()
+        self.pool.clear()
+
+
+@contextmanager
+def open_stream(file: str, mode: str):
+    stream = StreamPool()
+    stream.open_file(file)
+    yield stream
+    stream.close()
+
+
+open_io = None
+
+
+def io_handler_set(target: Literal["file", "stream"]) -> None:
+    global open_io
+    if open_io is not None:
+        raise Exception("Error! cannot re-generate the PyChip module")
+    open_io = open if target == "file" else open_stream

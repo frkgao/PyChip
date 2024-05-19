@@ -77,4 +77,4 @@ class CaseTest(Module):
 
 
 if __name__ == "__main__":
-    Top().module_gen(CaseTest())
+    Top().rtl_gen(CaseTest())

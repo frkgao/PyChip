@@ -8,11 +8,11 @@ class MemTest(Module):
 
         self.wr         = Input(1)
         self.wr_1       = Input(1)
-        self.wdata      = Input(width) 
-        self.wdata_1    = Input(width) 
-        self.waddr      = Input(addr_width) 
-        self.raddr      = Input(addr_width) 
-        self.rdata      = Output(width) 
+        self.wdata      = Input(width)
+        self.wdata_1    = Input(width)
+        self.waddr      = Input(addr_width)
+        self.raddr      = Input(addr_width)
+        self.rdata      = Output(width)
 
         self.mem  = ram(width,depth)
         self.mem1 = ram(width,depth)
@@ -30,4 +30,4 @@ class MemTest(Module):
 
 
 if __name__ == "__main__":
-    top = Top(log_level=LogLevel.Debug).module_gen(MemTest(6,10))
+    top = Top(log_level=PYCHIP_DEBUG).rtl_gen(MemTest(6,10))

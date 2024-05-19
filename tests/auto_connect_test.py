@@ -61,4 +61,4 @@ class WrapperC(Wrapper):
 
 if __name__ == "__main__":
 
-    top = Top().module_gen(dut:=WrapperC())
+    top = Top().rtl_gen(dut:=WrapperC())

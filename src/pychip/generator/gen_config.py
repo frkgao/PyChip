@@ -16,12 +16,7 @@ from pychip.generator.verilog_gen import (
 
 __all__ = []
 
-"""For people who want to add other generators to pychip
-    1. add the file format in `Generator`
-    2. add the generator entry into the `generator_engines`
-    3. configure your generator in `get_generator`
-"""
-
+# TODO, add entry point to support plugins
 Generator = Literal[VlogGenerator]
 
 generator_engines: Dict[

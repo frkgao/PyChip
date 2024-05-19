@@ -47,5 +47,5 @@ class IOTest(Module):
         # self.sub_io.io @= self.io_a_i
 
 if __name__ == "__main__":
-    top = Top().module_gen(IOTest())
+    top = Top().rtl_gen(IOTest())
 

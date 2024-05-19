@@ -32,10 +32,16 @@ class ContainerMeta(type):
                     f"Cannot override the func '__post__' in class '{name}' "
                 )
 
+            if "__slots__" in attrs:
+                raise Exception(
+                    f"'__slots__' is forbidden in PyChip Containers: {name}"
+                )
+
         if name in _container_type_names:
             raise Exception(f"Found duplicated container type defined: {name}")
 
         _container_type_names.add(name)
+
         return type.__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):

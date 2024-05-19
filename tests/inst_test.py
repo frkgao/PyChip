@@ -28,4 +28,4 @@ class AluWrapper(Module):
 
 
 if __name__ == "__main__":
-    top = Top().module_gen(AluWrapper())
+    top = Top().rtl_gen(AluWrapper())
