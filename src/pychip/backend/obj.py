@@ -4,9 +4,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from copy import copy
-from typing import List, Literal, Optional, Tuple
+from typing import Any, List, Literal, Optional, Set, Tuple
 
 from pychip.backend.base_node import BaseNode, IOType
+from pychip.comm.log import ERROR
 from pychip.comm.types import Hierarchy
 
 __all__ = []
@@ -37,6 +38,7 @@ class Obj:
         "parameter_list",
         "top_module",
         "is_wrapper",
+        "cell_set",
     )
 
     def __init__(
@@ -77,6 +79,7 @@ class Obj:
 
         self.top_module: bool = False
         self.is_wrapper: bool = False
+        self.cell_set: Optional[Set] = None
 
     def set_obj_name(self, obj_name: str):
         """
@@ -148,9 +151,26 @@ class Obj:
                     self._inout_list.append(node)
         return self._inout_list
 
-    def get_tmp_node_cnt(self):
+    def get_tmp_node_cnt(self) -> int:
         self.tmp_node_cnt += 1
         return self.tmp_node_cnt
+
+    def check_repetitive_name(self, node: Any) -> str:
+        node_name: str = node.get_name_in_module(self)
+        if node_name not in self.cell_set:
+            self.cell_set.add(node_name)
+            return node_name
+        else:
+            ERROR(
+                90,
+                (
+                    f"{self.file_path}: the name of "
+                    f"cell: [{node.get_original_name()}] "
+                    f"in [{self.get_module_name()}] conflicts with "
+                    f"the previous signal name of [{node_name}]"
+                ),
+            )
+            return node.get_name_in_module(self)
 
     def get_tmp_obj_cnt(self):
         self.tmp_obj_cnt += 1

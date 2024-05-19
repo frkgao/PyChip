@@ -48,14 +48,14 @@ class CountHandler(Handler):
         self.err_cnt = 0
 
     def emit(self, record):
-        if record.levelno == LOG_DEBUG:
-            self.debug_cnt += 1
-        elif record.levelno == LOG_INFO:
-            self.info_cnt += 1
-        elif record.levelno == LOG_WARNING:
-            self.warn_cnt += 1
-        elif record.levelno == LOG_ERROR:
+        if record.levelno >= LOG_ERROR:
             self.err_cnt += 1
+        elif record.levelno >= LOG_WARNING:
+            self.warn_cnt += 1
+        elif record.levelno >= LOG_INFO:
+            self.info_cnt += 1
+        elif record.levelno >= LOG_DEBUG:
+            self.debug_cnt += 1
 
 
 class PLogger:
@@ -149,7 +149,8 @@ class PLogger:
             f"ERROR  : {cls.cnt_handler.err_cnt}\n"
         )
 
-        print(result_str)
+        cls.pyc_logger.info(result_str)
+        cls.log_statistic_clr()
 
     @classmethod
     def log_statistic_clr(cls):

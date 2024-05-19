@@ -3,6 +3,36 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 
+[project]
+name = "pychip"
+authors=[
+    {name = "Xuchao Gao", email = "pychip2000@gmail.com"},
+]
+description = "A Python-based Hardware Description Language"
+readme = "README.md"
+keywords=["HDL", "DSL", "ASIC", "FPGA", "SoC"]
+requires-python = ">=3.8"
+license = {file = "NOTICE.txt"}
+dynamic = ["version"]
+classifiers=[
+    "License :: OSI Approved :: GNU LGPL v3.0",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Hardware Development :: Hardware Description Language",
+    "Topic :: Hardware Development :: ASIC",
+    "Topic :: Hardware Development :: FPGA",
+    "Topic :: Hardware Development :: SoC",
+    "Topic :: Software Development :: EDA",
+    "Topic :: Software Development :: DSL",
+]
+
+[project.urls]
+Homepage = "https://github.com/gaoxuchao/PyChip"
+
 [tool.ruff]
 indent-width = 4
 cache-dir = ".ruff_cache"
@@ -34,3 +64,6 @@ select = [
     "I",
 ]
 ignore = []
+
+[tool.setuptools.dynamic]
+version = {attr = "pychip.__version__"}

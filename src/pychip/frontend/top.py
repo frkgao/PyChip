@@ -7,7 +7,7 @@ import json
 from datetime import datetime
 from difflib import Differ, SequenceMatcher
 from pathlib import Path
-from pprint import pprint
+from pprint import pformat
 from typing import Dict, List, Optional
 
 from pychip import __version__
@@ -29,18 +29,14 @@ __all__ = []
 class Top:
     def __init__(
         self,
-        log_file: Optional[str] = None,
         log_level=PYCHIP_INFO,
+        log_file: Optional[str] = None,
         log_capacity: int = 2048,
         history_clean=False,
     ):
         """initialize the PyChip Top execution environment
 
         Args:
-            - log_file (str, optional): \
-                set the file path of the log. \
-                    Defaults to `None(no log file)`.
-
             - log_level (LogLevel, optional):
                 The minimal error level of the information \
                     that need to be logged.
@@ -54,6 +50,10 @@ class Top:
 
                     `PYCHIP_DEBUG`
 
+            - log_file (str, optional): \
+                set the file path of the log. \
+                    Defaults to `None(no log file)`.
+
             - log_capacity (int, optional): \
                 the capacity of the queue for logging. Defaults to `2048`
 
@@ -62,6 +62,8 @@ class Top:
 
         # step 0: print logo
         # this Logo is from https://patorjk.com/
+        curr_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
+        self.__curdir = get_curdir()
         logo = r"""
                         |  |  |  |  |  |
                     ----------------------
@@ -76,15 +78,11 @@ class Top:
                     -----------------------
                         |  |  |  |  |  |
 """
-        print(logo)
 
         # step 1: init env param
-
-        self.__curdir = get_curdir()
-        now_time = datetime.now().strftime(r"%Y-%m-%d %H:%M:%S")
         self.__design: DesignInfo = {
             "pychip_version": __version__,
-            "start_time": now_time,
+            "start_time": curr_time,
             "work_dir": str(self.__curdir),
             "design_name": "",
             "hierarchy": None,
@@ -94,13 +92,15 @@ class Top:
 
         ## step 2: Config logger
         log_config(log_file, (log_file is not None), log_level, log_capacity)
+        PLogger.pyc_logger.info(logo)
+        PLogger.pyc_logger.info(f"Start Time: {curr_time}")
+        PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
 
         # step 3: init file path and log env information
-        PLogger.pyc_logger.info(f"Start Time: {now_time}")
-        PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
         self.__top_parsed = False
         self.__old_file_list: Optional[FileList] = None
         self.__history_clean = history_clean
+        self.__found_change: Optional[bool] = None
         self.__file_init()
 
     """
@@ -217,13 +217,17 @@ class Top:
             old_flist = "".join(self.__old_file_list)
             new_flist = "".join(self.__file_list)
             flist_differ = SequenceMatcher(a=old_flist, b=new_flist)
+            self.__found_change = False
             if flist_differ.quick_ratio() != 1.0:
-                print("Found file changes in your design:")
-                pprint(
+                self.__found_change = True
+                cmp_result = pformat(
                     list(
                         Differ().compare(self.__old_file_list, self.__file_list)
                     ),
                     indent=4,
+                )
+                PLogger.pyc_logger.info(
+                    f"Found file changes in your design:\n{cmp_result}"
                 )
 
         return self
@@ -240,7 +244,6 @@ class Top:
         """
         if not self.__top_parsed:
             ERROR(0, "Top module has not been parsed!")
-            PLogger.log_statistic_clr()
             return
 
         flist_name = f"{self.__top_obj.module_name}.f"
@@ -313,3 +316,20 @@ class Top:
         rpt_path = Path().cwd().resolve().joinpath("auto_connect.rpt")
         with rpt_path.open("w") as f:
             f.writelines(self.__top_obj.report_interface_connections())
+
+    @property
+    def found_file_changed(self) -> Optional[bool]:
+        """return a flag that indicates the RTL files was changed.\
+
+        If any RTL was found changed(add/delete/rename), \
+            this flag will be set to `True`
+
+        If the information of the old design was not found, \
+                this flag will be set to `None`
+
+        check the log for details when this flag is True
+
+        Returns:
+            Optional[bool]: the flag indicating whether the files was changed
+        """
+        return self.__found_change

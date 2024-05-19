@@ -39,4 +39,4 @@ assign intf2_data_imag = u_mm_my_intf2_data_imag;
 
 
 endmodule
-//================= End Module [InterfaceTest2] =================//
+// -- Module [InterfaceTest2] End -- //

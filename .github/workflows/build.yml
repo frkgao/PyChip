@@ -53,7 +53,7 @@ jobs:
 
     - name: Build
       run: |
-        # stop the build if there are Python syntax errors or undefined names
+        # Build and install
         python -m build
         pip install ./dist/*.whl
         pip show pychip

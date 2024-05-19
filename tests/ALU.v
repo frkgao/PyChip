@@ -19,6 +19,7 @@ module ALU(
     output reg                     iq_comb2_o_data_vld       //RegInit  * iq_comb2_o.data_vld
 );
 
+reg         [15:0]          iq_a_i_data_i           ; // RegInit  * iq_a_i_data_i
 reg         [3:0]           num1                    ; // RegInit  * num1
 reg         [1:0]           num2                    ; // Reg      * num2
 wire                        any1                    ; // Wire     * any1
@@ -29,6 +30,14 @@ wire        [15:0]          adder_2_i_b             ; // Wire     * i_b
 wire        [15:0]          adder_2_i_c             ; // Wire     * i_c
 reg         [15:0]          adder_2_o_sum           ; // Wire     * o_sum
 
+always @(posedge clock or negedge reset_n) begin
+    if (reset_n == 1'b0) begin
+        iq_a_i_data_i <= 16'b0;
+    end
+    else begin
+        iq_a_i_data_i <= iq_b_i_data_q;
+    end
+end
 always @(posedge clock or posedge reset_n) begin
     if (reset_n == 1'b1) begin
         num1 <= 4'b0;

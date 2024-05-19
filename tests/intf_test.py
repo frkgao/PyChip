@@ -60,7 +60,7 @@ class InterfaceTest(Module):
         self.i_a = Input(32)
         self.i_b = Input(32)
         self.i_c = Input(32)
-        self.dout = Output(4)
+        self.data_o = Output(4)
         self.intf_c = C_IF()
 
         self.m_a = A(width = 4)
@@ -72,7 +72,7 @@ class InterfaceTest(Module):
         # self.m_b.io.o_a @= self.m_a.io.o_a
         self.connect(self.m_a.io,self.m_b.io.a_if)
 
-        self.dout @= self.m_b.io.data_out
+        self.data_o @= self.m_b.io.data_out
 
         self.a = Wire(32)
 

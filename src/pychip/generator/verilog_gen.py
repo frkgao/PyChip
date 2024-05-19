@@ -192,11 +192,12 @@ def module_begin(module: Obj) -> List:
     生成模块头、IO列表、内部信号列表
     """
 
+    module.cell_set = set()
     wr_list = [("module " + module.get_module_name())]
     wr_list.append("(\n")
     # 生成IO列表
     for node in module.io_list:
-        wr_list.extend(io_declare(node))
+        wr_list.extend(io_declare(module, node))
 
     if len(module.io_list) > 0:
         wr_list[-1] = " " + wr_list[-1][1:]
@@ -212,6 +213,8 @@ def module_begin(module: Obj) -> List:
             wr_list.extend(io_declare_in_upper_module(module, node))
 
     wr_list.append("\n")
+    module.cell_set.clear()
+    module.cell_set = None
     return wr_list
 
 
@@ -263,27 +266,23 @@ def unpack_container_signal(func, node_list, Obj=None):
     return tmp_list
 
 
-def io_declare(node: WireNode):
+def io_declare(obj: Obj, node: WireNode):
     """定义本模块的端口"""
     if node.is_container():
-        return unpack_container_signal(io_declare, node.node_list)
+        return unpack_container_signal(io_declare, node.node_list, obj)
     if node.is_input():
         io_str = "input"
     elif node.is_output():
         io_str = "output"
     else:
         io_str = "inout"
-        # if node.get_parent_module().top_module == False:
-        #     ERROR(
-        #         19, f"Find inout signal[{node.get_full_name_in_module()}] in \
-        #          [{'.'.join(node.get_parent_module().get_full_path)}], \
-        #          but inout type can only be declared in TOP module.")
 
     width_str = f" [{node.width-1}:0]" if node.width > 1 else ""
     sign_str = "signed" if node.signed else "      "
+
     return (
         f"    {io_str:<7}{get_node_type(node)} {sign_str} {width_str:<12}",
-        f"{node.get_full_name_in_module():<24}",
+        f"{obj.check_repetitive_name(node):<24}",
         f", //{node.get_type_str():<8} * {node.get_original_name()}\n",
     )
 
@@ -293,7 +292,7 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
     sign_str = "signed" if node.signed else "      "
     return (
         f"{get_node_type(node)} {sign_str} {width_str:<16}"
-        f"{node.get_name_in_module(obj):<24}; "
+        f"{obj.check_repetitive_name(node):<24}; "
         f"// {node.get_type_str():<8} * {node.get_original_name()}\n",
     )
 
@@ -305,7 +304,7 @@ def internal_signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
             internal_signal_declare, node.node_list, obj
         )
     if node.is_memory():
-        return memory_declare(node)
+        return memory_declare(obj, node)
 
     return signal_declare(obj, node)
 
@@ -325,12 +324,12 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode):
     return signal_declare(obj, node)
 
 
-def memory_declare(node: MemoryNode):
-    """定义本模块中的memory信号，只能是内部信号"""
-    cell_name = node.get_full_name_in_module()
+def memory_declare(obj: Obj, node: MemoryNode):
+    """定义本模块中的memory信号, 只能是内部信号"""
+    mem_name = obj.check_repetitive_name(node)
     width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
     return (
-        f"{get_node_type(node)} {width_str:<15}{cell_name} "
+        f"{get_node_type(node)} {width_str:<15}{mem_name} "
         f"[{node.mem_depth}]; // memory\n",
     )
 

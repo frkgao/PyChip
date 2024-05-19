@@ -23,4 +23,4 @@ end
 
 
 endmodule
-//================= End Module [MyModule] =================//
+// -- Module [MyModule] End -- //

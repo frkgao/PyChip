@@ -38,6 +38,9 @@ class ALU(Module):
         self.iq_comb2_o= IQPath(16).as_output().as_reg_init()
         self.iq_comb2_o.data.data_i.set_reset_value(Dec(3))
 
+        self.iq_a_i_data_i = RegInit()
+        self.iq_a_i_data_i @= self.iq_b_i.data_q
+
         self.adder      = Adder(width)
         self.adder.i_a  @= UNKNOWN
         self.adder.i_b  @= self.i_b
@@ -147,7 +150,4 @@ class TestTop():
 
 if __name__ == "__main__":
 
-    top = Top().module_gen(dut:=ALU(),rtl_type="v")
-
-
-
+    top = Top(PYCHIP_ERROR).module_gen(dut:=ALU(),rtl_type="v")

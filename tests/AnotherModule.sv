@@ -14,4 +14,4 @@ assign my_intf_data_imag = '0;
 
 
 endmodule
-//================= End Module [AnotherModule] =================//
+// -- Module [AnotherModule] End -- //
