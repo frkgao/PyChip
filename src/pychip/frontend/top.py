@@ -17,6 +17,7 @@ from pychip.comm.comm import (
     get_file_info,
     get_tmp_dir_path,
     make_tmp_dir,
+    singleton,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
 from pychip.comm.open_io import io_handler_set
@@ -27,6 +28,7 @@ from pychip.generator.gen_config import Generator, get_generator
 __all__ = []
 
 
+@singleton
 class Top:
     def __init__(
         self,
