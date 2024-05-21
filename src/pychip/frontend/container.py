@@ -3,8 +3,10 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from inspect import getsourcefile, getsourcelines
+from pathlib import Path
 from types import MethodType
-from typing import Generic, List, Literal, TypeVar, overload
+from typing import Dict, Generic, List, Literal, Tuple, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
@@ -16,8 +18,8 @@ from pychip.frontend.io_cell import Input, Output
 
 __all__ = []
 
-_container_type_names = set()
 _container_type_reserved = ("Container", "Interface", "Vector", "MixedVector")
+_all_container_types: Dict[str, Tuple[str, int]] = {}
 
 
 class ContainerMeta(type):
@@ -37,17 +39,32 @@ class ContainerMeta(type):
                     f"'__slots__' is forbidden in PyChip Containers: {name}"
                 )
 
-        if name in _container_type_names:
-            raise Exception(f"Found duplicated container type defined: {name}")
-
-        _container_type_names.add(name)
-
         return type.__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):
         """
         拦截实例的创建
         """
+
+        container_filepath = str(Path(getsourcefile(self)).resolve())
+        container_start_line = getsourcelines(self)[1]
+        if (name := self.__name__) in _all_container_types:
+            if (
+                container_filepath,
+                container_start_line,
+            ) != (container_src := _all_container_types[name]):
+                raise Exception(
+                    f"\n{container_filepath}, line {container_start_line}: "
+                    f"Found duplicated Container: [{name}], whose name "
+                    "conflicts with Container defined in file: "
+                    f"{container_src[0]}, line {container_src[1]}"
+                )
+        else:
+            _all_container_types[name] = (
+                container_filepath,
+                container_start_line,
+            )
+
         new_container = self.__new__(
             self, self.__name__, self.__base__, self.__doc__
         )

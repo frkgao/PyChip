@@ -3,9 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from inspect import getfile, signature
+from inspect import getsourcefile, getsourcelines, signature
 from pathlib import Path
-from typing import List, final
+from typing import Dict, List, Tuple, final
 
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
@@ -30,7 +30,7 @@ def map_args2dict(func, *args, **kwargs):
 
 _module_classes_reserved = ("BaseModule", "Module", "BlackBox", "Wrapper")
 
-_all_modules_class = set()
+_all_modules_types: Dict[str, Tuple[str, int]] = {}
 
 
 class ModuleMeta(type):
@@ -55,27 +55,36 @@ class ModuleMeta(type):
             if "__slots__" in attrs:
                 raise Exception(f"'__slots__' is forbidden in Module {name}")
 
-        if name in _all_modules_class:
-            raise Exception(
-                f"Found duplicated module type defined in the design: {name}"
-            )
-
-        _all_modules_class.add(name)
-
         return type.__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):
         """
         拦截Module实例的创建
         """
+
+        module_filepath = str(Path(getsourcefile(self)).resolve())
+        module_start_line = getsourcelines(self)[1]
+        if (name := self.__name__) in _all_modules_types:
+            if (
+                module_filepath,
+                module_start_line,
+            ) != (module_src := _all_modules_types[name]):
+                raise Exception(
+                    f"\n{module_filepath}, line {module_start_line}: "
+                    f"Found duplicated Module: [{name}], whose name "
+                    "conflicts with the Module defined in file: "
+                    f"{module_src[0]}, line {module_src[1]}"
+                )
+        else:
+            _all_modules_types[name] = (module_filepath, module_start_line)
+
         new_module = self.__new__(
             self, self.__name__, self.__base__, self.__dict__
         )
-        module_filepath = str(Path(getfile(self)).resolve())
         new_module.__pre__(module_filepath)
         self.__init__(new_module, *args, **kwds)
         mapped_kwargs = map_args2dict(self.__init__, *args, **kwds)
-        new_module.__post__(mapped_kwargs, module_filepath)
+        new_module.__post__(mapped_kwargs)
 
         return new_module
 
@@ -86,7 +95,7 @@ class BaseModule(metaclass=ModuleMeta):
     __module_no_dic = {}
 
     @classmethod
-    def __get_args_no(cls, kwargs, filepath: str) -> int:
+    def __get_args_no(cls, kwargs) -> int:
         """
         获取参数在args_list中的序号
         """
@@ -94,12 +103,6 @@ class BaseModule(metaclass=ModuleMeta):
 
         if cls_name in cls.__args_dic:
             module_args_list = cls.__args_dic[cls_name]
-            if filepath != module_args_list[0]:
-                raise NameError(
-                    f"class[{cls_name}] declared in file {filepath} "
-                    "has same name with class declared "
-                    f"in {module_args_list[0]}"
-                )
 
             if kwargs in module_args_list:
                 return module_args_list.index(kwargs)
@@ -107,8 +110,8 @@ class BaseModule(metaclass=ModuleMeta):
                 module_args_list.append(kwargs)
                 return len(module_args_list) - 1
         else:
-            cls.__args_dic[cls_name] = [filepath, kwargs]
-            return 1
+            cls.__args_dic[cls_name] = [kwargs]
+            return 0
 
     @classmethod
     def __get_module_no_list(cls) -> List:
@@ -135,8 +138,8 @@ class BaseModule(metaclass=ModuleMeta):
         self.__internal_connect_list = []
         self.__outer_connect_list = []
 
-    def __post__(self, kwargs, filepath):
-        self.__obj__.args_no = self.__get_args_no(kwargs, filepath)
+    def __post__(self, kwargs):
+        self.__obj__.args_no = self.__get_args_no(kwargs)
         self.__obj__.module_no_list = self.__get_module_no_list()
         self.__init_son_obj()  # 初始化所有子模块
         self.__init_all_cell()  # 初始化并遍历内部所有Cell

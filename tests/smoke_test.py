@@ -150,5 +150,5 @@ class TestTop():
 
 if __name__ == "__main__":
     # dut = ALU()
-    # top = Top(PYCHIP_ERROR).rtl_gen(dut,rtl_type="v")
-    print(get_verilog(ALU()))
+    top = Top(PYCHIP_ERROR,history_clean=True).rtl_gen(ALU(),rtl_type="v")
+    # print(get_verilog(ALU()))

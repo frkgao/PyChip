@@ -3,12 +3,12 @@
 
 
 from pychip import *
+from vector_example import Complex
 
-
-class Complex(Container):
-    def __init__(self,width:int = 8):
-        self.real  = logic(width)
-        self.imag  = logic(width)
+# class Complex(Container):
+#     def __init__(self,width:int = 8):
+#         self.real  = logic(width)
+#         self.imag  = logic(width)
 
 
 class ComplexBundle(Container):
