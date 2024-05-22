@@ -18,13 +18,13 @@ from pychip.frontend.io_cell import Input, Output
 
 __all__ = []
 
-_container_type_reserved = ("Container", "Interface", "Vector", "MixedVector")
+CONTAINER_TYPE_RESERVED = ("Container", "Interface", "Vector", "MixedVector")
 _all_container_types: Dict[str, Tuple[str, int]] = {}
 
 
 class ContainerMeta(type):
     def __new__(cls, name, base, attrs):
-        if name not in _container_type_reserved:
+        if name not in CONTAINER_TYPE_RESERVED:
             if "__pre__" in attrs:
                 raise Exception(
                     f"Cannot override the func '__pre__' in class '{name}' "

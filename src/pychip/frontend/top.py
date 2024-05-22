@@ -5,9 +5,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 import json
 from datetime import datetime
-from difflib import Differ, SequenceMatcher
+from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
-from pprint import pformat
 from typing import Dict, List, Optional
 
 from pychip import __version__
@@ -17,18 +16,17 @@ from pychip.comm.comm import (
     get_file_info,
     get_tmp_dir_path,
     make_tmp_dir,
-    singleton,
 )
 from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
 from pychip.comm.open_io import io_handler_set
 from pychip.comm.types import DesignInfo, FileList, HierarchyDict
 from pychip.frontend.base_module import BaseModule
+from pychip.frontend.tools import design_clear
 from pychip.generator.gen_config import Generator, get_generator
 
 __all__ = []
 
 
-@singleton
 class Top:
     def __init__(
         self,
@@ -104,6 +102,7 @@ class Top:
         self.__old_file_list: Optional[FileList] = None
         self.__history_clean = history_clean
         self.__found_change: Optional[bool] = None
+        self.__rtl_type: Optional[Generator] = None
         self.__file_init()
 
     """
@@ -212,6 +211,7 @@ class Top:
         io_handler_set("file")  # redirect IO
         self.__file_gen(rtl_type)
         self.__top_parsed = True
+        self.__rtl_type = rtl_type
         PLogger.print_log()
         PLogger.log_statistic()
         if self.__old_file_list is not None:
@@ -221,16 +221,22 @@ class Top:
             self.__found_change = False
             if flist_differ.quick_ratio() != 1.0:
                 self.__found_change = True
-                cmp_result = pformat(
-                    list(
-                        Differ().compare(self.__old_file_list, self.__file_list)
-                    ),
-                    indent=4,
+                old_list_str = tuple(
+                    map(lambda x: x + "\n", self.__old_file_list)
+                )
+                new_list_str = tuple(map(lambda x: x + "\n", self.__file_list))
+                cmp_result = "".join(
+                    unified_diff(
+                        old_list_str,
+                        new_list_str,
+                        "old_design_files",
+                        "new_design_files",
+                    )
                 )
                 PLogger.pyc_logger.info(
                     f"Found file changes in your design:\n{cmp_result}"
                 )
-
+        design_clear()
         return self
 
     def gen_file_list(self) -> None:
@@ -334,3 +340,7 @@ class Top:
             Optional[bool]: the flag indicating whether the files was changed
         """
         return self.__found_change
+
+    @property
+    def get_rtl_type(self) -> Optional[Generator]:
+        return self.__rtl_type

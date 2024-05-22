@@ -4,8 +4,9 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from pychip.comm.log import PLogger, log_config
-from pychip.comm.open_io import StreamPool, io_handler_set
-from pychip.frontend.base_module import BaseModule
+from pychip.comm.open_io import StreamPool, io_handler_set, reset_open_io
+from pychip.frontend.base_module import BaseModule, _all_modules_types
+from pychip.frontend.container import _all_container_types
 from pychip.generator.gen_config import get_generator
 from pychip.generator.verilog_gen import VlogGenerator
 
@@ -25,7 +26,7 @@ def _get_verilog(module: BaseModule, rtl_type: VlogGenerator) -> str:
     file_list = []
     bb_file_list = []
     get_generator(rtl_type)(top_obj, file_list, bb_file_list)
-
+    design_clear()
     return str(StreamPool())
 
 
@@ -35,3 +36,11 @@ def get_verilog(module: BaseModule):
 
 def get_sverilog(module: BaseModule):
     return _get_verilog(module, "sv")
+
+
+def design_clear():
+    _all_modules_types.clear()
+    _all_container_types.clear()
+    BaseModule._BaseModule__args_dic.clear()
+    BaseModule._BaseModule__module_no_dic.clear()
+    reset_open_io()

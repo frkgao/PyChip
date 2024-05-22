@@ -1114,15 +1114,19 @@ class OperatorNode(BaseNode):
             new_line_padding = (
                 ""
                 if (self.width * (len(cell_name) + 10) < 60)
-                else "\n                    "
+                else "                    "
             )
 
-            tmp_list = ["("]
-            for i in range(self.assign_list[0].width):
+            tmp_list = [
+                "(",
+                f"{{{padding_str}," f"{cell_name}[{0}]}}",
+                f" {self.op_info}\n",
+            ]
+            for i in range(1, self.assign_list[0].width):
                 tmp_list.append(
                     f"{new_line_padding}{{{padding_str}," f"{cell_name}[{i}]}}"
                 )
-                tmp_list.append(f" {self.op_info}")
+                tmp_list.append(f" {self.op_info}\n")
             tmp_list[-1] = ")"
 
             return "".join(tmp_list)

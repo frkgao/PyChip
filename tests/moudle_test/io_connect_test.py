@@ -209,5 +209,5 @@ class B(Module):
 
 
 if __name__ == "__main__":
-    top = Top(PYCHIP_ERROR).rtl_gen(B())
+    top = Top().rtl_gen(B())
     # print(top.get_module_hierarchy())

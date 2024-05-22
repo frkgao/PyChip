@@ -28,7 +28,7 @@ def map_args2dict(func, *args, **kwargs):
     return arg_map
 
 
-_module_classes_reserved = ("BaseModule", "Module", "BlackBox", "Wrapper")
+MODULE_TYPE_RESERVED = ("BaseModule", "Module", "BlackBox", "Wrapper")
 
 _all_modules_types: Dict[str, Tuple[str, int]] = {}
 
@@ -38,7 +38,7 @@ class ModuleMeta(type):
         """
         拦截类的创建
         """
-        if name not in _module_classes_reserved:
+        if name not in MODULE_TYPE_RESERVED:
             # 禁止用户重载__pre__, __post__函数
             if "__pre__" in attrs:
                 raise Exception(

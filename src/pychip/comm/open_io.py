@@ -9,6 +9,10 @@ from typing import Dict, Iterable, List, Literal, Optional
 from pychip.comm.comm import singleton
 
 
+def file_header(file: str) -> str:
+    return f"// target_file::{file}\n"
+
+
 @singleton
 class StreamPool:
     def __init__(self) -> None:
@@ -29,7 +33,7 @@ class StreamPool:
 
     def open_file(self, file: str):
         if file not in self.pool:
-            self.pool[file] = [f"// target_file::{file}\n"]
+            self.pool[file] = [file_header(file)]
         self.curr_list = self.pool[file]
 
     def __str__(self) -> str:
@@ -74,3 +78,8 @@ def io_handler_set(target: Literal["file", "stream"]) -> None:
     if open_io is not None:
         raise Exception("Error! cannot re-generate the PyChip module")
     open_io = open if target == "file" else open_stream
+
+
+def reset_open_io():
+    global open_io
+    open_io = None
