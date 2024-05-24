@@ -1,9 +1,10 @@
+from copy import deepcopy
 import pytest
 from pychip import *
-from ..utils.top_cmp import top_cmp
+from ..utils.test_top_cmp import top_cmp, top_cmp_fixt,get_top
 
-verilog_string = r"""// target_file::E:\develop\PyChip\tests\direct_test\MyModule.v
-module MyModule(
+verilog_string = r"""// target_file::SpecialConstModule.v
+module SpecialConstModule(
     input  wire                    clock                   , //Wire     * clock
     input  wire                    reset_n                 , //Wire     * reset_n
     input  wire                    i_1                     , //Wire     * i_1
@@ -432,15 +433,15 @@ end
 
 
 endmodule
-// -- Module [MyModule] End -- //
+// -- Module [SpecialConstModule] End -- //
 """
 
 """
 SystemVerilog output
 """
 
-sverilog_string = r"""// target_file::E:\develop\PyChip\tests\direct_test\MyModule.sv
-module MyModule(
+sverilog_string = r"""// target_file::SpecialConstModule.sv
+module SpecialConstModule(
     input  logic                    clock                   , //Wire     * clock
     input  logic                    reset_n                 , //Wire     * reset_n
     input  logic                    i_1                     , //Wire     * i_1
@@ -869,7 +870,7 @@ end
 
 
 endmodule
-// -- Module [MyModule] End -- //
+// -- Module [SpecialConstModule] End -- //
 """
 
 
@@ -881,7 +882,7 @@ class MyContainer(Container):
         self.d = logic(width)
 
 
-class MyModule(Module):
+class SpecialConstModule(Module):
     def __init__(self):
         self.i_1 = Input(1)
         self.i_2 = Input(2)
@@ -1064,15 +1065,27 @@ class MyModule(Module):
                             ZERO
                         )
 
-@pytest.mark.parametrize("rtl_type", ["v", "sv"])
-def test_special_const(rtl_type):
+dut = SpecialConstModule()
+
+data = [
+    (deepcopy(dut),"sv",verilog_string,sverilog_string),
+    (deepcopy(dut),"v",verilog_string,sverilog_string),
+]
+
+@pytest.mark.parametrize("top_cmp_fixt", data, indirect=True)
+def test_special_const(top_cmp_fixt):
     # 无法通过pytest的传参机制，将不同的ALU实例传到fixture中，可能涉及到某种cache的操作
     # 后续可以尝试通过某种机制解掉这些cache
-    cmp_result = top_cmp(MyModule(),rtl_type,verilog_string,sverilog_string)
+    cmp_result = top_cmp_fixt
     assert cmp_result == True
 
+def test_sverilog():
+    assert get_sverilog(SpecialConstModule()) == sverilog_string
+
+def test_verilog():
+    assert get_verilog(SpecialConstModule()) == verilog_string
+
+
 if __name__ == "__main__":
-    top = Top().rtl_gen(MyModule(),rtl_type='v')
-    # print(get_verilog(MyModule()))
-    # print("\n\n\n")
-    # print(get_sverilog(MyModule()))
+    cmp_result = top_cmp(SpecialConstModule(),"sv",verilog_string,sverilog_string)
+    assert cmp_result == True

@@ -1,10 +1,11 @@
+from copy import deepcopy
 from pychip import *
-from ..utils.top_cmp import top_cmp
+from ..utils.test_top_cmp import top_cmp_fixt,get_top
 
 import pytest
 
 
-verilog_string = r"""// target_file::E:\develop\PyChip\tests\direct_test\Adder.v
+verilog_string = r"""// target_file::Adder.v
 module Adder(
     input  wire                    clock                   , //Wire     * clock
     input  wire                    reset_n                 , //Wire     * reset_n
@@ -45,7 +46,7 @@ end
 
 endmodule
 // -- Module [Adder1] End -- //
-// target_file::E:\develop\PyChip\tests\direct_test\ALU.v
+// target_file::ALU.v
 module ALU(
     input  wire                    clock                   , //Wire     * clock
     input  wire                    reset_n                 , //Wire     * reset_n
@@ -318,7 +319,7 @@ SystemVerilog output
 """
 
 
-sverilog_string = r"""// target_file::E:\develop\PyChip\tests\direct_test\Adder.sv
+sverilog_string = r"""// target_file::Adder.sv
 module Adder(
     input  logic                    clock                   , //Wire     * clock
     input  logic                    reset_n                 , //Wire     * reset_n
@@ -359,7 +360,7 @@ end
 
 endmodule
 // -- Module [Adder1] End -- //
-// target_file::E:\develop\PyChip\tests\direct_test\ALU.sv
+// target_file::ALU.sv
 module ALU(
     input  logic                    clock                   , //Wire     * clock
     input  logic                    reset_n                 , //Wire     * reset_n
@@ -765,13 +766,26 @@ class ALU(Module):
         self.any1 = Wire()
         self.any1 @= Any(self.i_a == self.i_b,self.i_op == Bin(1),self.iq_a_i.data_i)
 
+dut = ALU()
 
-@pytest.mark.parametrize("rtl_type", ["v", "sv"])
-def test_smoke(rtl_type):
+data = [
+    (deepcopy(dut),"sv",verilog_string,sverilog_string),
+    (deepcopy(dut),"v",verilog_string,sverilog_string),
+]
+
+@pytest.mark.parametrize("top_cmp_fixt", data, indirect=True)
+def test_smoke(top_cmp_fixt):
     # 无法通过pytest的传参机制，将不同的ALU实例传到fixture中，可能涉及到某种cache的操作
     # 后续可以尝试通过某种机制解掉这些cache
-    cmp_result = top_cmp(ALU(),rtl_type,verilog_string,sverilog_string)
+    cmp_result = top_cmp_fixt
     assert cmp_result == True
+
+
+def test_sverilog():
+    assert get_sverilog(deepcopy(dut)) == sverilog_string
+
+def test_verilog():
+    assert get_verilog(deepcopy(dut)) == verilog_string
 
 if __name__ == "__main__":
     top = Top(PYCHIP_ERROR,history_clean=True).rtl_gen(ALU(),rtl_type="v")

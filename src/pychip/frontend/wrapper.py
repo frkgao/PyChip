@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from copy import copy, deepcopy
-from typing import Dict, Iterable, List, Set, Tuple
+from typing import Dict, Iterable, List, NoReturn, Set, Tuple
 
 from pychip.backend.node import InterfaceNode
 from pychip.comm.log import WARNING
@@ -23,8 +23,8 @@ class Wrapper(RawModule):
         self.__obj__.is_wrapper = True
         self.__interface_guards: Set[str] = set()
 
-    def __post__(self, kwargs, filepath):
-        super().__post__(kwargs, filepath)
+    def __post__(self, kwargs):
+        super().__post__(kwargs)
         if len(self.__obj__.output_list) == 0:
             self.__obj__._output_list = None
         if len(self.__obj__.input_list) == 0:
@@ -147,3 +147,6 @@ class Wrapper(RawModule):
             self.__obj__.io_list.append(node_to_upper)
             # 将顶层的接口连接到子模块上
             node.connect_to_parent_interface(node_to_upper)
+
+    def connect(self, interface1: Interface, interface2: Interface) -> NoReturn:
+        raise NotImplementedError("Cannot use the connect method of Wrapper")

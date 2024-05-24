@@ -20,6 +20,7 @@ def _get_verilog(module: BaseModule, rtl_type: VlogGenerator) -> str:
     top_obj.init_hierarchy()
     log_config()
     PLogger.print_log()
+    PLogger.log_statistic_clr()
     if PLogger.err_cnt > 0:
         return "Found Error! Please check the log"
     io_handler_set("stream")  # redirect IO

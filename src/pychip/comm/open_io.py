@@ -4,13 +4,14 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Dict, Iterable, List, Literal, Optional
 
 from pychip.comm.comm import singleton
 
 
 def file_header(file: str) -> str:
-    return f"// target_file::{file}\n"
+    return f"// target_file::{Path(file).name}\n"
 
 
 @singleton

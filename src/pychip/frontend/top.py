@@ -93,6 +93,7 @@ class Top:
 
         ## step 2: Config logger
         log_config(log_file, (log_file is not None), log_level, log_capacity)
+        PLogger.log_statistic_clr()
         PLogger.pyc_logger.info(logo)
         PLogger.pyc_logger.info(f"Start Time: {curr_time}")
         PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
@@ -206,6 +207,7 @@ class Top:
         self.__top_obj_init(top_module)
         PLogger.print_log()
         if PLogger.err_cnt > 0:
+            PLogger.log_statistic_clr()
             INFO(0, "Parse process exit because of above Errors! \n")
             return self
         io_handler_set("file")  # redirect IO
@@ -214,6 +216,7 @@ class Top:
         self.__rtl_type = rtl_type
         PLogger.print_log()
         PLogger.log_statistic()
+        PLogger.log_statistic_clr()
         if self.__old_file_list is not None:
             old_flist = "".join(self.__old_file_list)
             new_flist = "".join(self.__file_list)
