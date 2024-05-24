@@ -2,6 +2,9 @@
 """
 
 from pychip import *
+import pytest
+
+from pychip.comm.exception import PyChipRepeatedModule
 
 def mod_a():
     class ModuleA(Module):
@@ -38,5 +41,9 @@ class ModuleC(Module):
 
         self.b @= self.u_a1.b + self.u_a2.b
 
-if __name__ == "__main__":
-    top = Top().rtl_gen(ModuleC())
+def test_dup_mod():
+    with pytest.raises(PyChipRepeatedModule):
+        get_verilog(ModuleC())
+
+    with pytest.raises(PyChipRepeatedModule):
+        get_sverilog(ModuleC())

@@ -53,7 +53,7 @@ class BaseNode:
         self.cell_init_completed: bool = False
         self.width_check_done: bool = False
         self.width_gen_done: bool = False
-        self.loaders: List["BaseNode|BranchTree"] = []
+        self.loaders: List[BaseNode | BranchTree] = []
 
     @property
     def is_tmp_cell(self) -> bool:

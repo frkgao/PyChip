@@ -477,7 +477,7 @@ class ContainerNode(RegNode):
     def __init__(self) -> None:
         super().__init__()
         self._node_type = NodeType.container
-        self._node_list: List["WireNode|ContainerNode"] = []
+        self._node_list: List[WireNode | ContainerNode] = []
         self.__flatten_list: List[WireNode] = None
 
     def node_list_clear(self):
@@ -545,7 +545,7 @@ class ContainerNode(RegNode):
     def get_independent_nodes(self) -> List["WireNode | ContainerNode"]:
         """返回每个独立节点"""
         independent_list = []
-        stack: List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack: List[WireNode | ContainerNode] = self._node_list.copy()
         stack.reverse()
         while len(stack) != 0:
             stack_top = stack.pop()
@@ -566,7 +566,7 @@ class ContainerNode(RegNode):
     def get_dependent_nodes(self) -> List[WireNode]:
         """返回每个依赖节点, 并设置该节点的idx"""
         dependent_list = []
-        stack: List["WireNode | ContainerNode"] = self._node_list.copy()
+        stack: List[WireNode | ContainerNode] = self._node_list.copy()
         stack.reverse()
         member_idx = 0
         while len(stack) != 0:

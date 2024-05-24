@@ -313,6 +313,9 @@ endmodule
 // -- Module [ALU] End -- //
 """
 
+"""
+SystemVerilog output
+"""
 
 
 sverilog_string = r"""// target_file::E:\develop\PyChip\tests\direct_test\Adder.sv
@@ -770,8 +773,7 @@ def test_smoke(rtl_type):
     cmp_result = top_cmp(ALU(),rtl_type,verilog_string,sverilog_string)
     assert cmp_result == True
 
-# if __name__ == "__main__":
-#     # dut = ALU()
-#     # top = Top(PYCHIP_ERROR,history_clean=True).rtl_gen(ALU(),rtl_type="v")
+if __name__ == "__main__":
+    top = Top(PYCHIP_ERROR,history_clean=True).rtl_gen(ALU(),rtl_type="v")
 #     # print(get_verilog(ALU()))
 #     print(get_sverilog(ALU()))

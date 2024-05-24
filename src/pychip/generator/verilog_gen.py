@@ -573,22 +573,18 @@ def wire_expression_gen(obj: Obj, node: WireNode):
         return no_driver_proc(obj, node)
 
     if node.branch_driver is None:
-        return (
-            f"assign {get_assign_expr(obj,
-                                      node,
-                                      node.assign_list[0],
-                                      block_assign)};\n",
+        assign_expr = get_assign_expr(
+            obj, node, node.assign_list[0], block_assign
         )
+        return (f"assign {assign_expr};\n",)
     else:
         # 存在分支语句
         branch_expression = [f"{always_comb_str} begin\n"]
         if node.assign_list is not None:
-            branch_expression.append(
-                f"    {get_assign_expr(obj,
-                                       node,
-                                       node.assign_list[0],
-                                       block_assign)};\n"
+            assign_expr = get_assign_expr(
+                obj, node, node.assign_list[0], block_assign
             )
+            branch_expression.append(f"    {assign_expr};\n")
         branch_expression.extend(
             condition_branch_gen(
                 obj, node, node.branch_driver.first_child, block_assign, 1
@@ -654,11 +650,12 @@ def reg_expression_gen(obj: Obj, node: RegNode):
     else:
         if node.branch_driver is None:
             # 无复位寄存器, 没有分支, 一定有直接赋值
+            assign_expr = get_assign_expr(
+                obj, node, node.assign_list[0], non_block_assign
+            )
             tmp_list = (
                 f"{always_ff_str} @{get_active_list(obj,node)} begin\n",
-                f"    {get_assign_expr(obj,
-                                       node,node.assign_list[0],
-                                       non_block_assign)};\n",
+                f"    {assign_expr};\n",
                 "end\n",
             )
             return tmp_list
@@ -738,12 +735,10 @@ def wire_group_gen(
         for node in wire_list:
             node.width_check_start(obj)
             if node.assign_list is not None:
-                branch_expression.append(
-                    f"assign {get_assign_expr(obj,
-                                              node,
-                                              node.assign_list[0],
-                                              block_assign)};\n"
+                assign_expr = get_assign_expr(
+                    obj, node, node.assign_list[0], block_assign
                 )
+                branch_expression.append(f"assign {assign_expr};\n")
             else:
                 return no_driver_proc(obj, node)
         return branch_expression
@@ -753,12 +748,10 @@ def wire_group_gen(
         if container.assign_list is not None:
             for node in wire_list:
                 node.width_check_start(obj)
-                branch_expression.append(
-                    f"    {get_assign_expr(obj,
-                                           node,
-                                           node.assign_list[0],
-                                           block_assign)};\n"
+                assign_expr = get_assign_expr(
+                    obj, node, node.assign_list[0], block_assign
                 )
+                branch_expression.append(f"    {assign_expr};\n")
         branch_expression.extend(
             group_condition_branch_gen(
                 obj,
@@ -790,11 +783,10 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
                 )
                 return ()
             node.width_check_start(obj)
-            branch_expression.append(
-                f"    {get_assign_expr(obj,
-                                       node,node.assign_list[0],
-                                       non_block_assign)};\n"
+            assign_expr = get_assign_expr(
+                obj, node, node.assign_list[0], non_block_assign
             )
+            branch_expression.append(f"    {assign_expr};\n")
         branch_expression.append("end\n")
         return branch_expression
     else:
