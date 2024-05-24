@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pychip"
 authors=[
-    {name = "Xuchao Gao", email = "pychip2000@gmail.com"},
+    {name = "Xuchao Gao", email = "xuchao_gao@outlook.com"},
 ]
 description = "A Python-based Hardware Description Language"
 readme = "README.md"
