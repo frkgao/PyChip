@@ -1,6 +1,6 @@
 # PyChip
 
-[![build](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml)  [![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml)  [![PyPI - Version](https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue)](https://pypi.org/project/pychip) [![py_version](https://badgen.net/static/python/3.8%20%7C%203.9%20%7C%203.10%20%7C%203.11%20%7C%203.12/blue)](https://www.python.org/downloads/)  [![license](https://badgen.net/badge/license/LGPL-3.0/purple)](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)
+[![build](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml)  [![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml)  [![PyPI - Version](https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue)](https://pypi.org/project/pychip) [![py_version](https://badgen.net/static/python/3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12/blue)](https://www.python.org/downloads/)  [![license](https://badgen.net/badge/license/LGPL-3.0/purple)](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)
 
 * 简体中文 | [English](README.md)
 
@@ -18,7 +18,7 @@ PyChip是基于Python开发的硬件描述语言(HDL)，目的是为ASIC/FPGA设
 
 ### 环境要求
 
-* python version >= 3.8
+* python version >= **3.9**
 
 ### 通过PyPI安装最新版本
 

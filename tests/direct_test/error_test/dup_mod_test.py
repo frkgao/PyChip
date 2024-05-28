@@ -7,26 +7,26 @@ import pytest
 from pychip.comm.exception import PyChipRepeatedModule
 
 def mod_a():
-    class ModuleA(Module):
+    class DupModule(Module):
         def __init__(self):
             self.a = Input(2)
             self.b = Output(4).as_reg()
 
             self.b @= self.a
 
-    return ModuleA
+    return DupModule
 
 def mod_b():
-    class ModuleA(Module):
+    class DupModule(Module):
         def __init__(self):
-            self.a = Input(1)
-            self.b = Output(2).as_reg()
+            self.c = Input(1)
+            self.d = Output(2).as_reg()
 
-            self.b @= self.a
+            self.d @= self.c
 
-    return ModuleA
+    return DupModule
 
-class ModuleC(Module):
+class DupModTop(Module):
     def __init__(self):
         self.a1 = Input(2)
         self.a2 = Input(1)
@@ -37,13 +37,17 @@ class ModuleC(Module):
         self.u_a1.a @= self.a1
 
         self.u_a2 = mod_b()()
-        self.u_a2.a @= self.a2
+        self.u_a2.c @= self.a2
 
-        self.b @= self.u_a1.b + self.u_a2.b
+        self.b @= self.u_a1.b + self.u_a2.d
 
 def test_dup_mod():
     with pytest.raises(PyChipRepeatedModule):
-        get_verilog(ModuleC())
+        get_verilog(DupModTop())
 
     with pytest.raises(PyChipRepeatedModule):
-        get_sverilog(ModuleC())
+        get_sverilog(DupModTop())
+
+if __name__ == "__main__":
+    top = Top().rtl_gen(DupModTop())
+

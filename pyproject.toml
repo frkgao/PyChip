@@ -11,13 +11,12 @@ authors=[
 description = "A Python-based Hardware Description Language"
 readme = "README.md"
 keywords=["HDL", "DSL", "ASIC", "FPGA", "SoC"]
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 license = {text = "GNU LGPL-v3.0, for details: https://www.gnu.org/licenses/lgpl-3.0.html"}
 dynamic = ["version"]
 classifiers=[
     "License :: OSI Approved :: GNU LGPL-v3.0",
     "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
