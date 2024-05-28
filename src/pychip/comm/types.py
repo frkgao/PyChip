@@ -3,9 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Dict, List, Optional, TypedDict
+from typing import Optional, TypedDict
 
-FileList = List[str]
+FileList = list[str]
 
 
 class HierarchyDict(TypedDict, total=False):
@@ -14,7 +14,7 @@ class HierarchyDict(TypedDict, total=False):
 
 class Hierarchy:
     def __init__(
-        self, name: str, module: str, sub_obj_list: List["Hierarchy"]
+        self, name: str, module: str, sub_obj_list: list["Hierarchy"]
     ) -> None:
         self.name = name
         self.module = module
@@ -32,8 +32,8 @@ class Hierarchy:
     def __repr__(self) -> str:
         return self.__str__()
 
-    def dump(self) -> Dict[str, HierarchyDict]:
-        hierarchy: Dict[str, HierarchyDict] = {
+    def dump(self) -> dict[str, HierarchyDict]:
+        hierarchy: dict[str, HierarchyDict] = {
             self.name: {"__type": self.module}
         }
         if self.sub_obj_list != []:
@@ -49,6 +49,6 @@ class DesignInfo(TypedDict):
     start_time: str
     work_dir: str
     design_name: str
-    hierarchy: Optional[Dict[str, HierarchyDict]]
+    hierarchy: Optional[dict[str, HierarchyDict]]
     file_list: FileList
     bbox_list: FileList

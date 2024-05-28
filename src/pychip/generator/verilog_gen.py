@@ -3,7 +3,8 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Callable, Iterable, List, Literal, Optional, Union
+from collections.abc import Iterable
+from typing import Callable, Literal, Optional, Union
 
 from pychip.backend.base_node import BaseNode, BranchTree
 from pychip.backend.node import (
@@ -146,14 +147,14 @@ def verilog_gen(obj: Obj, rtl_full_path: str, file_mode: str) -> None:
         )
 
 
-def node_list_expression_gen(obj: Obj, node_list: List[WireNode]):
+def node_list_expression_gen(obj: Obj, node_list: list[WireNode]):
     tmp_list = []
     for node in node_list:
         tmp_list.extend(node_expression_gen(obj, node))
     return tmp_list
 
 
-def input_expression_gen(parent_obj: Obj, node_list: List[WireNode]):
+def input_expression_gen(parent_obj: Obj, node_list: list[WireNode]):
     """生成子模块中input的表达式, obj为父模块"""
     tmp_list = []
     for node in node_list:
@@ -165,7 +166,7 @@ def input_expression_gen(parent_obj: Obj, node_list: List[WireNode]):
     return tmp_list
 
 
-def output_expression_gen(obj: Obj, node_list: List[WireNode]):
+def output_expression_gen(obj: Obj, node_list: list[WireNode]):
     """生成本模块中output的表达式,obj为本模块"""
     tmp_list = []
     for node in node_list:
@@ -176,7 +177,7 @@ def output_expression_gen(obj: Obj, node_list: List[WireNode]):
     return tmp_list
 
 
-def internal_expression_gen(obj: Obj, node_list: List[WireNode]):
+def internal_expression_gen(obj: Obj, node_list: list[WireNode]):
     """生成本模块中internal的表达式,obj为本模块"""
     tmp_list = []
     for node in node_list:
@@ -189,7 +190,7 @@ def internal_expression_gen(obj: Obj, node_list: List[WireNode]):
     return tmp_list
 
 
-def module_begin(module: Obj) -> List:
+def module_begin(module: Obj) -> list:
     """
     生成模块头、IO列表、内部信号列表
     """
@@ -220,7 +221,7 @@ def module_begin(module: Obj) -> List:
     return wr_list
 
 
-def sub_module_gen(module: Obj, parent_module: Obj) -> List:
+def sub_module_gen(module: Obj, parent_module: Obj) -> list:
     """
     例化子模块
     """
@@ -390,7 +391,7 @@ def condition_branch_gen(
     branch_node: BranchTree,
     assign_type: str,
     tree_level: int = 0,
-) -> List[str]:
+) -> list[str]:
     """
     shared between wire, reg, container
     """
@@ -427,11 +428,11 @@ def condition_branch_gen(
 def group_condition_branch_gen(
     obj: Obj,
     node: ContainerNode,
-    node_list: List[WireNode],
+    node_list: list[WireNode],
     branch_node: BranchTree,
     assign_type: str,
     tree_level: int = 0,
-) -> List[str]:
+) -> list[str]:
     """
     shared between wire, reg, container
     """
@@ -728,7 +729,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
 
 
 def wire_group_gen(
-    obj: Obj, container: ContainerNode, wire_list: List[WireNode]
+    obj: Obj, container: ContainerNode, wire_list: list[WireNode]
 ):
     if container.branch_driver is None:
         branch_expression = []
@@ -766,7 +767,7 @@ def wire_group_gen(
         return branch_expression
 
 
-def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
+def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
     if container.branch_driver is None:
         branch_expression = []
         branch_expression.append(
@@ -825,7 +826,7 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: List[RegNode]):
 
 
 def reg_init_group_gen(
-    obj: Obj, container: ContainerNode, reg_list: List[RegNode]
+    obj: Obj, container: ContainerNode, reg_list: list[RegNode]
 ):
     for node in reg_list:
         node.width_check_start(obj)
@@ -956,5 +957,5 @@ NODE_PROC_TABLE = (
 """
 
 
-def node_expression_gen(obj: Obj, node: WireNode) -> List[str]:
+def node_expression_gen(obj: Obj, node: WireNode) -> list[str]:
     return NODE_PROC_TABLE[node.get_node_type_idx](obj, node)

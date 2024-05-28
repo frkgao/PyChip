@@ -3,8 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from collections.abc import Iterable
 from copy import copy, deepcopy
-from typing import Dict, Iterable, List, NoReturn, Set, Tuple
+from typing import NoReturn
 
 from pychip.backend.node import InterfaceNode
 from pychip.comm.log import WARNING
@@ -21,7 +22,7 @@ class Wrapper(RawModule):
     def __pre__(self, filepath, clk=None, rst=None):
         super().__pre__(filepath, clk, rst)
         self.__obj__.is_wrapper = True
-        self.__interface_guards: Set[str] = set()
+        self.__interface_guards: set[str] = set()
 
     def __post__(self, kwargs):
         super().__post__(kwargs)
@@ -68,9 +69,9 @@ class Wrapper(RawModule):
         wrapper only search for the interface declared in sub modules,
         ignore all other signals like clock and reset_n
         """
-        self.__interface_pool: Dict[int, InterfaceNode] = {}
-        connected_pairs: List[
-            Tuple[int, int]
+        self.__interface_pool: dict[int, InterfaceNode] = {}
+        connected_pairs: list[
+            tuple[int, int]
         ] = []  # 保存已经完成配对的接口，用于后续的检查
         for sub_module in self.__obj__.son_obj_list:
             for io in sub_module.io_list:

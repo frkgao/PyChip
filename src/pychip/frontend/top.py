@@ -7,7 +7,7 @@ import json
 from datetime import datetime
 from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Optional
 
 from pychip import __version__
 from pychip.comm.comm import (
@@ -272,7 +272,7 @@ class Top:
                 )
 
     @property
-    def file_list(self) -> List[str]:
+    def file_list(self) -> list[str]:
         """get the filelist of the modules in design
 
         Returns:
@@ -285,7 +285,7 @@ class Top:
         return self.__file_list.copy()
 
     @property
-    def bb_file_list(self) -> List[str]:
+    def bb_file_list(self) -> list[str]:
         """get the filelist of the black-box modules in design
 
         Returns:
@@ -297,7 +297,7 @@ class Top:
             )
         return self.__bb_file_list.copy()
 
-    def get_module_hierarchy(self) -> Dict[str, HierarchyDict]:
+    def get_module_hierarchy(self) -> dict[str, HierarchyDict]:
         if not self.__top_parsed:
             raise Exception("Cannot get the hierarchy before design evaluating")
         # 重新生成，因为内容可能被修改

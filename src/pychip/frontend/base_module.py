@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from inspect import getsourcefile, getsourcelines, signature
 from pathlib import Path
-from typing import Dict, List, Tuple, final
+from typing import final
 
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
@@ -31,7 +31,7 @@ def map_args2dict(func, *args, **kwargs):
 
 MODULE_TYPE_RESERVED = ("BaseModule", "Module", "BlackBox", "Wrapper")
 
-_all_modules_types: Dict[str, Tuple[str, int]] = {}
+_all_modules_types: dict[str, tuple[str, int]] = {}
 
 
 class ModuleMeta(type):
@@ -115,7 +115,7 @@ class BaseModule(metaclass=ModuleMeta):
             return 0
 
     @classmethod
-    def __get_module_no_list(cls) -> List:
+    def __get_module_no_list(cls) -> list:
         """
         为每个类返回公共list，rtl生成时使用该list为每个module分配编号
         """
@@ -361,7 +361,7 @@ class RawModule(BaseModule):
 
 
 class ModuleVector:
-    def __init__(self, member_list: List[BaseModule]) -> None:
+    def __init__(self, member_list: list[BaseModule]) -> None:
         module_id_list = []
         for inst in member_list:
             # 检查参数合法性
@@ -401,7 +401,7 @@ class ModuleVector:
             raise StopIteration()
 
 
-def m_group(module_list: List[BaseModule]):
+def m_group(module_list: list[BaseModule]):
     return ModuleVector(module_list)
 
 

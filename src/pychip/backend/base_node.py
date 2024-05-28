@@ -4,9 +4,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from abc import abstractmethod
+from collections.abc import Iterable, Sequence
 from copy import copy
 from enum import Enum
-from typing import Any, Iterable, List, Optional, Sequence
+from typing import Any, Optional
 
 from pychip.backend.tree import Tree
 from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
@@ -53,7 +54,7 @@ class BaseNode:
         self.cell_init_completed: bool = False
         self.width_check_done: bool = False
         self.width_gen_done: bool = False
-        self.loaders: List[BaseNode | BranchTree] = []
+        self.loaders: list[BaseNode | BranchTree] = []
 
     @property
     def is_tmp_cell(self) -> bool:
@@ -206,7 +207,7 @@ class BranchTree(Tree):
         # TODO
         pass
 
-    def get_right_expression(self, obj, load, tree_level, assign_str) -> List:
+    def get_right_expression(self, obj, load, tree_level, assign_str) -> list:
         # 深度优先遍历
 
         # 先遍历自身及子节点的树节点

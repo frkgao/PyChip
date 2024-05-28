@@ -168,7 +168,7 @@ endmodule
 // -- Module [AutoConnectWrapper] End -- //
 """
 
-wrappera_v_str = r"""// target_file::AutoConnectModuleA.v
+wrapper_a_v_str = r"""// target_file::AutoConnectModuleA.v
 module AutoConnectModuleA(
     input  wire                    clock                   , //Wire     * clock
     input  wire                    reset_n                 , //Wire     * reset_n
@@ -227,7 +227,7 @@ endmodule
 // -- Module [AutoConnectWrapperA] End -- //
 """
 
-wrappera_sv_str = r"""// target_file::AutoConnectModuleA.sv
+wrapper_a_sv_str = r"""// target_file::AutoConnectModuleA.sv
 module AutoConnectModuleA(
     input  logic                    clock                   , //Wire     * clock
     input  logic                    reset_n                 , //Wire     * reset_n
@@ -344,8 +344,8 @@ dut2 = AutoConnectWrapperA()
 data = [
     (deepcopy(dut),"sv",verilog_string,sverilog_string),
     (deepcopy(dut),"v",verilog_string,sverilog_string),
-    (deepcopy(dut2),"sv",wrappera_v_str,wrappera_sv_str),
-    (deepcopy(dut2),"v",wrappera_v_str,wrappera_sv_str),
+    (deepcopy(dut2),"sv",wrapper_a_v_str,wrapper_a_sv_str),
+    (deepcopy(dut2),"v",wrapper_a_v_str,wrapper_a_sv_str),
 ]
 
 @pytest.mark.parametrize("top_cmp_fixt", data, indirect=True)

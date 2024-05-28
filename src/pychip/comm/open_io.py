@@ -3,9 +3,10 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from collections.abc import Iterable
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Dict, Iterable, List, Literal, Optional
+from typing import Literal, Optional
 
 from pychip.comm.comm import singleton
 
@@ -17,8 +18,8 @@ def file_header(file: str) -> str:
 @singleton
 class StreamPool:
     def __init__(self) -> None:
-        self.pool: Dict[str, List[str]] = {}
-        self.curr_list: Optional[List[str]] = None
+        self.pool: dict[str, list[str]] = {}
+        self.curr_list: Optional[list[str]] = None
         self.out: Optional[str] = None
 
     def restart(self):
@@ -41,7 +42,7 @@ class StreamPool:
         if self.out is not None:
             return self.out
 
-        all_strings: List[str] = []
+        all_strings: list[str] = []
 
         for _, file_strings in self.pool.items():
             all_strings.extend(file_strings)

@@ -9,7 +9,7 @@ from logging import ERROR as LOG_ERROR
 from logging import INFO as LOG_INFO
 from logging import WARNING as LOG_WARNING
 from logging import FileHandler, Formatter, Handler, StreamHandler, getLogger
-from typing import List, Optional
+from typing import Optional
 
 CHK_FAIL = True
 CHK_PASS = False
@@ -61,7 +61,7 @@ class CountHandler(Handler):
 class PLogger:
     logger_level = LogLevel.Info
     log_phase = "Parse"
-    log_list: List[Log] = []
+    log_list: list[Log] = []
     log_err_flag = False  # 是否存在Error
     log_list_capacity = 2048  # log 最大存储数量
     pyc_logger = getLogger("PyChip")

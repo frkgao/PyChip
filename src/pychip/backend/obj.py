@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Any, List, Literal, Optional, Set, Tuple
+from typing import Any, Literal, Optional
 
 from pychip.backend.base_node import BaseNode, IOType
 from pychip.comm.log import ERROR
@@ -56,29 +56,29 @@ class Obj:
         self.file_path = file_path
         self.hierarchy_in_design = None  # 使用列表来储存层次
         self.full_path_in_design = []
-        self.son_obj_list: List[Obj] = []  # 子模块列表
-        self.internal_node_list: List[BaseNode] = []
-        self.io_list: List[BaseNode] = []
+        self.son_obj_list: list[Obj] = []  # 子模块列表
+        self.internal_node_list: list[BaseNode] = []
+        self.io_list: list[BaseNode] = []
         self.tmp_node_cnt = 0  # 记录本模块有多少个临时cell变量
         self.tmp_obj_cnt = 0  # 记录本模块有多少个临时module变量
         self.obj_found_flag = False  # 本模块是否被索引到
 
         self.args_no = 0  # 在args_list中的索引
-        self.module_no_list: List[int] = []
+        self.module_no_list: list[int] = []
         self.module_no = None  # 生成module的编号
 
         self.default_clk = default_clk
         self.default_rst = default_rst
-        self._input_list: Optional[List[BaseNode]] = None
-        self._output_list: Optional[List[BaseNode]] = None
-        self._inout_list: Optional[List[BaseNode]] = None
+        self._input_list: Optional[list[BaseNode]] = None
+        self._output_list: Optional[list[BaseNode]] = None
+        self._inout_list: Optional[list[BaseNode]] = None
 
         self.rtl_gen_enable = True
-        self.parameter_list: Optional[List] = None
+        self.parameter_list: Optional[list] = None
 
         self.top_module: bool = False
         self.is_wrapper: bool = False
-        self.cell_set: Optional[Set] = None
+        self.cell_set: Optional[set] = None
 
     def set_obj_name(self, obj_name: str):
         """
@@ -86,7 +86,7 @@ class Obj:
         """
         self.obj_name = obj_name
 
-    def set_hierarchy(self, hierarchy: List):
+    def set_hierarchy(self, hierarchy: list):
         """
         设置本对象在设计中的层次\n
         模块层次以List形式储存
@@ -95,7 +95,7 @@ class Obj:
         self.hierarchy_in_design = hierarchy
 
     @property
-    def get_full_path(self) -> List:
+    def get_full_path(self) -> list:
         """
         合成并返回本对象在设计中的层次
         """
@@ -243,7 +243,7 @@ class Obj:
         else:
             return self.module_name + str(self.module_no)
 
-    def report_interface_connections(self) -> List[str]:
+    def report_interface_connections(self) -> list[str]:
         rpt_list = []
         place = self.get_full_path_str("/")
         if self.is_wrapper:
@@ -294,7 +294,7 @@ class Obj:
 
     def get_io(
         self, io_type: Literal["i", "o", "io"]
-    ) -> Tuple[Tuple[str, int]]:
+    ) -> tuple[tuple[str, int]]:
         """get the list of io cell in a wrapper
 
         Args:

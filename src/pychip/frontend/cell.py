@@ -3,8 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from collections.abc import Iterable
 from types import MethodType
-from typing import Iterable, Literal, Union, final
+from typing import Literal, Union, final
 
 from pychip.backend.node import (
     NumNode,

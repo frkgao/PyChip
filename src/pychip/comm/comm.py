@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from functools import wraps
 from pathlib import Path
-from typing import List, Literal, Optional, Tuple
+from typing import Literal, Optional
 
 from pychip.comm.types import FileList
 
@@ -126,7 +126,7 @@ def get_current_path(file_name) -> Path:
     return Path(file_name).resolve()
 
 
-def get_file_info(file_path) -> Tuple[Path, Path]:
+def get_file_info(file_path) -> tuple[Path, Path]:
     """
     获取文件路径和名称信息\n
     输入：文件绝对路径
@@ -153,7 +153,7 @@ def make_tmp_dir(target_dir: Path) -> None:
         target_dir.mkdir(parents=True)
 
 
-def file_list_parse(file_path: Path, formats: Tuple["str"]) -> FileList:
+def file_list_parse(file_path: Path, formats: tuple["str"]) -> FileList:
     file_list = []
     with file_path.open() as f:
         line = f.readline()
@@ -168,7 +168,7 @@ def file_list_parse(file_path: Path, formats: Tuple["str"]) -> FileList:
     return file_list
 
 
-def verilog_range(start: int, stop: int, step: int) -> List:
+def verilog_range(start: int, stop: int, step: int) -> list:
     """
     [4:1:2] -> [4,2] -> [2,4]
     [0:4:2] -> [0,2,4] -> [4,2,0]
@@ -193,7 +193,7 @@ def verilog_range(start: int, stop: int, step: int) -> List:
         return tmp_list
 
 
-def verilog_pos_sel(key: slice) -> List:
+def verilog_pos_sel(key: slice) -> list:
     if key.step is None:
         if key.start >= key.stop:
             return [i for i in range(key.stop, key.start + 1)]

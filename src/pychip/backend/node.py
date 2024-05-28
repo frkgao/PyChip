@@ -3,8 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from collections.abc import Iterable
 from copy import deepcopy
-from typing import Iterable, List, Optional, Tuple
+from typing import Optional
 
 from pychip.backend.base_node import BaseNode, IOType, NodeType
 from pychip.backend.branch_node import BranchRoot
@@ -363,7 +364,7 @@ class WireNode(BaseNode):
         self.as_independent_cell()
 
     def assign_branch_proc(
-        self, leaf_list: List[BaseNode], branch_tree: BranchRoot = None
+        self, leaf_list: list[BaseNode], branch_tree: BranchRoot = None
     ):
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
@@ -477,8 +478,8 @@ class ContainerNode(RegNode):
     def __init__(self) -> None:
         super().__init__()
         self._node_type = NodeType.container
-        self._node_list: List[WireNode | ContainerNode] = []
-        self.__flatten_list: List[WireNode] = None
+        self._node_list: list[WireNode | ContainerNode] = []
+        self.__flatten_list: list[WireNode] = None
 
     def node_list_clear(self):
         if self.__flatten_list is None:
@@ -523,7 +524,7 @@ class ContainerNode(RegNode):
         return io_list
 
     @property
-    def node_list(self) -> List[WireNode]:
+    def node_list(self) -> list[WireNode]:
         if self.__flatten_list is None:
             self.__flatten_list = []
             for node in self._node_list:
@@ -542,10 +543,10 @@ class ContainerNode(RegNode):
             node.init_all_user_tmp_var(obj, input_scan_flag)
 
     @property
-    def get_independent_nodes(self) -> List["WireNode | ContainerNode"]:
+    def get_independent_nodes(self) -> list["WireNode | ContainerNode"]:
         """返回每个独立节点"""
         independent_list = []
-        stack: List[WireNode | ContainerNode] = self._node_list.copy()
+        stack: list[WireNode | ContainerNode] = self._node_list.copy()
         stack.reverse()
         while len(stack) != 0:
             stack_top = stack.pop()
@@ -563,10 +564,10 @@ class ContainerNode(RegNode):
         return independent_list
 
     @property
-    def get_dependent_nodes(self) -> List[WireNode]:
+    def get_dependent_nodes(self) -> list[WireNode]:
         """返回每个依赖节点, 并设置该节点的idx"""
         dependent_list = []
-        stack: List[WireNode | ContainerNode] = self._node_list.copy()
+        stack: list[WireNode | ContainerNode] = self._node_list.copy()
         stack.reverse()
         member_idx = 0
         while len(stack) != 0:
@@ -785,7 +786,7 @@ class InterfaceNode(ContainerNode):
         self.interface_name = None
         self.sub_id = 0
 
-    def get_interface_key(self) -> Tuple[int, int]:
+    def get_interface_key(self) -> tuple[int, int]:
         return (self.interface_id, self.sub_id)
 
     def is_interface(self) -> bool:

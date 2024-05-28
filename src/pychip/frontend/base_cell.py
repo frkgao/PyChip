@@ -3,8 +3,6 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import List
-
 from pychip.backend.base_node import BaseNode
 from pychip.backend.node import NumNode, OperatorNode
 from pychip.comm.comm import get_min_width, verilog_range
@@ -283,7 +281,7 @@ class Cell(BaseCell):
         tmp_op_cell.__node__.assign_list = (self.__node__,)
         return tmp_op_cell
 
-    def __op_get_step(self, sel_list: List[int]):
+    def __op_get_step(self, sel_list: list[int]):
         """
         带有step的切片操作，生成新的cell
         """

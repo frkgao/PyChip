@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from inspect import getsourcefile, getsourcelines
 from pathlib import Path
 from types import MethodType
-from typing import Dict, Generic, List, Literal, Tuple, TypeVar, overload
+from typing import Generic, Literal, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
@@ -19,7 +19,7 @@ from pychip.frontend.io_cell import Input, Output
 __all__ = []
 
 CONTAINER_TYPE_RESERVED = ("Container", "Interface", "Vector", "MixedVector")
-_all_container_types: Dict[str, Tuple[str, int]] = {}
+_all_container_types: dict[str, tuple[str, int]] = {}
 
 
 class ContainerMeta(type):
@@ -90,7 +90,7 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
         raise NotImplementedError("Container NOT implemented")
 
     def __scan_node(self):
-        self.__vec: List[BaseCell] = []
+        self.__vec: list[BaseCell] = []
         self.__node__.node_list_clear()
         i = 0
         for item in vars(self):

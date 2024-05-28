@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Callable, Dict, Literal, get_args
+from typing import Callable, Literal, get_args
 
 from pychip.backend.obj import Obj
 from pychip.comm.types import FileList
@@ -19,7 +19,7 @@ __all__ = []
 # TODO, add entry point to support plugins
 Generator = Literal[VlogGenerator]
 
-generator_engines: Dict[
+generator_engines: dict[
     Generator, Callable[[Obj, FileList, FileList], None]
 ] = {
     "sv": obj_sv_entry,

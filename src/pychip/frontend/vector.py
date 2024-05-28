@@ -3,8 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from collections.abc import Iterable
 from copy import deepcopy
-from typing import Generic, Iterable, Literal, TypeVar, overload
+from typing import Generic, Literal, TypeVar, overload
 
 from pychip.backend.node import OperatorNode, VectorNode, vector_equal_check
 from pychip.comm.comm import verilog_pos_sel
