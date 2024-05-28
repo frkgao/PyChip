@@ -18,7 +18,7 @@ PyChip is a Python-based HDL(Hardware Description Language) developed to provide
 
 ### Requirement
 
-* python version >= **3.9**
+* python version >= `3.9`
 
 ### Install the latest version through PyPI
 
@@ -170,6 +170,6 @@ Please feel free to send bug reports and feature requests through [Issue Tracker
 
 ## License
 
-Copyright 2024 gaoxuchao
+Copyright 2024 Xuchao Gao.
 
 PyChip is distributed under the terms of the [LGPL-3.0 license](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)

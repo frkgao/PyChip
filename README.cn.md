@@ -18,7 +18,7 @@ PyChip是基于Python开发的硬件描述语言(HDL)，目的是为ASIC/FPGA设
 
 ### 环境要求
 
-* python version >= **3.9**
+* python version >= `3.9`
 
 ### 通过PyPI安装最新版本
 
@@ -172,6 +172,6 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 
 ## 许可证
 
-Copyright 2024 gaoxuchao
+Copyright 2024 Xuchao Gao.
 
 本项目基于[LGPL-3.0](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)中的条款进行分发
