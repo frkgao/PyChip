@@ -1074,8 +1074,6 @@ data = [
 
 @pytest.mark.parametrize("top_cmp_fixt", data, indirect=True)
 def test_special_const(top_cmp_fixt):
-    # 无法通过pytest的传参机制，将不同的ALU实例传到fixture中，可能涉及到某种cache的操作
-    # 后续可以尝试通过某种机制解掉这些cache
     cmp_result = top_cmp_fixt
     assert cmp_result == True
 

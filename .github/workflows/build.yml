@@ -60,4 +60,4 @@ jobs:
     - name: Test with pytest
       run: |
         # Test the direct test cases
-        pytest ./tests/direct_test
+        pytest ./tests/fixed_test

@@ -43,7 +43,7 @@ from .frontend.top import Top
 from .frontend.vector import mixed_vector, vector
 from .frontend.wrapper import Wrapper
 
-__all__ = [
+__all__ = (
     "Reg",
     "RegInit",
     "Wire",
@@ -86,4 +86,4 @@ __all__ = [
     "All",
     "get_sverilog",
     "get_verilog",
-]
+)
