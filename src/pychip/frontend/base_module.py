@@ -312,7 +312,7 @@ class BaseModule(metaclass=ModuleMeta):
             if isinstance(node1, ContainerNode):
                 raise Exception(
                     "The first input of the connect() "
-                    "is a Container but not a Interface"
+                    "is a Bundle but not a Interface"
                 )
             else:
                 raise Exception(
@@ -323,7 +323,7 @@ class BaseModule(metaclass=ModuleMeta):
             if isinstance(node2, ContainerNode):
                 raise Exception(
                     "The second input of the connect() "
-                    "is a Container but not a Interface"
+                    "is a Bundle but not a Interface"
                 )
             else:
                 raise Exception(

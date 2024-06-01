@@ -15,11 +15,11 @@ from .frontend.base_module import (
     RawModule,
     m_group,
 )
+from .frontend.bundle import Bundle
 from .frontend.case import Case, Is
 
 # basic syntax
 from .frontend.cell import UNKNOWN, ZERO, Reg, RegInit, Wire
-from .frontend.container import Container
 from .frontend.interface import Interface
 from .frontend.io_cell import InOut, Input, Output, logic
 from .frontend.memory import ram
@@ -69,7 +69,7 @@ __all__ = (
     "Top",
     "m_group",
     "Interface",
-    "Container",
+    "Bundle",
     "logic",
     "ZERO",
     "UNKNOWN",

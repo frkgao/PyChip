@@ -309,13 +309,13 @@ endmodule
 // -- Module [AssignModule] End -- //
 """
 
-class AssignData(Container):
+class AssignData(Bundle):
     def __init__(self):
         self.i = logic(8)
         self.q = logic(8)
 
 
-class AssignContainer(Container):
+class AssignTBundle(Bundle):
     def __init__(self):
         self.vld = logic(1)
         self.data = AssignData()
@@ -329,17 +329,17 @@ class AssignModule(Module):
         self.data2_i = Input(8)
         self.data3_i = Input(8)
         self.my_data_i = AssignData().as_input()
-        self.my_data_bd1_i = AssignContainer().as_input()
-        self.my_data_bd2_i = AssignContainer().as_input()
+        self.my_data_bd1_i = AssignTBundle().as_input()
+        self.my_data_bd2_i = AssignTBundle().as_input()
 
         self.wire_data = Wire(8)
         self.reg_data = Reg(8)
         self.reg_init_data = RegInit(8)
-        self.wire_bundle1 = AssignContainer()
-        self.wire_bundle2 = AssignContainer()
-        self.wire_bundle3 = AssignContainer()
-        self.reg_bundle1 = AssignContainer().as_reg()
-        self.reg_init_bundle1 = AssignContainer().as_reg_init()
+        self.wire_bundle1 = AssignTBundle()
+        self.wire_bundle2 = AssignTBundle()
+        self.wire_bundle3 = AssignTBundle()
+        self.reg_bundle1 = AssignTBundle().as_reg()
+        self.reg_init_bundle1 = AssignTBundle().as_reg_init()
 
         self.wire_data @= If(self.sel)(self.data2_i).Else(self.data3_i)
         self.wire_data @= self.data1_i

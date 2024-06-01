@@ -640,12 +640,12 @@ class Adder(Module):
             self.i_a + self.i_b
         )
 
-class IQ(Container):
+class IQ(Bundle):
     def __init__(self,width:int = 8):
         self.data_i = logic(width)
         self.data_q = logic(width)
 
-class IQPath(Container):
+class IQPath(Bundle):
     def __init__(self, width: int = 8):
         self.data = IQ(width)
         self.data_vld = logic(1)

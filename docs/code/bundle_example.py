@@ -1,17 +1,12 @@
-"""Container 章节的示例
+"""Bundle 章节的示例
 """
 
 
 from pychip import *
 from vector_example import Complex
 
-# class Complex(Container):
-#     def __init__(self,width:int = 8):
-#         self.real  = logic(width)
-#         self.imag  = logic(width)
 
-
-class ComplexBundle(Container):
+class ComplexBundle(Bundle):
     def __init__(self,width:int = 8):
         self.vld = logic(1)
         self.data = Complex(width)

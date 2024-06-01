@@ -3,7 +3,7 @@ import pytest
 
 from pychip.comm.exception import PyChipTypeError
 
-class TypeConvertC1(Container):
+class TypeConvertC1(Bundle):
     def __init__(self):
         self.a = logic(1)
         self.b = logic(1)

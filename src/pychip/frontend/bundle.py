@@ -19,13 +19,13 @@ from pychip.frontend.io_cell import Input, Output
 
 __all__ = []
 
-CONTAINER_TYPE_RESERVED = ("Container", "Interface", "Vector", "MixedVector")
+BUNDLE_TYPE_RESERVED = ("Bundle", "Interface", "Vector", "MixedVector")
 _all_container_types: dict[str, tuple[str, int]] = {}
 
 
-class ContainerMeta(type):
+class BundleMeta(type):
     def __new__(cls, name, base, attrs):
-        if name not in CONTAINER_TYPE_RESERVED:
+        if name not in BUNDLE_TYPE_RESERVED:
             if "__pre__" in attrs:
                 raise Exception(
                     f"Cannot override the func '__pre__' in class '{name}' "
@@ -37,7 +37,7 @@ class ContainerMeta(type):
 
             if "__slots__" in attrs:
                 raise Exception(
-                    f"'__slots__' is forbidden in PyChip Containers: {name}"
+                    f"'__slots__' is forbidden in PyChip Bundles: {name}"
                 )
 
         return type.__new__(cls, name, base, attrs)
@@ -56,8 +56,8 @@ class ContainerMeta(type):
             ) != (container_src := _all_container_types[name]):
                 raise PyChipDefError(
                     f"\n{container_filepath}, line {container_start_line}: "
-                    f"Found duplicated Container: [{name}], whose name "
-                    "conflicts with Container defined in file: "
+                    f"Found duplicated Bundle: [{name}], whose name "
+                    "conflicts with Bundle defined in file: "
                     f"{container_src[0]}, line {container_src[1]}"
                 )
         else:
@@ -79,16 +79,16 @@ class ContainerMeta(type):
 T = TypeVar("T", covariant=True, bound=BaseCell)
 
 
-class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
+class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
     """
-    The Base Class of Containers, should be inherited by Child class
+    The Base Class of Bundles, should be inherited by Child class
     """
 
     __slots__ = ("__vec", "__init_cnt", "__current_idx")
 
     def __init__(self):
         """User must override this method"""
-        raise NotImplementedError("Container NOT implemented")
+        raise NotImplementedError("Bundle NOT implemented")
 
     def __scan_node(self):
         self.__vec: list[BaseCell] = []
@@ -138,7 +138,7 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
         if isinstance(other, Branch):
             self.__node__.assign_branch_proc(other.__tree_node__)
         elif (
-            isinstance(other, Container)
+            isinstance(other, Bundle)
             or other.__node__ is ZeroNode
             or other.__node__ is UnknownNode
         ):
@@ -157,12 +157,12 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
             else:
                 node.set_inout()
 
-    def as_input(self) -> "Container[Input]":
+    def as_input(self) -> "Bundle[Input]":
         self.__node__.set_input()
         self.__set_io("i")
         return self
 
-    def as_output(self) -> "Container[Output]":
+    def as_output(self) -> "Bundle[Output]":
         self.__node__.set_output()
         self.__set_io("o")
         return self
@@ -175,7 +175,7 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
             self.set_reset_edge = MethodType(set_reset_edge, self)
             self.__node__.reset_flag = True
         for i, vec_member in enumerate(self.__vec):
-            if isinstance(vec_member, Container):
+            if isinstance(vec_member, Bundle):
                 vec_member.__convert_to_reg(has_reset)
             else:
                 old_cell = vec_member
@@ -196,7 +196,7 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
         self.__node__.node_list_clear()
         self.__init_cnt += 1
 
-    def as_reg(self) -> "Container[Reg]":
+    def as_reg(self) -> "Bundle[Reg]":
         """
         Convert the cell type of all the members into register WITHOUT reset pin
         """
@@ -206,7 +206,7 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
             self.__node__.parent_container.node_list_clear()
         return self
 
-    def as_reg_init(self) -> "Container[RegInit]":
+    def as_reg_init(self) -> "Bundle[RegInit]":
         """
         Convert the cell type of all the members into register WITH reset pin
 
@@ -249,7 +249,7 @@ def set_clock(self, clock: RealCell):
         self.__node__.default_clk = clock.__node__
         self.__node__.as_independent_cell()
         for cell in self:
-            if isinstance(cell, Container):
+            if isinstance(cell, Bundle):
                 cell.set_clock(clock)
             else:
                 cell.__node__.default_clk = clock.__node__
@@ -261,7 +261,7 @@ def set_clock_edge(self, edge: bool):
         self.__node__.as_independent_cell()
         self.__node__.clk_posedge = edge
         for cell in self:
-            if isinstance(cell, Container):
+            if isinstance(cell, Bundle):
                 cell.set_clock_edge(edge)
             else:
                 cell.__node__.clk_posedge = edge
@@ -273,7 +273,7 @@ def set_reset(self, reset: RealCell):
         self.__node__.default_rst = reset.__node__
         self.__node__.as_independent_cell()
         for cell in self:
-            if isinstance(cell, Container):
+            if isinstance(cell, Bundle):
                 cell.set_reset(reset)
             else:
                 cell.__node__.default_rst = reset.__node__
@@ -285,7 +285,7 @@ def set_reset_edge(self, edge: bool):
         self.__node__.as_independent_cell()
         self.__node__.reset_active_edge = edge
         for cell in self:
-            if isinstance(cell, Container):
+            if isinstance(cell, Bundle):
                 cell.set_reset_edge(edge)
             else:
                 cell.__node__.reset_active_edge = edge

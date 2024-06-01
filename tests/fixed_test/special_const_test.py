@@ -874,7 +874,7 @@ endmodule
 """
 
 
-class MyContainer(Container):
+class SpecialConstB(Bundle):
     def __init__(self,width:int = 4):
         self.a = logic(1)
         self.b = logic(2)
@@ -951,9 +951,9 @@ class SpecialConstModule(Module):
         self.vector_slice_test()
 
     def container_test(self):
-        self.t_c1 = MyContainer()
-        self.t_c2 = MyContainer(4)
-        self.t_c3 = MyContainer(5)
+        self.t_c1 = SpecialConstB()
+        self.t_c2 = SpecialConstB(4)
+        self.t_c3 = SpecialConstB(5)
 
         self.t_c1 @= ZERO
         self.t_c2 @= UNKNOWN
@@ -1004,8 +1004,8 @@ class SpecialConstModule(Module):
                         ZERO
                     )
 
-        self.t_vc1 = vector(3,MyContainer())
-        self.t_vc2 = vector(3,MyContainer())
+        self.t_vc1 = vector(3,SpecialConstB())
+        self.t_vc2 = vector(3,SpecialConstB())
 
         self.t_vc1 @= ZERO
         self.t_vc2 @= If(self.i_3)(

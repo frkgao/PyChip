@@ -12,9 +12,9 @@ from pychip.comm.comm import verilog_pos_sel
 from pychip.comm.log import ADD_CHECK, ADD_ERROR
 from pychip.frontend.base_cell import BaseCell, Cell
 from pychip.frontend.branch import Branch
+from pychip.frontend.bundle import Bundle
 from pychip.frontend.case import Case, Is
 from pychip.frontend.cell import UNKNOWN, Reg, RegInit
-from pychip.frontend.container import Container
 from pychip.frontend.io_cell import Logic
 from pychip.frontend.syntax import Dec, If
 
@@ -23,7 +23,7 @@ __all__ = []
 T = TypeVar("T", covariant=True, bound=BaseCell)
 
 
-class Vector(Container, Generic[T]):
+class Vector(Bundle, Generic[T]):
     def __init__(self, n: int, cell):
         """Get a vector object
 
@@ -62,7 +62,7 @@ class Vector(Container, Generic[T]):
             self.__node__._node_list.append(tmp_cell.__node__)
 
     def __pre__(self):
-        super(Container, self).__init__(VectorNode())
+        super(Bundle, self).__init__(VectorNode())
         super().__ctn_init__()
 
     def __post__(self):
@@ -155,7 +155,7 @@ class Vector(Container, Generic[T]):
                             )
                             return
                     elif isinstance(driver_cell, Branch):
-                        # 依靠Container类中的检查
+                        # 依靠Bundle类中的检查
                         pass
                     else:
                         ADD_ERROR(7, driver_cell)
@@ -243,7 +243,7 @@ class MixedVector(Vector, Generic[T]):
             # 针对interface需要特别处理
 
 
-_T_vec = TypeVar("_T_vec", Logic, Container, covariant=True)
+_T_vec = TypeVar("_T_vec", Logic, Bundle, covariant=True)
 
 
 def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
@@ -251,10 +251,10 @@ def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
 
     Args:
         n (int): the number of members in vector, must be positive
-        element (Union[Logic, Container]): \
+        element (Union[Logic, Bundle]): \
             the logic repetitively stored in the vector
 
-        Must be the instance of Logic or Container
+        Must be the instance of Logic or Bundle
 
     Example::
 
@@ -266,15 +266,15 @@ def vector(n: int, element: _T_vec) -> Vector[_T_vec]:
         a = vector(2,logic(8)).as_reg()
         a = vector(2,logic(8)).as_reg_init()
 
-        # declare a vector with Container
-        a = vector(5,ContainerXXX())
+        # declare a vector with Bundle
+        a = vector(5,BundleXXX())
 
         # declare a vector with Interface
         a = vector(12,InterfaceXXX())
 
     """
 
-    if isinstance(element, Container):
+    if isinstance(element, Bundle):
         if element._get_init_cnt > 1:
             raise Exception(
                 "Found a container that was be change the type, "
@@ -293,7 +293,7 @@ def mixed_vector(elements: Iterable[_T_vec]) -> MixedVector[_T_vec]:
     """get a new vector for different cells
 
     Args:
-        elements (Iterable[Union[Logic, Container]]): \
+        elements (Iterable[Union[Logic, Bundle]]): \
             The cells stored in mixed-vector.
 
     Example::

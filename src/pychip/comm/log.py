@@ -190,7 +190,7 @@ class PLogger:
     @staticmethod
     def debug_001(loader, driver):
         """
-        检查Container赋值过程中是否存在不同名称的赋值
+        检查Bundle赋值过程中是否存在不同名称的赋值
         """
 
         module_name = ".".join(loader.get_parent_module().get_full_path)
@@ -205,7 +205,7 @@ class PLogger:
         )
 
         return (
-            f"DEBUG Container [{loader_name}] in {module_name}:\n "
+            f"DEBUG Bundle [{loader_name}] in {module_name}:\n "
             f"cells in {loader_name}:\n"
             f"{loader_list}\ncells in {driver_name}:\n{driver_list}"
         )
@@ -310,7 +310,7 @@ class PLogger:
     @staticmethod
     def error_003(loader, driver, l_len, d_len):
         """
-        执行Container的@=函数时, 两个Container中的Cell个数不一致
+        执行Bundle的@=函数时, 两个Bundle中的Cell个数不一致
         """
         loader_name = loader.get_full_name_in_module()
         driver_name = driver.get_full_name_in_module()
@@ -320,11 +320,11 @@ class PLogger:
     @staticmethod
     def error_004(loader, driver):
         """
-        Container @=操作符中的右值类型错误
+        Bundle @=操作符中的右值类型错误
         """
         return (
             f"The type({type(driver)}) of the right value in operator '@=' "
-            "is inconsistent with Container "
+            "is inconsistent with Bundle "
             f"{loader.__node__.get_full_name_in_module()}({type(loader)})"
         )
 

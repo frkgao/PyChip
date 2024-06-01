@@ -7,17 +7,17 @@ from typing import NoReturn, final
 
 from pychip.backend.node import InterfaceNode
 from pychip.comm.exception import PyChipTypeError
-from pychip.frontend.container import Container
+from pychip.frontend.bundle import Bundle
 
 __all__ = []
 
 
-class Interface(Container):
+class Interface(Bundle):
     """the base class for user to create their own interface type"""
 
     def __pre__(self) -> None:
         super().__pre__()
-        super(Container, self).__init__(InterfaceNode())
+        super(Bundle, self).__init__(InterfaceNode())
         self.__node__.interface_id = id(self.__class__)
         self.__node__.interface_name = self.__class__.__name__
 

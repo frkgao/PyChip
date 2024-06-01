@@ -391,7 +391,7 @@ class WireNode(BaseNode):
         for driver in leaf_list:
             if driver.is_container():
                 raise Exception(
-                    "Cannot assign a cell of Container to a cell of RealCell"
+                    "Cannot assign a cell of Bundle to a cell of RealCell"
                 )
             elif driver.is_number():
                 driver.assign_list = (self,)
@@ -685,7 +685,7 @@ class ContainerNode(RegNode):
         if isinstance(other_node, ContainerNode):
             if not self.assign_check(other_node):
                 raise Exception(
-                    "Container Assignment Error, "
+                    "Bundle Assignment Error, "
                     "found mismatch in members of two containers"
                 )
             for i, node in enumerate(self.node_list):
@@ -748,7 +748,7 @@ class ContainerNode(RegNode):
         new_container._node_list = [
             node,
         ] * len(self.node_list)
-        new_container.cell_name = "Virtual Container"
+        new_container.cell_name = "Virtual Bundle"
         new_container.cell_init_completed = True
         return new_container
 

@@ -7,7 +7,7 @@ import pytest
 from pychip import *
 from ..utils.test_top_cmp import top_cmp_fixt,get_top
 
-class Complex(Container):
+class Complex(Bundle):
     def __init__(self,width:int):
         self.real = logic(width)
         self.imag = logic(width)

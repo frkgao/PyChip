@@ -4,7 +4,7 @@
 
 from pychip import *
 
-class Complex(Container):
+class Complex(Bundle):
     def __init__(self,width:int = 8):
         self.real  = logic(width)
         self.imag  = logic(width)

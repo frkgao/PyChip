@@ -162,7 +162,7 @@ class InOut(Logic):
 
 
 def logic(width: Optional[int] = None):
-    """Get a logic cell which is the alias of the wire and is used in Containers
+    """Get a logic cell which is the alias of the wire and is used in Bundles
 
     Args:
       - width (int):
@@ -173,7 +173,7 @@ def logic(width: Optional[int] = None):
 
     Example::
 
-        class ABC(Container):
+        class ABC(Bundle):
             def __init__(self):
                 self.a = logic(1)
                 self.b = logic(2)
