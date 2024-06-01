@@ -10,6 +10,7 @@ from typing import Generic, Literal, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
+from pychip.comm.exception import PyChipDefError, PyChipTypeError
 from pychip.comm.log import ADD_ERROR
 from pychip.frontend.base_cell import BaseCell
 from pychip.frontend.branch import Branch
@@ -53,7 +54,7 @@ class ContainerMeta(type):
                 container_filepath,
                 container_start_line,
             ) != (container_src := _all_container_types[name]):
-                raise Exception(
+                raise PyChipDefError(
                     f"\n{container_filepath}, line {container_start_line}: "
                     f"Found duplicated Container: [{name}], whose name "
                     "conflicts with Container defined in file: "
@@ -178,15 +179,17 @@ class Container(BaseCell, Generic[T], metaclass=ContainerMeta):
                 vec_member.__convert_to_reg(has_reset)
             else:
                 old_cell = vec_member
+                if vec_member.__node__.is_input():
+                    raise PyChipTypeError(
+                        "Cannot convert an input into a reg cell"
+                    )
                 cell_name = old_cell.__node__.cell_name
                 new_cell = (
                     RegInit(old_cell.__node__._width)
                     if has_reset
                     else Reg(old_cell.__node__._width)
                 )
-                new_cell.__node__.io_type = old_cell.__node__.io_type
-                new_cell.__node__.parent_container = self.__node__
-                new_cell.__node__.cell_name = cell_name
+                new_cell.__node__.copy_from_wire(old_cell.__node__)
                 setattr(self, cell_name, new_cell)
                 self.__vec[i] = new_cell
                 self.__node__._node_list[i] = new_cell.__node__

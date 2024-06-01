@@ -4,7 +4,7 @@
 from pychip import *
 import pytest
 
-from pychip.comm.exception import PyChipRepeatedModule
+from pychip.comm.exception import PyChipDefError
 
 def mod_a():
     class DupModule(Module):
@@ -42,10 +42,10 @@ class DupModTop(Module):
         self.b @= self.u_a1.b + self.u_a2.d
 
 def test_dup_mod():
-    with pytest.raises(PyChipRepeatedModule):
+    with pytest.raises(PyChipDefError):
         get_verilog(DupModTop())
 
-    with pytest.raises(PyChipRepeatedModule):
+    with pytest.raises(PyChipDefError):
         get_sverilog(DupModTop())
 
 if __name__ == "__main__":

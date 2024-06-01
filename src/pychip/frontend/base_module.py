@@ -10,7 +10,7 @@ from typing import final
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
 from pychip.comm.comm import EvalMember
-from pychip.comm.exception import PyChipRepeatedModule
+from pychip.comm.exception import PyChipDefError
 from pychip.comm.log import ADD_ERROR, ADD_WARNING
 from pychip.frontend.base_cell import BaseCell
 from pychip.frontend.cell import Num, RealCell
@@ -70,9 +70,9 @@ class ModuleMeta(type):
                 module_filepath,
                 module_start_line,
             ) != (module_src := _all_modules_types[name]):
-                raise PyChipRepeatedModule(
+                raise PyChipDefError(
                     f"\n{module_filepath}, line {module_start_line}: "
-                    f"Repeatedly defined Module: [{name}], conflicting "
+                    f"Found duplicated Module: [{name}], conflicting "
                     "with the Module defined in the file: "
                     f"{module_src[0]}, line {module_src[1]}"
                 )

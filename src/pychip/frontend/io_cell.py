@@ -7,6 +7,7 @@ from typing import Optional, final
 
 from pychip.backend.node import WireNode
 from pychip.comm.comm import width_type_check
+from pychip.comm.exception import PyChipTypeError
 from pychip.comm.log import ERROR
 from pychip.frontend.cell import Num, RealCell, Reg, RegInit
 
@@ -18,6 +19,10 @@ class Logic(RealCell):
         super().__init__(WireNode())
 
     def as_reg(self) -> Reg:
+        if self.__node__.is_input():
+            raise PyChipTypeError(
+                "Cannot convert the input port into a reg cell"
+            )
         reg_cell = Reg(self.__node__._width)
         new_node = reg_cell.__node__
         old_node = self.__node__
@@ -31,6 +36,10 @@ class Logic(RealCell):
         return reg_cell
 
     def as_reg_init(self, init: Optional[Num] = None) -> RegInit:
+        if self.__node__.is_input():
+            raise PyChipTypeError(
+                "Cannot convert the input port into a reg cell"
+            )
         reg_cell = RegInit(self.__node__._width, init)
         new_node = reg_cell.__node__
         old_node = self.__node__
@@ -82,10 +91,10 @@ class Input(Logic):
         self.__node__._width = width_type_check(width, self)
 
     def as_reg(self):
-        raise Exception("Cannot transform the input port into a reg")
+        raise PyChipTypeError("Cannot transform the input port into a reg")
 
-    def as_reg_init(self, init):
-        raise Exception("Cannot transform the input port into a reg")
+    def as_reg_init(self, init=None):
+        raise PyChipTypeError("Cannot transform the input port into a reg")
 
 
 @final

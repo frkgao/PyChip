@@ -34,7 +34,7 @@ class IOType(Enum):
 
 class BaseNode:
     __slots__ = (
-        "_node_type",
+        "node_type",
         "assign_list",
         "signed",
         "_width",
@@ -45,7 +45,7 @@ class BaseNode:
     )
 
     def __init__(self) -> None:
-        self._node_type: NodeType = NodeType.null
+        self.node_type: NodeType = NodeType.null
         self.assign_list: Optional[Sequence[BaseNode]] = None
         # node width
         self.signed: bool = False
@@ -62,7 +62,7 @@ class BaseNode:
 
     @property
     def get_node_type_idx(self) -> int:
-        return self._node_type.value
+        return self.node_type.value
 
     @property
     def node_list(self) -> Iterable:
@@ -75,25 +75,25 @@ class BaseNode:
         return True
 
     def is_container(self) -> bool:
-        return self._node_type == NodeType.container
+        return self.node_type == NodeType.container
 
     def is_operator(self) -> bool:
-        return self._node_type == NodeType.operator
+        return self.node_type == NodeType.operator
 
     def is_number(self) -> bool:
-        return self._node_type == NodeType.number
+        return self.node_type == NodeType.number
 
     def is_wire(self) -> bool:
-        return self._node_type == NodeType.wire
+        return self.node_type == NodeType.wire
 
     def is_reg(self) -> bool:
-        return self._node_type == NodeType.reg
+        return self.node_type == NodeType.reg
 
     def is_reg_init(self) -> bool:
         return False
 
     def is_memory(self) -> bool:
-        return self._node_type == NodeType.memory
+        return self.node_type == NodeType.memory
 
     def is_vector(self) -> bool:
         return False

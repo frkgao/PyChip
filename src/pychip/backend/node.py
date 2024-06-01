@@ -18,6 +18,7 @@ from pychip.comm.comm import (
     remove_brackets,
     singleton,
 )
+from pychip.comm.exception import PyChipTypeError
 from pychip.comm.log import ADD_ERROR, ERROR, WARNING
 
 __all__ = []
@@ -39,7 +40,7 @@ class WireNode(BaseNode):
 
     def __init__(self) -> None:
         super().__init__()
-        self._node_type: NodeType = NodeType.wire
+        self.node_type: NodeType = NodeType.wire
         # attributes
         self.branch_driver: Optional[BranchRoot] = None  # 可能存在分支driver
         self.io_type: IOType = IOType.Null  # 默认不是IO
@@ -68,8 +69,12 @@ class WireNode(BaseNode):
     """
 
     def set_input(self):
+        if self.node_type == NodeType.reg:
+            raise PyChipTypeError(
+                "Cannot declare the Input port as the register cell!"
+            )
         self.io_type = IOType.Input
-        self._node_type = NodeType.wire
+        self.node_type = NodeType.wire
         self.cell_init_completed = True
 
     def set_output(self):
@@ -417,7 +422,7 @@ class RegNode(WireNode):
 
     def __init__(self) -> None:
         super().__init__()
-        self._node_type = NodeType.reg
+        self.node_type = NodeType.reg
         # 时钟相关
         self.default_clk = None  # 用户指定的时钟，Cell类型
         self.default_rst = None  # 用户指定的复位
@@ -443,21 +448,14 @@ class RegNode(WireNode):
             )
 
     def copy_from_wire(self, other: WireNode) -> "RegNode":
-        self.branch_driver = other.branch_driver
         self.io_type = other.io_type
         self.cell_name = other.cell_name
         self.parent_container = other.parent_container
         self.parent_module = other.parent_module
-        self.full_path_in_module = other.full_path_in_module
-        self.dependent_id = other.dependent_id
-        # self._node_type= other._node_type
-        self.assign_list = other.assign_list
         self.signed = other.signed
         self._width = other._width
-        self.cell_init_completed = other.cell_init_completed
-        self.width_check_done = other.width_check_done
-        self.width_gen_done = other.width_gen_done
         self.container_idx = other.container_idx
+        self.cell_init_completed = other.cell_init_completed
         return self
 
     def set_reset_value(self, reset_node):
@@ -477,7 +475,7 @@ class ContainerNode(RegNode):
 
     def __init__(self) -> None:
         super().__init__()
-        self._node_type = NodeType.container
+        self.node_type = NodeType.container
         self._node_list: list[WireNode | ContainerNode] = []
         self.__flatten_list: list[WireNode] = None
 
@@ -489,7 +487,7 @@ class ContainerNode(RegNode):
 
     def set_input(self):
         super().set_input()
-        self._node_type = NodeType.container
+        self.node_type = NodeType.container
         for node in self._node_list:
             node.set_input()
 
@@ -897,7 +895,7 @@ class OperatorNode(BaseNode):
 
     def __init__(self, op_type: str) -> None:
         super().__init__()
-        self._node_type = NodeType.operator
+        self.node_type = NodeType.operator
         self.op_type = op_type
         self.op_info = None
 
@@ -1181,7 +1179,7 @@ class NumNode(BaseNode):
 
     def __init__(self) -> None:
         super().__init__()
-        self._node_type = NodeType.number
+        self.node_type = NodeType.number
         self.value: int = 0
         self.name_cache: Optional[str] = None
         self.min_width: int = 0
@@ -1321,7 +1319,7 @@ def vector_equal_check(v1: ContainerNode, v2: ContainerNode) -> bool:
 class MemoryNode(WireNode):
     def __init__(self) -> None:
         super().__init__()
-        self._node_type = NodeType.memory
+        self.node_type = NodeType.memory
         self.mem_depth = 0
         self.mem_width = 0
         self.wr_addr = None

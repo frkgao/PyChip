@@ -3,7 +3,10 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from typing import NoReturn, final
+
 from pychip.backend.node import InterfaceNode
+from pychip.comm.exception import PyChipTypeError
 from pychip.frontend.container import Container
 
 __all__ = []
@@ -21,6 +24,7 @@ class Interface(Container):
     def __post__(self):
         super().__post__()
 
+    @final
     def flipped(self):
         """return a interface that the direction of all members are flipped
 
@@ -43,8 +47,19 @@ class Interface(Container):
 
         return self
 
+    @final
     def set_sub_id(self, id: int):
         self.__node__.sub_id = id
+
+    @final
+    def as_input(self) -> NoReturn:
+        raise PyChipTypeError("Cannot convert a Interface into the input ports")
+
+    @final
+    def as_output(self) -> NoReturn:
+        raise PyChipTypeError(
+            "Cannot convert a Interface into the output ports"
+        )
 
     # def set_interface_id(self,interface_id:int):
     # 不实现该方法，可以用type方式达成一样的效果

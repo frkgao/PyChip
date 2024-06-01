@@ -9,10 +9,17 @@ class PyChipError(Exception):
     pass
 
 
-class PyChipRepeatedModule(PyChipError):
+class PyChipDefError(PyChipError):
     """
-    重复定义了名字相同的模块类型
+    定义类型时发生的错误
     """
 
-    def __init__(self, *args: object) -> None:
-        super().__init__(*args)
+    pass
+
+
+class PyChipTypeError(PyChipError):
+    """
+    类型处理错误
+    """
+
+    pass
