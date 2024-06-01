@@ -326,8 +326,7 @@ class AutoConnectWrapperA(Wrapper):
 
 class AutoConnectWrapperB(Wrapper):
     def __init__(self):
-        self.add_interface_guard(A_B)
-        # self.add_interface_guard(AClk)
+        self.add_interface_guard(A_B().flipped())
         self.u_b = AutoConnectModuleB()
 
 class AutoConnectWrapper(Wrapper):

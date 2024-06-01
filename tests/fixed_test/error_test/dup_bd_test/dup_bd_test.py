@@ -22,10 +22,10 @@ class DupTop(Module):
 
 
         self.m1 = DupTM1()
-        self.m1.bd_i @= ZERO
+        self.m1.intf_bd @= ZERO
 
         self.m2 = DupTM2()
-        self.m1.bd_i @= ZERO
+        self.m2.bd_i @= ZERO
 
         self.o_a @= ZERO
 

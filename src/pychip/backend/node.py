@@ -763,6 +763,9 @@ class ContainerNode(RegNode):
             node.auto = True
 
 
+IntfNodeKey = tuple[int, int]
+
+
 class InterfaceNode(ContainerNode):
     __slots__ = (
         "interface_id",
@@ -784,7 +787,7 @@ class InterfaceNode(ContainerNode):
         self.interface_name = None
         self.sub_id = 0
 
-    def get_interface_key(self) -> tuple[int, int]:
+    def get_interface_key(self) -> IntfNodeKey:
         return (self.interface_id, self.sub_id)
 
     def is_interface(self) -> bool:

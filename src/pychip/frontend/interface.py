@@ -48,7 +48,7 @@ class Interface(Bundle):
         return self
 
     @final
-    def set_sub_id(self, id: int):
+    def set_id(self, id: int):
         self.__node__.sub_id = id
 
     @final
@@ -60,7 +60,3 @@ class Interface(Bundle):
         raise PyChipTypeError(
             "Cannot convert a Interface into the output ports"
         )
-
-    # def set_interface_id(self,interface_id:int):
-    # 不实现该方法，可以用type方式达成一样的效果
-    # interface_id只能在module_vector中使用，
