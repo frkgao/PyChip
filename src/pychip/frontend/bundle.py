@@ -3,10 +3,11 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from abc import ABCMeta, abstractmethod
 from inspect import getsourcefile, getsourcelines
 from pathlib import Path
 from types import MethodType
-from typing import Generic, Literal, TypeVar, overload
+from typing import Any, Generic, Literal, NoReturn, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
@@ -23,7 +24,7 @@ BUNDLE_TYPE_RESERVED = ("Bundle", "Interface", "Vector", "MixedVector")
 _all_container_types: dict[str, tuple[str, int]] = {}
 
 
-class BundleMeta(type):
+class BundleMeta(ABCMeta):
     def __new__(cls, name, base, attrs):
         if name not in BUNDLE_TYPE_RESERVED:
             if "__pre__" in attrs:
@@ -75,6 +76,12 @@ class BundleMeta(type):
 
         return new_container
 
+    def __instancecheck__(cls: ABCMeta, instance: Any) -> bool:
+        return super(ABCMeta, cls).__instancecheck__(instance)
+
+    def __subclasscheck__(cls: ABCMeta, subclass: type) -> bool:
+        return super(ABCMeta, cls).__subclasscheck__(subclass)
+
 
 T = TypeVar("T", covariant=True, bound=BaseCell)
 
@@ -86,9 +93,21 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
 
     __slots__ = ("__vec", "__init_cnt", "__current_idx")
 
-    def __init__(self):
-        """User must override this method"""
-        raise NotImplementedError("Bundle NOT implemented")
+    @abstractmethod
+    def __init__(self) -> NoReturn:
+        """The abstractmethod for initialization of bundles
+
+        Raises:
+            NotImplementedError: Must be overridden!
+
+        Returns:
+            NoReturn: The initialization method of bundles must be
+            overridden by Users
+        """
+        raise NotImplementedError(
+            "The initialization method (__init__) "
+            "of Bundles must be overridden by Users"
+        )
 
     def __scan_node(self):
         self.__vec: list[BaseCell] = []

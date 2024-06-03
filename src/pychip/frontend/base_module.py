@@ -3,9 +3,10 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+from abc import ABCMeta, abstractmethod
 from inspect import getsourcefile, getsourcelines, signature
 from pathlib import Path
-from typing import final
+from typing import Any, NoReturn, final
 
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
@@ -34,7 +35,7 @@ MODULE_TYPE_RESERVED = ("BaseModule", "Module", "BlackBox", "Wrapper")
 _all_modules_types: dict[str, tuple[str, int]] = {}
 
 
-class ModuleMeta(type):
+class ModuleMeta(ABCMeta):
     def __new__(cls, name, base, attrs):
         """
         拦截类的创建
@@ -89,6 +90,12 @@ class ModuleMeta(type):
 
         return new_module
 
+    def __instancecheck__(cls: ABCMeta, instance: Any) -> bool:
+        return super(ABCMeta, cls).__instancecheck__(instance)
+
+    def __subclasscheck__(cls: ABCMeta, subclass: type) -> bool:
+        return super(ABCMeta, cls).__subclasscheck__(subclass)
+
 
 class BaseModule(metaclass=ModuleMeta):
     __args_dic = {}
@@ -126,13 +133,21 @@ class BaseModule(metaclass=ModuleMeta):
 
         return cls.__module_no_dic[cls_name]
 
-    def __init__(self):
-        """The main process of the module, must be overridden
+    @abstractmethod
+    def __init__(self) -> NoReturn:
+        """The abstractmethod for initialization of modules
 
         Raises:
-            NotImplementedError: Module Is NOT Implemented
+            NotImplementedError: Must be overridden!
+
+        Returns:
+            NoReturn: The initialization method of Modules must be
+            overridden by Users
         """
-        raise NotImplementedError("Module Is NOT Implemented")
+        raise NotImplementedError(
+            "The initialization method (__init__) of Modules "
+            "must be overridden by Users"
+        )
 
     def __pre__(self, filepath, clk=None, rst=None):
         self.__obj = Obj(self.__class__.__name__, filepath, clk, rst)
