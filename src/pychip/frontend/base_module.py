@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from abc import ABCMeta, abstractmethod
 from inspect import getsourcefile, getsourcelines, signature
 from pathlib import Path
-from typing import Any, NoReturn, final
+from typing import Any, final
 
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
@@ -57,7 +57,7 @@ class ModuleMeta(ABCMeta):
             if "__slots__" in attrs:
                 raise Exception(f"'__slots__' is forbidden in Module {name}")
 
-        return type.__new__(cls, name, base, attrs)
+        return super().__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):
         """
@@ -134,20 +134,9 @@ class BaseModule(metaclass=ModuleMeta):
         return cls.__module_no_dic[cls_name]
 
     @abstractmethod
-    def __init__(self) -> NoReturn:
-        """The abstractmethod for initialization of modules
-
-        Raises:
-            NotImplementedError: Must be overridden!
-
-        Returns:
-            NoReturn: The initialization method of Modules must be
-            overridden by Users
-        """
-        raise NotImplementedError(
-            "The initialization method (__init__) of Modules "
-            "must be overridden by Users"
-        )
+    def __init__(self):
+        """The Abstract Base Class of Modules"""
+        pass
 
     def __pre__(self, filepath, clk=None, rst=None):
         self.__obj = Obj(self.__class__.__name__, filepath, clk, rst)

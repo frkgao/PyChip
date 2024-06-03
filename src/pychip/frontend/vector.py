@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from typing import Generic, Literal, TypeVar, overload
 
@@ -241,6 +241,10 @@ class MixedVector(Vector, Generic[T]):
             self.__vec__.append(ele)
             self.__node__._node_list.append(ele.__node__)
             # 针对interface需要特别处理
+
+
+Sequence.register(Vector)
+Sequence.register(MixedVector)
 
 
 _T_vec = TypeVar("_T_vec", Logic, Bundle, covariant=True)

@@ -7,7 +7,7 @@ from abc import ABCMeta, abstractmethod
 from inspect import getsourcefile, getsourcelines
 from pathlib import Path
 from types import MethodType
-from typing import Any, Generic, Literal, NoReturn, TypeVar, overload
+from typing import Any, Generic, Literal, TypeVar, overload
 
 from pychip.backend.node import ContainerNode, UnknownNode, ZeroNode
 from pychip.comm.comm import EvalMember
@@ -41,7 +41,7 @@ class BundleMeta(ABCMeta):
                     f"'__slots__' is forbidden in PyChip Bundles: {name}"
                 )
 
-        return type.__new__(cls, name, base, attrs)
+        return super().__new__(cls, name, base, attrs)
 
     def __call__(self, *args, **kwds):
         """
@@ -94,20 +94,9 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
     __slots__ = ("__vec", "__init_cnt", "__current_idx")
 
     @abstractmethod
-    def __init__(self) -> NoReturn:
-        """The abstractmethod for initialization of bundles
-
-        Raises:
-            NotImplementedError: Must be overridden!
-
-        Returns:
-            NoReturn: The initialization method of bundles must be
-            overridden by Users
-        """
-        raise NotImplementedError(
-            "The initialization method (__init__) "
-            "of Bundles must be overridden by Users"
-        )
+    def __init__(self):
+        """The Abstract Base Class of Bundles"""
+        pass
 
     def __scan_node(self):
         self.__vec: list[BaseCell] = []
