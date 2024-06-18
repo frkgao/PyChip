@@ -110,7 +110,7 @@ class Top:
     Private methods
     """
 
-    def __old_flist_parse(self) -> None:
+    def __old_filelist_parse(self) -> None:
         """
         根据file_list清理历史版本的RTL
         """
@@ -120,6 +120,18 @@ class Top:
                 old_design: DesignInfo = json.load(f)
                 if "file_list" in old_design:
                     self.__old_file_list = old_design["file_list"]
+                    if not isinstance(self.__old_file_list, list):
+                        raise TypeError(
+                            "Found type mismatch at 'file_list' in "
+                            f"{str(self.__design_file)}"
+                        )
+                    if not all(
+                        map(lambda x: isinstance(x, str), self.__old_file_list)
+                    ):
+                        raise TypeError(
+                            "Found illegal data in 'file_list' in "
+                            f"{str(self.__design_file)}"
+                        )
                 else:
                     raise Exception("Cannot find file list of old design")
         else:
@@ -150,7 +162,7 @@ class Top:
         self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
 
         if self.__tmpdir_path.exists():
-            self.__old_flist_parse()
+            self.__old_filelist_parse()
         else:
             make_tmp_dir(self.__tmpdir_path)
 
@@ -218,11 +230,11 @@ class Top:
         PLogger.log_statistic()
         PLogger.log_statistic_clr()
         if self.__old_file_list is not None:
-            old_flist = "".join(self.__old_file_list)
-            new_flist = "".join(self.__file_list)
-            flist_differ = SequenceMatcher(a=old_flist, b=new_flist)
+            old_filelist = "".join(self.__old_file_list)
+            new_filelist = "".join(self.__file_list)
+            filelist_differ = SequenceMatcher(a=old_filelist, b=new_filelist)
             self.__found_change = False
-            if flist_differ.quick_ratio() != 1.0:
+            if filelist_differ.quick_ratio() != 1.0:
                 self.__found_change = True
                 old_list_str = tuple(
                     map(lambda x: x + "\n", self.__old_file_list)
@@ -256,8 +268,8 @@ class Top:
             ERROR(0, "Top module has not been parsed!")
             return
 
-        flist_name = f"{self.__top_obj.module_name}.f"
-        file_list_path = self.__top_file_dir.joinpath(flist_name)
+        filelist_name = f"{self.__top_obj.module_name}.f"
+        file_list_path = self.__top_file_dir.joinpath(filelist_name)
 
         with file_list_path.open("w") as f:
             f.write("// Design file list\n")
