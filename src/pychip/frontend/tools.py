@@ -8,10 +8,10 @@ from pychip.comm.open_io import StreamPool, io_handler_set, reset_open_io
 from pychip.frontend.base_module import BaseModule, _all_modules_types
 from pychip.frontend.bundle import _all_container_types
 from pychip.generator.gen_config import get_generator
-from pychip.generator.verilog_gen import VlogGenerator
+from pychip.generator.verilog_gen import VerilogGenerator
 
 
-def _get_verilog(module: BaseModule, rtl_type: VlogGenerator) -> str:
+def _get_verilog(module: BaseModule, rtl_type: VerilogGenerator) -> str:
     StreamPool().restart()
     top_obj = module.__obj__
     top_obj.set_obj_name(module.__class__.__name__)

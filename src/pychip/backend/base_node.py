@@ -7,7 +7,7 @@ from abc import abstractmethod
 from collections.abc import Iterable, Sequence
 from copy import copy
 from enum import Enum
-from typing import Any, Optional
+from typing import Any, Optional, Union
 
 from pychip.backend.tree import Tree
 from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
@@ -207,13 +207,18 @@ class BranchTree(Tree):
         # TODO
         pass
 
-    def get_right_expression(self, obj, load, tree_level, assign_str) -> list:
+    def get_right_expression(
+        self, obj, load, tree_level: int, assign_str: str
+    ) -> list[Union[str, int]]:
         # 深度优先遍历
 
         # 先遍历自身及子节点的树节点
         tap_str = " " * PRINT_TAG_NUM
 
         # 合成分支条件语句
+        if self.branch_name is None:
+            raise Exception("The BranchTree object must set a branch_name!")
+
         if self.condition is not None:
             self.condition.width_check_start(obj)
             cond = remove_brackets(self.condition.get_name_in_module(obj))

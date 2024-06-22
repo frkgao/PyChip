@@ -8,7 +8,7 @@ from typing import Callable, Literal, get_args
 from pychip.backend.obj import Obj
 from pychip.comm.types import FileList
 from pychip.generator.verilog_gen import (
-    VlogGenerator,
+    VerilogGenerator,
     config_node_type_func,
     obj_sv_entry,
     obj_v_entry,
@@ -17,7 +17,7 @@ from pychip.generator.verilog_gen import (
 __all__ = []
 
 # TODO, add entry point to support plugins
-Generator = Literal[VlogGenerator]
+Generator = Literal[VerilogGenerator]
 
 generator_engines: dict[
     Generator, Callable[[Obj, FileList, FileList], None]
@@ -39,7 +39,7 @@ def get_generator(
         Callable[[Obj,FileList,FileList],None]: the generator selected
     """
     # configure the vlog generator
-    if rtl_type in get_args(VlogGenerator):
+    if rtl_type in get_args(VerilogGenerator):
         config_node_type_func(rtl_type)
     else:
         raise Exception("illegal RTL type!")

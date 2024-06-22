@@ -17,6 +17,7 @@ from pychip.backend.node import (
 )
 from pychip.backend.obj import Obj
 from pychip.comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
+from pychip.comm.exception import PyChipTypeError
 from pychip.comm.log import DEBUG, ERROR, WARNING
 from pychip.comm.types import FileList
 
@@ -31,7 +32,7 @@ get_assign_expr: Optional[Callable[[Obj, WireNode, BaseNode, str], str]] = None
 block_assign = "="
 non_block_assign = "<="
 
-VlogGenerator = Literal["sv", "v"]
+VerilogGenerator = Literal["sv", "v"]
 
 
 def get_sv_assign_expr(
@@ -54,7 +55,7 @@ def get_vlog_assign_expr(
     return f"{loader_name} {assign_type} {driver_name}"
 
 
-def config_node_type_func(vlog_type: VlogGenerator) -> None:
+def config_node_type_func(vlog_type: VerilogGenerator) -> None:
     global get_node_type
     global always_comb_str
     global always_ff_str
@@ -421,7 +422,7 @@ def condition_branch_gen(
                 tmp_list.append(branch_expr)
             branch_idx += 1
         else:
-            raise TypeError("Get a wrong Branch node")
+            raise PyChipTypeError("The element branch list must be int or str")
     return tmp_list
 
 
@@ -466,7 +467,7 @@ def group_condition_branch_gen(
                     tmp_list.append(branch_expr)
             branch_idx += 1
         else:
-            raise TypeError("Get a wrong Branch node")
+            raise PyChipTypeError("The element branch list must be int or str")
     return tmp_list
 
 
@@ -483,17 +484,19 @@ def get_active_list(obj: Obj, node: WireNode) -> str:
     if node.default_clk is not None:
         clk_name = node.default_clk.get_full_name_in_module()
     else:
-        raise TypeError(
-            f"Cannot find clock for Register: {node.get_full_name_in_module()}"
+        ERROR(
+            0,
+            f"Cannot find clock for Register: {node.get_full_name_in_module()}",
         )
     clk_edge = "posedge" if node.clk_posedge else "negedge"
     # 生成复位信息
     if node.reset_flag:  # 异步复位
         if node.default_rst is None:
             if obj.default_rst is None:
-                raise TypeError(
+                ERROR(
+                    0,
                     "Cannot find reset for "
-                    f"Register: {node.get_full_name_in_module()}"
+                    f"Register: {node.get_full_name_in_module()}",
                 )
             else:
                 rst_name = obj.default_rst.get_full_name_in_module()
@@ -515,16 +518,19 @@ def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
         node.default_rst = obj.default_rst
     # 存在复位，需要额外添加复位分支
     if node.default_rst is None:
-        raise ValueError(
+        ERROR(
+            0,
             "Error, Cannot find reset for "
-            f"Register: {node.get_full_name_in_module()}"
+            f"Register: {node.get_full_name_in_module()}",
         )
     if not node.is_container():
         width = node.width
         if width < node.reset_value.min_width:
-            raise ValueError(
-                f"The minimal width required by reset value of \
-[{node.get_full_name_in_module()}] is larger than cell width!"
+            ERROR(
+                0,
+                "The minimal width required by reset value of"
+                f"[{node.get_full_name_in_module()}]"
+                "is larger than cell width!",
             )
     else:
         node.reset_value = node.gen_virtual_container(None)
@@ -808,8 +814,11 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
             else:
                 ERROR(
                     20,
-                    f"cannot assign value to the register\
-[{container.get_full_name_in_module()}] who already have default branch",
+                    (
+                        "cannot assign value to the register "
+                        f"[{container.get_full_name_in_module()}] "
+                        "who already have default branch"
+                    ),
                 )
         branch_expression.extend(
             group_condition_branch_gen(
@@ -937,7 +946,7 @@ def memory_expression_gen(obj: Obj, node: MemoryNode):
             )
             branch_idx += 1
         else:
-            raise TypeError("Get a wrong Branch node")
+            raise PyChipTypeError("The element branch list must be int or str")
     branch_expression.append("\n")
     return branch_expression
 

@@ -23,3 +23,11 @@ class PyChipTypeError(PyChipError):
     """
 
     pass
+
+
+class PyChipAttributeError(PyChipError):
+    """
+    成员属性错误
+    """
+
+    pass

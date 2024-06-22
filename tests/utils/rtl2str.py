@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import List, get_args
 
-from pychip.generator.verilog_gen import VlogGenerator
+from pychip.generator.verilog_gen import VerilogGenerator
 from pychip.comm.open_io import file_header
 
 SIZE_1KB= 1024
@@ -26,9 +26,9 @@ def rtl2str(filepath:str) -> str:
             )
 
     # check the suffix
-    if path.suffix[1:] not in get_args(VlogGenerator):
+    if path.suffix[1:] not in get_args(VerilogGenerator):
         return (f"Error! The suffix of {str(path)} is not "
-                f"consistent with Generator{get_args(VlogGenerator)}")
+                f"consistent with Generator{get_args(VerilogGenerator)}")
     else:
         content: List[str] = []
         with path.open() as f:
