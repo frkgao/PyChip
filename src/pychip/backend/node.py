@@ -1040,34 +1040,30 @@ class OperatorNode(BaseNode):
         op_info[1] max(start,end)
         op_info[2] min(start,end)
         """
-        if len(self.assign_list) == 1:
-            return self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
-        else:
-            ADD_ERROR(2, "[n]", self, obj)
-            return ""
+        if self.assign_list is None:
+            raise PyChipTypeError(
+                "Cannot find the operand of the slice operation"
+            )
+        return self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
 
     def slice_step_gen(self, obj):
-        if len(self.assign_list) == 1:
-            tmp_list = ["{"]
-
-            cell_name = self.assign_list[0].get_name_in_module(obj)
-
-            range_list = self.op_info[0]
-            range_list.reverse()
-            for i in range_list:
-                tmp_list.append(f"\n                {cell_name}[{i}]")
-                tmp_list.append(",")
-
-            if len(range_list) == 0:
-                ERROR(0, f"{obj.file_path}: Slice list should not be empty")
-                tmp_list.append("}")
-            else:
-                tmp_list[-1] = "}"
-
-            return "".join(tmp_list)
+        if self.assign_list is None:
+            raise PyChipTypeError(
+                "Cannot find the operand of the slice operation"
+            )
+        tmp_list = ["{"]
+        cell_name = self.assign_list[0].get_name_in_module(obj)
+        range_list = self.op_info[0]
+        range_list.reverse()
+        for i in range_list:
+            tmp_list.append(f"\n                {cell_name}[{i}]")
+            tmp_list.append(",")
+        if len(range_list) == 0:
+            ERROR(0, f"{obj.file_path}: Slice list should not be empty")
+            tmp_list.append("}")
         else:
-            ADD_ERROR(2, "[n:m:step]", self, obj)
-            return ""
+            tmp_list[-1] = "}"
+        return "".join(tmp_list)
 
     def bus_mux_gen(self, obj):
         start_expr = self.assign_list[1].get_name_in_module(obj)

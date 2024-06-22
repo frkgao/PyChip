@@ -3,53 +3,44 @@ title = "PyChip log configuration"
 version = 0.1
 
 # 基本格式
-#[xxx.no]
-# name:
+#[xxx]
+# no: int
+# name: str
 # logic = '''
 #    if(xxx) :
 #       a = xxx
 #    else :
 #       a = xxx
 #'''
-# inter_var = ["a"]
-# msg: 利用{}作为占位符,表示参数
-#    例如：
-#    {obj.file_path}: cannot find any driver cell for {node.get_name_in_module(obg)} --
-#    parser 会自动分析是否存在占位符
-#    如果匹配到了inter_var,就使用inter_var,否则自动生成参数
 # description: "注释",用于生成文档
 # location = [file.class.function]
 
-[Error.0]
+[[error]]
+no = 0
 name = ""
 logic = ""
-inter_var = []
-msg = "{msg}"
 description = "默认log, 用于测试"
 location = []
 
-[Warning.0]
+[[warning]]
+no = 0
 name = ""
 logic = ""
-inter_var = []
-msg = "{msg}"
-description = "默认log, 用于测试"
-location = []
-
-
-[Info.0]
-name = ""
-logic = ""
-inter_var = []
-msg = "{msg}"
 description = "默认log, 用于测试"
 location = []
 
 
-[Debug.0]
+[[info]]
+no = 0
 name = ""
 logic = ""
-inter_var = []
-msg = "{msg}"
+description = "默认log, 用于测试"
+location = []
+
+
+[[debug]]
+no = 0
+name = ""
+logic = ""
 description = "默认log, 用于测试"
 location = []

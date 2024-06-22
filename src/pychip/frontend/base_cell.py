@@ -267,6 +267,18 @@ class Cell(BaseCell):
         """
         return right_op_wrapper(self, other, "-")
 
+    def __op_bit_sel(self, bit_sel: int):
+        """
+        位选择,输出单比特结果
+        cell[n], n >= 0
+        """
+        range_str = f"[{bit_sel}]"
+
+        tmp_op_cell = Cell(OperatorNode("slice"))
+        tmp_op_cell.__node__.op_info = (range_str, bit_sel, bit_sel)
+        tmp_op_cell.__node__.assign_list = (self.__node__,)
+        return tmp_op_cell
+
     def __op_get_no_step(self, start: int, stop: int):
         """
         连续切片, 只需要生成OP临时变量
@@ -301,18 +313,6 @@ class Cell(BaseCell):
         sel_pos = "+" if width > 0 else "-"
         tmp_op_cell.__node__.op_info = (sel_pos, abs(width), abs(width))
         tmp_op_cell.__node__.assign_list = (self.__node__, start.__node__)
-        return tmp_op_cell
-
-    def __op_bit_sel(self, bit_sel: int):
-        """
-        位选择,输出单比特结果
-        cell[n], n >= 0
-        """
-        range_str = f"[{bit_sel}]"
-
-        tmp_op_cell = Cell(OperatorNode("slice"))
-        tmp_op_cell.__node__.op_info = (range_str, bit_sel, bit_sel)
-        tmp_op_cell.__node__.assign_list = (self.__node__,)
         return tmp_op_cell
 
     def __op_bit_mux(self, sel):
