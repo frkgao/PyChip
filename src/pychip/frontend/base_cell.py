@@ -3,23 +3,26 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from pychip.backend.base_node import BaseNode
-from pychip.backend.node import NumNode, OperatorNode
+from typing import Generic, TypeVar, Union
+
+from pychip.backend.node import NumNode, OperatorNode, WireNode
 from pychip.comm.comm import get_min_width, verilog_range
 from pychip.comm.log import ADD_ERROR
 
+_T_Nodes = TypeVar("_T_Nodes", WireNode, OperatorNode)
 
-class BaseCell:
+
+class BaseCell(Generic[_T_Nodes]):
     __slots__ = ("_BaseCell__node", "__node")
 
-    def __init__(self, node: BaseNode):
+    def __init__(self, node: _T_Nodes):
         """
         Cell 基类
         """
-        self.__node: BaseNode = node
+        self.__node = node
 
     @property
-    def __node__(self):
+    def __node__(self) -> _T_Nodes:
         """
         获取Cell中的Node
         """
@@ -74,25 +77,6 @@ class BaseCell:
 
     def __setitem__(self, key, value):
         raise TypeError("Error:Cannot setitem of a BaseCell")
-
-    def __branch__(self, other):
-        if self.__node__.branch_driver is None:
-            self.__node__.branch_driver = other.__tree_node__
-        else:
-            # 已经存在branch,需要判断是否有Else,并在分支后追加
-            if not self.__node__.branch_driver.have_default_branch:
-                # 不会创造新的driver
-                self.__node__.branch_driver.add_new_branch(
-                    other.__tree_node__.first_child
-                )
-                self.__node__.branch_driver.leaf_node_list.extend(
-                    other.__tree_node__.first_child.leaf_node_list
-                )
-            else:
-                # Error_010,branch有else语句,无法追加新的branch
-                raise ValueError(
-                    "Error_010: Cannot append new branch to an Else branch"
-                )
 
     def __len__(self):
         return 0
@@ -156,7 +140,7 @@ class Cell(BaseCell):
     器件类,数字和硬件器件的基类
     """
 
-    def __init__(self, node):
+    def __init__(self, node: Union[WireNode, OperatorNode]):
         super().__init__(node)
 
     def andR(self):

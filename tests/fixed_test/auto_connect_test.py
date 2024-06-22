@@ -2,7 +2,7 @@
 from copy import deepcopy
 import pytest
 from pychip import *
-from ..utils.test_top_cmp import top_cmp, top_cmp_fixt,get_top
+from utils.test_top_cmp import top_cmp, top_cmp_fixt,get_top
 
 """
     测试自动连线功能

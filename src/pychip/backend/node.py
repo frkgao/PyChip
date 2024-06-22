@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from collections.abc import Iterable
 from copy import deepcopy
-from typing import Optional
+from typing import Literal, Optional, Union
 
 from pychip.backend.base_node import BaseNode, IOType, NodeType
 from pychip.backend.branch_node import BranchRoot
@@ -15,7 +15,6 @@ from pychip.comm.comm import (
     USER_TEMP_MOD_NAME,
     clog2,
     negative_singed_formatter,
-    remove_brackets,
     singleton,
 )
 from pychip.comm.exception import PyChipTypeError
@@ -44,7 +43,7 @@ class WireNode(BaseNode):
         # attributes
         self.branch_driver: Optional[BranchRoot] = None  # 可能存在分支driver
         self.io_type: IOType = IOType.Null  # 默认不是IO
-        self.cell_name: Optional[str] = None  # 用户指定或者通过遍历得到
+        self.cell_name: str = ""  # 用户指定或者通过遍历得到
         self.parent_container: Optional[ContainerNode] = (
             None  # Cell有可能在Container中
         )
@@ -95,11 +94,14 @@ class WireNode(BaseNode):
     def is_io(self) -> bool:
         return self.is_input() or self.is_output() or self.is_inout()
 
-    # 层次相关
+    @property
+    def cell_name_empty(self) -> bool:
+        return self.cell_name == ""
+
     @property
     def is_tmp_cell(self) -> bool:
         if self.parent_container is None:
-            return self.cell_name is None
+            return self.cell_name_empty
         else:
             return self.parent_container.is_tmp_cell
 
@@ -223,6 +225,7 @@ class WireNode(BaseNode):
         return (
             self.is_wire()
             and self.auto
+            and (self.assign_list is not None)
             and (driver := self.assign_list[0]).is_output()
             and driver.get_parent_module() is not self.get_parent_module()
             and len(driver.loaders) == 1
@@ -369,7 +372,9 @@ class WireNode(BaseNode):
         self.as_independent_cell()
 
     def assign_branch_proc(
-        self, leaf_list: list[BaseNode], branch_tree: BranchRoot = None
+        self,
+        leaf_list: list[BaseNode],
+        branch_tree: Optional[BranchRoot] = None,
     ):
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
@@ -476,8 +481,8 @@ class ContainerNode(RegNode):
     def __init__(self) -> None:
         super().__init__()
         self.node_type = NodeType.container
-        self._node_list: list[WireNode | ContainerNode] = []
-        self.__flatten_list: list[WireNode] = None
+        self._node_list: list[Union[WireNode, ContainerNode]] = []
+        self.__flatten_list: Optional[list[WireNode]] = None
 
     def node_list_clear(self):
         if self.__flatten_list is None:
@@ -514,7 +519,7 @@ class ContainerNode(RegNode):
             if member.io_type == io_type:
                 io_list.append(member)
             elif (
-                member.is_container()
+                isinstance(member, ContainerNode)
                 and member.is_interface()
                 and member.io_type == IOType.Null
             ):
@@ -544,11 +549,11 @@ class ContainerNode(RegNode):
     def get_independent_nodes(self) -> list["WireNode | ContainerNode"]:
         """返回每个独立节点"""
         independent_list = []
-        stack: list[WireNode | ContainerNode] = self._node_list.copy()
+        stack: list[Union[WireNode, ContainerNode]] = self._node_list.copy()
         stack.reverse()
         while len(stack) != 0:
             stack_top = stack.pop()
-            if stack_top.is_container():
+            if isinstance(stack_top, ContainerNode):
                 if not stack_top.independent_flag:
                     reverse_nodes = stack_top._node_list.copy()
                     reverse_nodes.reverse()
@@ -565,12 +570,12 @@ class ContainerNode(RegNode):
     def get_dependent_nodes(self) -> list[WireNode]:
         """返回每个依赖节点, 并设置该节点的idx"""
         dependent_list = []
-        stack: list[WireNode | ContainerNode] = self._node_list.copy()
+        stack: list[Union[WireNode, ContainerNode]] = self._node_list.copy()
         stack.reverse()
         member_idx = 0
         while len(stack) != 0:
             stack_top = stack.pop()
-            if stack_top.is_container():
+            if isinstance(stack_top, ContainerNode):
                 if not stack_top.independent_flag:
                     reverse_nodes = stack_top._node_list.copy()
                     reverse_nodes.reverse()
@@ -618,7 +623,7 @@ class ContainerNode(RegNode):
         for member in self._node_list:
             new_member = (
                 WireNode()
-                if not member.is_container()
+                if not isinstance(member, ContainerNode)
                 else member.convert_to_wire()
             )
             new_member.cell_init_completed = True
@@ -784,6 +789,7 @@ class InterfaceNode(ContainerNode):
         self.pair: Optional[InterfaceNode] = None
         self.interface_name = None
         self.sub_id = 0
+        self._node_list: list[InterfaceNode] = []
 
     def get_interface_key(self) -> IntfNodeKey:
         return (self.interface_id, self.sub_id)
@@ -1186,7 +1192,7 @@ class NumNode(BaseNode):
             'd' : Decimal
             'h' : Hex
         """
-        self.base: str = "d"  # 默认十进制
+        self.base: Literal["b", "h", "d"] = "d"  # 默认十进制
 
     def have_same_parent_module(self, other_module) -> bool:
         """
@@ -1237,9 +1243,9 @@ class NumNode(BaseNode):
 class ResetZero(NumNode):
     def __init__(self) -> None:
         super().__init__()
-        self.base = ""
+        self.base: str = ""
         self._width = 1
-        self.value = "0"
+        self.value: str = "0"
 
     def get_full_name_in_module(self) -> str:
         return "'0"
@@ -1257,9 +1263,9 @@ ZeroNode = deepcopy(ResetZero())
 class _UnknownNode(NumNode):
     def __init__(self) -> None:
         super().__init__()
-        self.base = ""
+        self.base: str = ""
         self._width = 1
-        self.value = "x"
+        self.value: str = "x"
 
     def get_full_name_in_module(self) -> str:
         return "'x"
@@ -1313,46 +1319,48 @@ def vector_equal_check(v1: ContainerNode, v2: ContainerNode) -> bool:
     return True
 
 
-class MemoryNode(WireNode):
-    def __init__(self) -> None:
-        super().__init__()
-        self.node_type = NodeType.memory
-        self.mem_depth = 0
-        self.mem_width = 0
-        self.wr_addr = None
-        self.default_clk = None
-        self.clk_posedge = True
-        # memory要单独生成
-        self.as_independent_cell()
+# class MemoryNode(WireNode):
+#     def __init__(self) -> None:
+#         pass
 
-    @property
-    def width(self) -> int:
-        return 0
+#     super().__init__()
+#     self.node_type = NodeType.memory
+#     self.mem_depth = 0
+#     self.mem_width = 0
+#     self.wr_addr = None
+#     self.default_clk = None
+#     self.clk_posedge = True
+#     # memory要单独生成
+#     self.as_independent_cell()
 
-    def set_input(self):
-        raise TypeError("Cannot set memory as io port")
+# @property
+# def width(self) -> int:
+#     return 0
 
-    def set_output(self):
-        raise TypeError("Cannot set memory as io port")
+# def set_input(self):
+#     raise TypeError("Cannot set memory as io port")
 
-    def set_inout(self):
-        raise TypeError("Cannot set memory as io port")
+# def set_output(self):
+#     raise TypeError("Cannot set memory as io port")
 
-    def get_type_in_verilog(self) -> str:
-        return "reg "
+# def set_inout(self):
+#     raise TypeError("Cannot set memory as io port")
 
-    @property
-    def reset_flag(self):
-        return False
+# def get_type_in_verilog(self) -> str:
+#     return "reg "
 
-    @property
-    def signal_declare(self):
-        cell_name = self.get_full_name_in_module()
-        width_str = f"[{self.mem_width - 1}:0]" if self.mem_width > 1 else ""
-        return f"logic {width_str:<15}{cell_name} [{self.mem_depth}];\n"
+# @property
+# def reset_flag(self):
+#     return False
 
-    def mem_addr_name(self, obj) -> str:
-        return (
-            f"{self.get_full_name_in_module()}"
-            f"[{remove_brackets(self.wr_addr.get_name_in_module(obj))}]"
-        )
+# @property
+# def signal_declare(self):
+#     cell_name = self.get_full_name_in_module()
+#     width_str = f"[{self.mem_width - 1}:0]" if self.mem_width > 1 else ""
+#     return f"logic {width_str:<15}{cell_name} [{self.mem_depth}];\n"
+
+# def mem_addr_name(self, obj) -> str:
+#     return (
+#         f"{self.get_full_name_in_module()}"
+#         f"[{remove_brackets(self.wr_addr.get_name_in_module(obj))}]"
+#     )

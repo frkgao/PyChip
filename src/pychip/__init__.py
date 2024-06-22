@@ -22,7 +22,6 @@ from .frontend.case import Case, Is
 from .frontend.cell import UNKNOWN, ZERO, Reg, RegInit, Wire
 from .frontend.interface import Interface
 from .frontend.io_cell import InOut, Input, Output, logic
-from .frontend.memory import ram
 from .frontend.syntax import (
     AND,
     NOT,
@@ -77,7 +76,6 @@ __all__ = (
     "PYCHIP_WARNING",
     "PYCHIP_INFO",
     "PYCHIP_DEBUG",
-    "ram",
     "repeat",
     "signed",
     "unsigned",

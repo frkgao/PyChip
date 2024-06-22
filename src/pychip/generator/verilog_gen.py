@@ -9,7 +9,7 @@ from typing import Callable, Literal, Optional, Union
 from pychip.backend.base_node import BaseNode, BranchTree
 from pychip.backend.node import (
     ContainerNode,
-    MemoryNode,
+    # MemoryNode,
     OperatorNode,
     RegNode,
     RstEdge,
@@ -101,7 +101,7 @@ def obj_vlog_proc(
             obj_vlog_proc(sub_module, file_list, bb_file_list, rtl_type)
 
         if print_en:
-            rtl_dir, rtl_name = get_file_info(obj.file_path)
+            rtl_dir, _ = get_file_info(obj.file_path)
             rtl_file_name = f"{obj.module_name}.{rtl_type}"
             rtl_full_path = str(rtl_dir.joinpath(rtl_file_name))
             if obj.module_no == 0:
@@ -307,8 +307,8 @@ def internal_signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
         return unpack_container_signal(
             internal_signal_declare, node.node_list, obj
         )
-    if node.is_memory():
-        return memory_declare(obj, node)
+    # if node.is_memory():
+    #     return memory_declare(obj, node)
 
     return signal_declare(obj, node)
 
@@ -328,14 +328,14 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode):
     return signal_declare(obj, node)
 
 
-def memory_declare(obj: Obj, node: MemoryNode):
-    """定义本模块中的memory信号, 只能是内部信号"""
-    mem_name = obj.check_repetitive_name(node)
-    width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
-    return (
-        f"{get_node_type(node)} {width_str:<15}{mem_name} "
-        f"[{node.mem_depth}]; // memory\n",
-    )
+# def memory_declare(obj: Obj, node: MemoryNode):
+# """定义本模块中的memory信号, 只能是内部信号"""
+# mem_name = obj.check_repetitive_name(node)
+# width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
+# return (
+#     f"{get_node_type(node)} {width_str:<15}{mem_name} "
+#     f"[{node.mem_depth}]; // memory\n",
+# )
 
 
 def submodule_io_inst(obj: Obj, node: WireNode) -> Iterable[str]:
@@ -903,52 +903,52 @@ def reg_init_group_gen(
     return branch_expression
 
 
-def memory_expression_gen(obj: Obj, node: MemoryNode):
-    if node.wr_addr is None:
-        WARNING(
-            7,
-            (
-                f"Memory[{node.get_name_in_module(obj)}] in "
-                f"'{obj.get_module_name()}' don't have driver"
-            ),
-        )
-        return ()
+# def memory_expression_gen(obj: Obj, node: MemoryNode):
+# if node.wr_addr is None:
+#     WARNING(
+#         7,
+#         (
+#             f"Memory[{node.get_name_in_module(obj)}] in "
+#             f"'{obj.get_module_name()}' don't have driver"
+#         ),
+#     )
+# return ()
 
-    branch_expression = []
-    node.branch_driver.branch_name = (
-        f"{always_ff_str} @{get_active_list(obj,node)}"
-    )
-    # branch_expression.extend(
-    #     condition_branch_gen(obj,node,node.branch_driver," <= ",1)
-    # )
-    branch_idx = 0
-    branch_list = node.branch_driver.get_right_expression(
-        obj, node, 0, non_block_assign
-    )
-    for expression in branch_list:
-        if isinstance(expression, str):
-            branch_expression.append(expression)
-        elif isinstance(expression, int):
-            if (
-                driver_node := node.branch_driver.leaf_node_list[branch_idx]
-            ) is None:
-                right_val = ";"
-            else:
-                if driver_node.is_singleton():
-                    right_val = f"{node.width}'b{driver_node.value}"
-                else:
-                    right_val = remove_brackets(
-                        driver_node.get_name_in_module(obj)
-                    )
-            branch_expression.append(
-                f"{' ' * PRINT_TAG_NUM * expression}"
-                f"{node.mem_addr_name(obj)} <= {right_val};\n"
-            )
-            branch_idx += 1
-        else:
-            raise PyChipTypeError("The element branch list must be int or str")
-    branch_expression.append("\n")
-    return branch_expression
+# branch_expression = []
+# node.branch_driver.branch_name = (
+#     f"{always_ff_str} @{get_active_list(obj,node)}"
+# )
+# # branch_expression.extend(
+# #     condition_branch_gen(obj,node,node.branch_driver," <= ",1)
+# # )
+# branch_idx = 0
+# branch_list = node.branch_driver.get_right_expression(
+#     obj, node, 0, non_block_assign
+# )
+# for expression in branch_list:
+#     if isinstance(expression, str):
+#         branch_expression.append(expression)
+#     elif isinstance(expression, int):
+#         if (
+#             driver_node := node.branch_driver.leaf_node_list[branch_idx]
+#         ) is None:
+#             right_val = ";"
+#         else:
+#             if driver_node.is_singleton():
+#                 right_val = f"{node.width}'b{driver_node.value}"
+#             else:
+#                 right_val = remove_brackets(
+#                     driver_node.get_name_in_module(obj)
+#                 )
+#         branch_expression.append(
+#             f"{' ' * PRINT_TAG_NUM * expression}"
+#             f"{node.mem_addr_name(obj)} <= {right_val};\n"
+#         )
+#         branch_idx += 1
+#     else:
+#         raise PyChipTypeError("The element branch list must be int or str")
+# branch_expression.append("\n")
+# return branch_expression
 
 
 NODE_PROC_TABLE = (
@@ -956,7 +956,7 @@ NODE_PROC_TABLE = (
     reg_expression_gen,
     container_expression_gen,
     None,
-    memory_expression_gen,
+    None,
     None,
 )
 

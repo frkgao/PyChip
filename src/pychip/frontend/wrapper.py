@@ -53,7 +53,7 @@ class Wrapper(RawModule):
                             "Direction mismatch between guard interface "
                             "and interface in submodule"
                         )
-                    if top_node.cell_name is not None:
+                    if not top_node.cell_name_empty:
                         # 如果guard被初始化,则进行连接
                         top_node.set_auto()
                         top_node.origin = node.get_origin()

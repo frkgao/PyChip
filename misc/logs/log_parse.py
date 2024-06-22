@@ -35,7 +35,7 @@ class LogConfig(TypedDict):
 
 def config_parse(file: str) -> LogConfig:
     with open(file, mode="rb") as f:
-        config: LogConfig = tomli.load(f)
+        config: LogConfig = tomli.load(f)  # type: ignore
 
     return config
 

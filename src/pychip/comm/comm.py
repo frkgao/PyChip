@@ -126,7 +126,7 @@ def get_current_path(file_name) -> Path:
     return Path(file_name).resolve()
 
 
-def get_file_info(file_path) -> tuple[Path, Path]:
+def get_file_info(file_path) -> tuple[Path, str]:
     """
     get the information of the file
     file_path (str): the path of the file
@@ -169,17 +169,17 @@ def file_list_parse(file_path: Path, formats: tuple["str"]) -> FileList:
     return file_list
 
 
-def verilog_range(start: int, stop: int, step: int) -> list:
+def verilog_range(start: int, stop: int, step: int) -> list[int]:
     """
     [4:1:2] -> [4,2] -> [2,4]
     [0:4:2] -> [0,2,4] -> [4,2,0]
     """
 
     tmp_start = start
-    tmp_list = []
+    tmp_list: list[int] = []
     while tmp_start >= stop:
         tmp_list.append(tmp_start)
-        tmp_start += step
+        tmp_start -= step
 
     if len(tmp_list) > 0:
         tmp_list.reverse()
@@ -191,7 +191,8 @@ def verilog_range(start: int, stop: int, step: int) -> list:
 
     if len(tmp_list) > 0:
         tmp_list.reverse()
-        return tmp_list
+
+    return tmp_list
 
 
 def verilog_pos_sel(key: slice) -> list:
