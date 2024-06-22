@@ -79,7 +79,7 @@ class BaseCell:
         if self.__node__.branch_driver is None:
             self.__node__.branch_driver = other.__tree_node__
         else:
-            # 已经存在branch，需要判断是否有Else，并在分支后追加
+            # 已经存在branch,需要判断是否有Else,并在分支后追加
             if not self.__node__.branch_driver.have_default_branch:
                 # 不会创造新的driver
                 self.__node__.branch_driver.add_new_branch(
@@ -89,7 +89,7 @@ class BaseCell:
                     other.__tree_node__.first_child.leaf_node_list
                 )
             else:
-                # Error_010，branch有else语句，无法追加新的branch
+                # Error_010,branch有else语句,无法追加新的branch
                 raise ValueError(
                     "Error_010: Cannot append new branch to an Else branch"
                 )
@@ -153,7 +153,7 @@ def reduce_op(cell, op_str):
 
 class Cell(BaseCell):
     """
-    器件类，数字和硬件器件的基类
+    器件类,数字和硬件器件的基类
     """
 
     def __init__(self, node):
@@ -248,21 +248,21 @@ class Cell(BaseCell):
     # right operator
     def __rmul__(self, other):
         """
-        常数乘法，只能在切片中使用，如：
+        the multiplication between cell and number:
         cell_c @= cell_a[n * cell_b]
         """
         return right_op_wrapper(self, other, "*")
 
     def __radd__(self, other):
         """
-        常数加法，只能在切片中使用，如：
+        the add operation between cell and number:
         cell_c @= cell_a[n + cell_b]
         """
         return right_op_wrapper(self, other, "+")
 
     def __rsub__(self, other):
         """
-        常数加法，只能在切片中使用，如：
+        the sub operation between cell and number:
         cell_c @= cell_a[n + cell_b]
         """
         return right_op_wrapper(self, other, "-")
@@ -283,7 +283,7 @@ class Cell(BaseCell):
 
     def __op_get_step(self, sel_list: list[int]):
         """
-        带有step的切片操作，生成新的cell
+        带有step的切片操作,生成新的cell
         """
 
         tmp_op_cell = Cell(OperatorNode("slice_step"))
@@ -305,7 +305,7 @@ class Cell(BaseCell):
 
     def __op_bit_sel(self, bit_sel: int):
         """
-        位选择，输出单比特结果
+        位选择,输出单比特结果
         cell[n], n >= 0
         """
         range_str = f"[{bit_sel}]"

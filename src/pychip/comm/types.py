@@ -25,7 +25,7 @@ class Hierarchy:
             return f"{self.name} ({self.module})"
         else:
             sub_obj_str = "\n".join(
-                [f"    {str(sub_obj)}" for sub_obj in self.sub_obj_list]
+                [f"    {sub_obj!s}" for sub_obj in self.sub_obj_list]
             )
             return f"{self.name} ({self.module}):\n{sub_obj_str}"
 

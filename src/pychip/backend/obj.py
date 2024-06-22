@@ -48,8 +48,8 @@ class Obj:
         default_rst=None,
     ):
         """
-        输入：
-            module_name : 模块名称，表示模块的类型
+        输入:
+            module_name: 模块名称,表示模块的类型
         """
         self.obj_name: str = ""
         self.module_name = module_name  # 模块类型
@@ -194,7 +194,7 @@ class Obj:
 
     def _scan_all_tmp_cell(self):
         """
-        扫描本模块中所有临时变量，并将其加入obj中
+        扫描本模块中所有临时变量,并将其加入obj中
         不扫描input
         """
         for node in self.output_list:

@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from collections.abc import Iterable
 from types import MethodType
-from typing import Literal, Union, final
+from typing import Literal, Optional, Union, final
 
 from pychip.backend.node import (
     NumNode,
@@ -43,7 +43,7 @@ class RealCell(Cell):
                 other_tree.leaf_node_list, other_tree
             )
         elif isinstance(other, Cell):
-            # 如果已存在直接赋值，则会覆盖之前的赋值
+            # 如果已存在直接赋值,则会覆盖之前的赋值
             self.__node__.assign_proc(other.__node__)
         else:
             ADD_ERROR(7, self.__node__, other)
@@ -177,7 +177,7 @@ class RealCell(Cell):
 
 @final
 class Wire(RealCell):
-    def __init__(self, width: int = None):
+    def __init__(self, width: Optional[int] = None):
         """Get a wire cell, the logic attached on it will be combinational
 
         Args:
@@ -221,7 +221,7 @@ class Reg(RealCell):
     The Class of Registers without Asynchronous Reset
     """
 
-    def __init__(self, width: int = None):
+    def __init__(self, width: Optional[int] = None):
         """Get a register without the Asynchronous Reset pin
 
         Args:
@@ -253,7 +253,7 @@ class RegInit(RealCell):
     The Class of Registers with Asynchronous Reset
     """
 
-    def __init__(self, width: int = None, init: "Num" = None):
+    def __init__(self, width: Optional[int] = None, init: "Num" = None):
         """Get a register with the Asynchronous Reset pin
 
         Args:
@@ -290,7 +290,7 @@ class RegInit(RealCell):
         self.set_clock_edge = MethodType(set_clock_edge, self)
         self.__node__._width = width_type_check(width, self)
         if init is None:
-            # take的概率大很多，因此将其放到前面
+            # take的概率大很多,因此将其放到前面
             self.__node__.set_reset_value(_ResetZeroNode)
         else:
             self.__node__.set_reset_value(init.__node__)
@@ -339,8 +339,8 @@ class Num(Cell):
     def __init__(
         self,
         value: int,
-        width: int = None,
-        signed: bool = None,
+        width: Optional[int] = None,
+        signed: Optional[bool] = None,
         base: str = "d",
     ):
         super().__init__(NumNode())

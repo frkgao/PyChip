@@ -96,7 +96,7 @@ def obj_vlog_proc(
     if obj.rtl_gen_enable:
         print_en, obj.module_no = obj.get_module_no()
 
-        # 必须等子模块都获取完module_no后，父模块才能开始rtl_gen
+        # 必须等子模块都获取完module_no后,父模块才能开始rtl_gen
         for sub_module in obj.son_obj_list:
             obj_vlog_proc(sub_module, file_list, bb_file_list, rtl_type)
 
@@ -109,7 +109,7 @@ def obj_vlog_proc(
             file_mode = "w" if obj.module_no == 0 else "a"
             verilog_gen(obj, rtl_full_path, file_mode)
     else:
-        # 黑盒不生产RTL代码，但是需要将模块加入bb_file_list
+        # 黑盒不生产RTL代码,但是需要将模块加入bb_file_list
         if len(obj.module_no_list) == 0:
             bb_file_list.append(obj.file_path)
             obj.module_no_list.append(obj.args_no)
@@ -160,7 +160,7 @@ def input_expression_gen(parent_obj: Obj, node_list: list[WireNode]):
     tmp_list = []
     for node in node_list:
         if node.concise_input_declare(parent_obj):
-            # 如果发现driver里只有直接赋值，且赋值的对象是一个普通的cell
+            # 如果发现driver里只有直接赋值,且赋值的对象是一个普通的cell
             # 则不需要额外打印assign语句
             continue
         tmp_list.extend(node_expression_gen(parent_obj, node))
@@ -231,7 +231,7 @@ def sub_module_gen(module: Obj, parent_module: Obj) -> list:
 
     sub_module_list = [module_name, " "]
 
-    # 生成参数列表，用于Black Box
+    # 生成参数列表,用于Black Box
     if module.parameter_list is not None:
         # 存在参数列表
         sub_module_list.append("#(\n")
@@ -320,7 +320,7 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode):
             io_declare_in_upper_module, node.node_list, obj
         )
 
-    # 对于子模块的io来说，如果可以确认其driver和loader为单一cell
+    # 对于子模块的io来说,如果可以确认其driver和loader为单一cell
     # 则可以不在上层声明该信号
     if node.concise_input_declare(obj) or node.concise_output_declare(obj):
         return ""
@@ -478,7 +478,7 @@ def get_active_list(obj: Obj, node: WireNode) -> str:
     """
     # 生成时钟信息
     if node.default_clk is None:
-        # 如果用户没有指定时钟，则使用模块默认的clk
+        # 如果用户没有指定时钟,则使用模块默认的clk
         node.default_clk = obj.default_clk
     # 再次检查
     if node.default_clk is not None:
@@ -514,9 +514,9 @@ def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
     为寄存器单元设置时钟和复位并且生成复位分支
     """
     if node.default_rst is None:
-        # 如果用户没有指定复位，则使用模块默认的rst
+        # 如果用户没有指定复位,则使用模块默认的rst
         node.default_rst = obj.default_rst
-    # 存在复位，需要额外添加复位分支
+    # 存在复位,需要额外添加复位分支
     if node.default_rst is None:
         ERROR(
             0,
@@ -610,9 +610,9 @@ def reg_expression_gen(obj: Obj, node: RegNode):
         return no_driver_proc(obj, node)
 
     if node.assign_list is not None and node.branch_driver is not None:
-        # 存在直接赋值和分支，需要将直接赋值作为分支的默认值
+        # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
         if not node.branch_driver.have_default_branch:
-            # 原Branch不存在Else分支，则可以追加
+            # 原Branch不存在Else分支,则可以追加
             node.branch_driver.add_default_branch(node.assign_list[0])
             node.branch_driver.leaf_node_list.append(node.assign_list[0])
         else:
@@ -628,8 +628,8 @@ def reg_expression_gen(obj: Obj, node: RegNode):
     if node.reset_flag:
         rst_branch = get_reset_branch(obj, node)
         if node.branch_driver is None:
-            # 没有分支但有复位的寄存器，需要生成新的branch
-            # 此时一定有赋值表达式，将该值作为else分支表达式
+            # 没有分支但有复位的寄存器,需要生成新的branch
+            # 此时一定有赋值表达式,将该值作为else分支表达式
             node.branch_driver = BranchTree()
             node.branch_driver.add_child(rst_branch)
             node.branch_driver.leaf_node_list.insert(0, node.reset_value)
@@ -695,7 +695,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
     for sub_node in node.get_dependent_nodes:
         if sub_node.is_reg():
             # 如果是Reg节点
-            # node节点的时钟和复位与本模块不同，也要独立生成rtl
+            # node节点的时钟和复位与本模块不同,也要独立生成rtl
             if sub_node.have_same_reg_param(node):
                 if sub_node.reset_flag:
                     # 异步复位寄存器
@@ -722,7 +722,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
             ),
         )
 
-    # 如果存在单独复制的成员，则所有成员必须全部单独复制
+    # 如果存在单独复制的成员,则所有成员必须全部单独复制
     if len(wire_list) > 0:
         expression_list.extend(wire_group_gen(obj, node, wire_list))
     if len(reg_list) > 0:
@@ -841,8 +841,8 @@ def reg_init_group_gen(
         node.width_check_start(obj)
     rst_branch = get_reset_branch(obj, container)
     if container.branch_driver is None:
-        # 没有分支但有复位的寄存器，需要生成新的branch
-        # 此时一定有赋值表达式，将该值作为else分支表达式
+        # 没有分支但有复位的寄存器,需要生成新的branch
+        # 此时一定有赋值表达式,将该值作为else分支表达式
         if container.assign_list is None:
             vir_container = container.gen_virtual_container(None)
             container.assign_list = (vir_container,)
@@ -872,9 +872,9 @@ def reg_init_group_gen(
     else:
         # 存在分支
         if container.assign_list is not None:
-            # 存在直接赋值和分支，需要将直接赋值作为分支的默认值
+            # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
             if not container.branch_driver.have_default_branch:
-                # 原Branch不存在Else分支，则可以追加
+                # 原Branch不存在Else分支,则可以追加
                 container.branch_driver.add_default_branch(
                     container.assign_list[0]
                 )

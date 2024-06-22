@@ -34,7 +34,7 @@ class Vector(Bundle, Generic[T]):
 
         if n <= 0:
             raise ValueError("n must be a positive number")
-        if isinstance(cell, list):  # 创建临时Vector，getitem使用
+        if isinstance(cell, list):  # 创建临时Vector,getitem使用
             self.__vec__.extend(cell)
             for m_cell in cell:
                 self.__node__._node_list.append(m_cell.__node__)
@@ -77,7 +77,7 @@ class Vector(Bundle, Generic[T]):
     def __getitem__(self, c: Cell) -> Branch: ...
 
     def __getitem__(self, key):
-        # TODO, 重载索引检查的打印信息，方便调试
+        # TODO, 重载索引检查的打印信息,方便调试
         if isinstance(key, int):
             if key >= self.__len__() or key < 0:
                 raise IndexError(
@@ -147,7 +147,7 @@ class Vector(Bundle, Generic[T]):
                         if not vector_equal_check(
                             self.__vec__[0].__node__, driver_cell.__node__
                         ):
-                            # 只检查第一个元素，如果是mix_vec，则依靠后续的检查
+                            # 只检查第一个元素,如果是mix_vec,则依靠后续的检查
                             ADD_ERROR(
                                 14,
                                 self.__vec__[0].__node__,
@@ -213,7 +213,7 @@ def get_interface_node(cell):
 
 class MixedVector(Vector, Generic[T]):
     """
-    混合的向量，每个元素可以不同
+    混合的向量,每个元素可以不同
     """
 
     def __init__(self, elements: Iterable[BaseCell]):

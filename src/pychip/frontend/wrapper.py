@@ -54,7 +54,7 @@ class Wrapper(RawModule):
                             "and interface in submodule"
                         )
                     if top_node.cell_name is not None:
-                        # 如果guard被初始化，则进行连接
+                        # 如果guard被初始化,则进行连接
                         top_node.set_auto()
                         top_node.origin = node.get_origin()
                         node.connect_to_parent_interface(top_node)
@@ -80,7 +80,7 @@ class Wrapper(RawModule):
         ignore all other signals like clock and reset_n
         """
         self.__interface_pool: dict[IntfNodeKey, InterfaceNode] = {}
-        # 保存已经完成配对的接口，用于后续的检查
+        # 保存已经完成配对的接口,用于后续的检查
         connected_pairs: list[IntfNodeKey] = []
         for sub_module in self.__obj__.son_obj_list:
             for io in sub_module.io_list:
@@ -100,7 +100,7 @@ class Wrapper(RawModule):
                         # 2. 检查方向是否相反
                         pair_node.interface_connect_check(io)
 
-                        # 检查成功后，建立中间变量
+                        # 检查成功后,建立中间变量
                         internal_node = pair_node.convert_to_wire()
                         internal_node.set_auto()
                         internal_node.cell_name = "_".join(

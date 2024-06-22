@@ -5,16 +5,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pychip"
-authors=[
-    {name = "Xuchao Gao", email = "xuchao_gao@outlook.com"},
-]
+authors = [{ name = "Xuchao Gao", email = "xuchao_gao@outlook.com" }]
 description = "A Python-based Hardware Description Language"
 readme = "README.md"
-keywords=["HDL", "DSL", "ASIC", "FPGA", "SoC"]
+keywords = ["HDL", "DSL", "ASIC", "FPGA", "SoC"]
 requires-python = ">=3.9"
-license = {text = "GNU LGPL-v3.0, for details: https://www.gnu.org/licenses/lgpl-3.0.html"}
+license = { text = "GNU LGPL-v3.0, for details: https://www.gnu.org/licenses/lgpl-3.0.html" }
 dynamic = ["version"]
-classifiers=[
+classifiers = [
     "License :: OSI Approved :: GNU LGPL-v3.0",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3.9",
@@ -41,28 +39,23 @@ include = [
     "src/**/*.py",
     "src/**/**/*.py",
     "misc/*.py",
-    "misc/**/*.py"
+    "misc/**/*.py",
 ]
-exclude = [".venv","tests","docs","example"]
+exclude = [".venv", "tests", "docs", "example"]
 src = ["src"]
 line-length = 80
 
 [tool.ruff.lint]
 select = [
-    # pycodestyle
-    "E",
-    # Pyflakes
-    "F",
-    # pyupgrade
-    "UP",
-    # flake8-bugbear
-    "B",
-    # flake8-simplify
-    "SIM",
-    # isort
-    "I",
+    "E",   # pycodestyle
+    "F",   # Pyflakes
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "I",   # isort
+    "RUF", # ruff
 ]
 ignore = []
 
 [tool.setuptools.dynamic]
-version = {attr = "pychip.__version__"}
+version = { attr = "pychip.__version__" }

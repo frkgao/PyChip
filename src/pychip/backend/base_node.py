@@ -137,7 +137,7 @@ class BaseNode:
             return self._width
         else:
             if self.width_gen_done:
-                # 出现循环，复用usr_cell scan的遍历标志
+                # 出现循环,复用usr_cell scan的遍历标志
                 return 0
             self.width_gen_done = True
             self._width = self.width_gen()
@@ -163,14 +163,14 @@ class BranchTree(Tree):
 
         self.condition: Optional[BaseNode] = None
         self.expression: Optional[BaseNode] = (
-            None  # 只有在叶子节点上为表达式，其它节点上为空值
+            None  # 只有在叶子节点上为表达式,其它节点上为空值
         )
         self.branch_name: Optional[str] = None
-        self._width = None  # 表达式的位宽，由所有expression中的最大值确定
-        # self.cycle_scan_flag= False    # 位宽遍历时，可能出现循环引用
+        self._width = None  # 表达式的位宽,由所有expression中的最大值确定
+        # self.cycle_scan_flag= False    # 位宽遍历时,可能出现循环引用
         self.op_tmp_node_flag = True
         self.cell_init_completed = False
-        self.leaf_node_list = []  # 获取树底部节点的cell节点，最终做类型判断
+        self.leaf_node_list = []  # 获取树底部节点的cell节点,最终做类型判断
 
     def is_fake_node(self):
         """
@@ -230,7 +230,7 @@ class BranchTree(Tree):
         branch_str_list = [tap_str * tree_level, cond_str]
 
         if self.is_leaf():
-            # 叶子节点，打印表达式
+            # 叶子节点,打印表达式
             branch_str_list.append(tree_level + 1)
         elif self.expression is None:
             # 不是叶子节点,递归的遍历所有子节点

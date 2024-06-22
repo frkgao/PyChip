@@ -32,7 +32,7 @@ DESIGN_FILE = "design.json"
 
 def unsigned_value_width(value: int):
     """
-    计算存储一个无符号数所需要的最小位宽，最小为1
+    计算存储一个无符号数所需要的最小位宽,最小为1
     """
 
     if value == 0:
@@ -45,7 +45,7 @@ def unsigned_value_width(value: int):
 
 def signed_value_width(value: int):
     """
-    计算存储一个有符号数所需要的最小位宽，最小为2
+    计算存储一个有符号数所需要的最小位宽,最小为2
     """
 
     if value == 0:
@@ -107,8 +107,8 @@ def negative_singed_formatter(
 
 def EvalMember(self: object, member_name: str, obj_type: type):
     """
-    根据member_name判断该变量是否为存在于self中，然后判断该成员是否为obj_type类型\n
-    如果存在，则返回该成员\n
+    根据member_name判断该变量是否为存在于self中,然后判断该成员是否为obj_type类型\n
+    如果存在,则返回该成员\n
     否则返回None\n
     """
 
@@ -128,9 +128,10 @@ def get_current_path(file_name) -> Path:
 
 def get_file_info(file_path) -> tuple[Path, Path]:
     """
-    获取文件路径和名称信息\n
-    输入：文件绝对路径
-    输出：
+    get the information of the file
+    file_path (str): the path of the file
+
+    return: tuple[Path, Path]
         tuple[0]: file_path所在的目录的绝对地址
         tuple[1]: file_path对应文件的文件名, 无后缀
     """

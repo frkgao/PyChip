@@ -38,7 +38,7 @@ def branch_expression(condition, expression: Union[BaseCell, Branch]):
     2.也可能接受一个Branch实例, 其中包含嵌套条件的结果
     """
     if isinstance(expression, Branch):
-        # 嵌套的分支树，没有表达式
+        # 嵌套的分支树,没有表达式
         if expression.__tree_node__.is_fake_node():
             # 底层为包含Else/Elif的分支树
             # 直接将fake_node作为if节点

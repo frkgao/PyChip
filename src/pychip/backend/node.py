@@ -49,7 +49,7 @@ class WireNode(BaseNode):
             None  # Cell有可能在Container中
         )
         self.parent_module: Optional[Obj] = None  # 父模块中的obj
-        # 在模块中的全路径（包含自身名称）
+        # 在模块中的全路径(包含自身名称)
         self.full_path_in_module: Optional[str] = None
         # flag or value used during the process
         self.dependent_id: Optional[int] = 0  # 默认是非独立cell
@@ -232,11 +232,11 @@ class WireNode(BaseNode):
     def get_type_in_verilog(self) -> str:
         """搜寻是否有可能定义成wire"""
 
-        # 时序逻辑，肯定是reg
+        # 时序逻辑,肯定是reg
         if self.is_reg():
             return "reg "
 
-        # 组合逻辑，需要遍历自身状态和容器状态
+        # 组合逻辑,需要遍历自身状态和容器状态
         if self.branch_exist:
             return "reg "
         else:
@@ -258,10 +258,10 @@ class WireNode(BaseNode):
 
     def init_all_user_tmp_var(self, obj: Obj, input_scan_flag: bool = False):
         if not self.cell_init_completed:
-            # 可能存在循环，根据Flag终止递归
+            # 可能存在循环,根据Flag终止递归
             self.cell_init_completed = True
             if self.is_tmp_cell:
-                # 用户定义的临时变量，设置该临时变量
+                # 用户定义的临时变量,设置该临时变量
                 self.set_user_tmp_node(obj)
             if self.assign_list is not None:
                 for node in self.assign_list:
@@ -272,11 +272,11 @@ class WireNode(BaseNode):
                     if (node.get_parent_module() is not None) and (
                         not node.have_same_parent_module(obj)
                     ):
-                        # diver_node的父模块非本模块且不为空，则一定是子模块
+                        # diver_node的父模块非本模块且不为空,则一定是子模块
                         if node.is_output():
                             # 此时driver_node的类型必须为Output
                             if not node.get_parent_module().obj_found_flag:
-                                # obj还没有被发现，说明是临时变量
+                                # obj还没有被发现,说明是临时变量
                                 node.get_parent_module().obj_found_flag = True
                                 # 将该模块加入子模块列表中
                                 tmp_cnt = obj.get_tmp_obj_cnt()
@@ -300,10 +300,10 @@ class WireNode(BaseNode):
                                         )
                         else:
                             ADD_ERROR(1, self, node, obj)
-                        # 子模块的Output一定完成了临时变量的遍历，无需重复
+                        # 子模块的Output一定完成了临时变量的遍历,无需重复
                         # 子模块的Input遍历同样可以走这个分支
                         continue
-                    # 遍历driver链，递归执行本函数
+                    # 遍历driver链,递归执行本函数
                     node.init_all_user_tmp_var(obj, input_scan_flag)
             if self.branch_driver is not None:
                 self.branch_driver.init_all_user_tmp_var(obj, input_scan_flag)
@@ -374,7 +374,7 @@ class WireNode(BaseNode):
         if (curr_branch := self.branch_driver) is None:
             self.branch_driver = branch_tree
         elif branch_tree is not None:
-            # 已经存在branch，需要判断是否有Else，并在分支后追加
+            # 已经存在branch,需要判断是否有Else,并在分支后追加
             if not curr_branch.have_default_branch:
                 curr_branch.add_new_branch(branch_tree.first_child)
                 curr_branch.leaf_node_list.extend(leaf_list)
@@ -424,13 +424,13 @@ class RegNode(WireNode):
         super().__init__()
         self.node_type = NodeType.reg
         # 时钟相关
-        self.default_clk = None  # 用户指定的时钟，Cell类型
+        self.default_clk = None  # 用户指定的时钟,Cell类型
         self.default_rst = None  # 用户指定的复位
         self.clk_posedge = True  # 默认上升沿触发
         # 复位相关
         self.reset_flag = False  # 异步复位标志
         self.reset_active_edge = False  # 默认复位低有效
-        self.reset_value = None  # 复位值，NumCell类型
+        self.reset_value = None  # 复位值,NumCell类型
 
     def have_same_reg_param(self, other: "RegNode") -> bool:
         # 判断是否有共同的时钟复位
@@ -698,7 +698,7 @@ class ContainerNode(RegNode):
             for node in self.node_list:
                 node.assign_list = (other_node,)
             self.assign_list = (self.gen_virtual_container(other_node),)
-        # 和叶子节点不同，container的直接赋值必须声明独立标志
+        # 和叶子节点不同,container的直接赋值必须声明独立标志
         self.as_independent_cell()
 
         if self.branch_driver is None:
@@ -715,7 +715,7 @@ class ContainerNode(RegNode):
             if (curr_branch := self.branch_driver) is None:
                 self.branch_driver = branch_tree
             elif branch_tree is not None:
-                # 已经存在branch，需要判断是否有Else，并在分支后追加
+                # 已经存在branch,需要判断是否有Else,并在分支后追加
                 if not curr_branch.have_default_branch:
                     curr_branch.add_new_branch(branch_tree.first_child)
                     curr_branch.leaf_node_list.extend(
@@ -776,8 +776,6 @@ class InterfaceNode(ContainerNode):
         "sub_id",
     )
 
-    interface_dicts = {}
-
     def __init__(self) -> None:
         super().__init__()
         self.interface_id: int = 0
@@ -794,7 +792,7 @@ class InterfaceNode(ContainerNode):
         return True
 
     def interface_connect_check(self, other: "InterfaceNode") -> bool:
-        # TODO, 需要将异常改为log，因此需要返回bool类型
+        # TODO, 需要将异常改为log,因此需要返回bool类型
         if not (self.flipped ^ other.flipped):
             raise Exception(
                 "Found two interfaces with same direction, which is not illegal"
@@ -997,7 +995,7 @@ class OperatorNode(BaseNode):
 
     def get_name_in_module(self, obj):
         """
-        作为表达式中的右值，直接返回在模块中的名字;
+        作为表达式中的右值,直接返回在模块中的名字;
         生成RTL时使用
         """
 
@@ -1112,7 +1110,7 @@ class OperatorNode(BaseNode):
         if self.width > 0:
             padding_width = self.width - 1
             cell_name = self.assign_list[0].get_name_in_module(obj)
-            padding_str = f"{str(padding_width)}'b0"
+            padding_str = f"{padding_width!s}'b0"
             new_line_padding = (
                 ""
                 if (self.width * (len(cell_name) + 10) < 60)
@@ -1171,7 +1169,7 @@ class OperatorNode(BaseNode):
 
     def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
         if not self.cell_init_completed:
-            # 可能存在循环，根据Flag终止递归
+            # 可能存在循环,根据Flag终止递归
             self.cell_init_completed = True
             for node in self.assign_list:
                 node.init_all_user_tmp_var(obj, input_scan_flag)
@@ -1187,7 +1185,7 @@ class NumNode(BaseNode):
         self.name_cache: Optional[str] = None
         self.min_width: int = 0
         """
-            进制，打印时使用的默认进制, 对应Verilog中的进制符号
+            进制,打印时使用的默认进制, 对应Verilog中的进制符号
             'b' : Binary
             'd' : Decimal
             'h' : Hex
@@ -1227,7 +1225,7 @@ class NumNode(BaseNode):
             if self.value < 0:
                 sign = "-"
         self.name_cache = (
-            f"{sign}{str(self.width)}'{sign_flag}{self.base}{tmp_str}"
+            f"{sign}{self.width!s}'{sign_flag}{self.base}{tmp_str}"
         )
         return self.name_cache
 

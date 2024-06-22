@@ -1,4 +1,4 @@
-"""测试模块连接是否正常，部分符合条件的信号可以不在顶层声明
+"""测试模块连接是否正常,部分符合条件的信号可以不在顶层声明
 """
 
 from copy import deepcopy
@@ -103,14 +103,14 @@ class IOAssignModule(Module):
                                 self.complex_i.real[1:0]
                             )
         # 输出测试
-        # 子模块输出直接连接一个寄存器信号，且该信号只有一个驱动
+        # 子模块输出直接连接一个寄存器信号,且该信号只有一个驱动
         self.data_a @= self.u_a.data_a_o
-        # 子模块输出直接连接一个寄存器信号，该信号有branch和直接赋值
+        # 子模块输出直接连接一个寄存器信号,该信号有branch和直接赋值
         self.data_b @= self.u_a.data_b_o
         self.data_b @= If(self.sel_i)(
                         self.data_a
                     )
-        # 子模块输出直接连接某个信号，该信号只有branch
+        # 子模块输出直接连接某个信号,该信号只有branch
         self.data_c =Wire(3)
         self.data_c @= If(self.sel_i)(
                             self.data_b
@@ -127,7 +127,7 @@ class IOAssignModule(Module):
         self.data_f = Wire()
         self.data_f @= self.u_a.data_e_o # ERROR
 
-        # 子模块输出驱动多个信号，其中有直接赋值，也有branch
+        # 子模块输出驱动多个信号,其中有直接赋值,也有branch
         self.data_g = Reg()
         self.data_h = Wire()
         self.data_g @= self.u_a.data_f_o
@@ -136,16 +136,16 @@ class IOAssignModule(Module):
                         )
         self.data_h @= self.u_a.data_f_o
 
-        # 子模块的输出连接到本模块的输出，且本模块的输出为寄存器
+        # 子模块的输出连接到本模块的输出,且本模块的输出为寄存器
         self.data_a_o @= self.u_a.data_g_o
         # 子模块的输出连接到本模块的线网输出
         self.data_b_o @= self.u_a.data_h_o
-        # 子模块的输出连接到本模块的输出，且本模块代输出驱动有branch
+        # 子模块的输出连接到本模块的输出,且本模块代输出驱动有branch
         self.data_c_o = Output()
         self.data_c_o @= If(self.sel_i)(
                             self.u_a.data_i_o
                         )
-        # 子模块的输出连接到本模块的输出，且本模块代输出驱动有branch和assign
+        # 子模块的输出连接到本模块的输出,且本模块代输出驱动有branch和assign
         self.data_d_o = Output()
         self.data_d_o @= self.u_a.data_j_o
         self.data_d_o @= If(self.sel_i)(
@@ -180,7 +180,7 @@ class IOAssignModule(Module):
                                 self.u_a.complex_b_o
                             )
 
-        # 子模块的容器输出连接到本模块的信号上，且本模块存在赋值
+        # 子模块的容器输出连接到本模块的信号上,且本模块存在赋值
         self.complex_c = Complex(8)
         self.complex_c @= self.u_a.complex_c_o
         self.complex_c @= If(self.sel_i)(

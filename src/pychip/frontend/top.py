@@ -96,7 +96,7 @@ class Top:
         PLogger.log_statistic_clr()
         PLogger.pyc_logger.info(logo)
         PLogger.pyc_logger.info(f"Start Time: {curr_time}")
-        PLogger.pyc_logger.info(f"Current work dir: {str(self.__curdir)}")
+        PLogger.pyc_logger.info(f"Current work dir: {self.__curdir!s}")
 
         # step 3: init file path and log env information
         self.__top_parsed = False
@@ -123,14 +123,14 @@ class Top:
                     if not isinstance(self.__old_file_list, list):
                         raise TypeError(
                             "Found type mismatch at 'file_list' in "
-                            f"{str(self.__design_file)}"
+                            f"{self.__design_file!s}"
                         )
                     if not all(
                         map(lambda x: isinstance(x, str), self.__old_file_list)
                     ):
                         raise TypeError(
                             "Found illegal data in 'file_list' in "
-                            f"{str(self.__design_file)}"
+                            f"{self.__design_file!s}"
                         )
                 else:
                     raise Exception("Cannot find file list of old design")
@@ -312,7 +312,7 @@ class Top:
     def get_module_hierarchy(self) -> dict[str, HierarchyDict]:
         if not self.__top_parsed:
             raise Exception("Cannot get the hierarchy before design evaluating")
-        # 重新生成，因为内容可能被修改
+        # 重新生成, 因为内容可能被修改
         return self.__top_obj.get_module_hierarchy().dump()
 
     def print_top_io(self):

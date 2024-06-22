@@ -9,7 +9,7 @@ from logging import ERROR as LOG_ERROR
 from logging import INFO as LOG_INFO
 from logging import WARNING as LOG_WARNING
 from logging import FileHandler, Formatter, Handler, StreamHandler, getLogger
-from typing import Optional
+from typing import ClassVar, Optional
 
 CHK_FAIL = True
 CHK_PASS = False
@@ -34,7 +34,7 @@ PYCHIP_DEBUG = LogLevel.Debug
 
 class Log:
     def __init__(self, level: LogLevel, no: int, *args) -> None:
-        self.level = level  # Debug，Info，Warning，Error
+        self.level = level  # Debug,Info,Warning,Error
         self.no = no
         self.args = args
 
@@ -61,7 +61,7 @@ class CountHandler(Handler):
 class PLogger:
     logger_level = LogLevel.Info
     log_phase = "Parse"
-    log_list: list[Log] = []
+    log_list: ClassVar[list[Log]] = []
     log_err_flag = False  # 是否存在Error
     log_list_capacity = 2048  # log 最大存储数量
     pyc_logger = getLogger("PyChip")
@@ -73,7 +73,7 @@ class PLogger:
     info_cnt = 0
     debug_cnt = 0
 
-    check_list = []
+    check_list: ClassVar[list[Log]] = []
 
     @classmethod
     def logging_init(cls, level: LogLevel):
@@ -377,21 +377,21 @@ class PLogger:
     @staticmethod
     def error_008():
         """
-        cell先后赋值了branch和cell，因此无法继续赋值
+        cell先后赋值了branch和cell,因此无法继续赋值
         """
         pass
 
     @staticmethod
     def error_009():
         """
-        如果已经存在driver，则需要根据driver和当前的类型判断
+        如果已经存在driver,则需要根据driver和当前的类型判断
         """
         pass
 
     @staticmethod
     def error_010():
         """
-        cell的branch中有else语句，无法追加新的branch
+        cell的branch中有else语句,无法追加新的branch
         """
         pass
 

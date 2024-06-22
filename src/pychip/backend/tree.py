@@ -26,11 +26,11 @@ class SimpleTree:
 
     def add_child(self, node):
         if self.first_child is None:
-            # 空节点，需要新建节点
+            # 空节点,需要新建节点
             self.first_child = node
             self.last_child = self.first_child
         else:
-            # 非空节点，需要在最后一个子节点上添加新的节点
+            # 非空节点,需要在最后一个子节点上添加新的节点
             self.last_child.add_sibling(node)
             self.last_child = node
 
@@ -40,7 +40,7 @@ class SimpleTree:
 class Tree:
     def __init__(self) -> None:
         self.first_child: Tree = None  # 树的第一个子节点
-        self.last_child: Tree = None  # 树的最后一个子节点，添加子节点时使用
+        self.last_child: Tree = None  # 树的最后一个子节点,添加子节点时使用
         self.next_sibling: Tree = None  # 树的下一个兄弟节点
         self.parent = None  # 父节点
 
@@ -56,11 +56,11 @@ class Tree:
 
     def add_child(self, node):
         if self.first_child is None:
-            # 空节点，需要新建节点
+            # 空节点,需要新建节点
             self.first_child = node
             self.last_child = self.first_child
         else:
-            # 非空节点，需要在最后一个子节点上添加新的节点
+            # 非空节点,需要在最后一个子节点上添加新的节点
             self.last_child.add_sibling(node)
             self.last_child = node
 

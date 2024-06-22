@@ -82,7 +82,7 @@ class TypeConvertM11(Module):
 
 class TypeConvertM12(Module):
     def __init__(self):
-        # 测试interface先转换为reg，再转为input
+        # 测试interface先转换为reg,再转为input
         self.a = TypeConvertI1().as_reg().as_input()
 
 def test_type_covert_err():

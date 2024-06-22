@@ -88,14 +88,14 @@ T = TypeVar("T", covariant=True, bound=BaseCell)
 
 class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
     """
-    The Base Class of Bundles, should be inherited by Child class
+    The Base Class of Bundles
     """
 
     __slots__ = ("__vec", "__init_cnt", "__current_idx")
 
     @abstractmethod
     def __init__(self):
-        """The Abstract Base Class of Bundles"""
+        """The initialization method of Bundles"""
         pass
 
     def __scan_node(self):

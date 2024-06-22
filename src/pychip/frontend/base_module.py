@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from abc import ABCMeta, abstractmethod
 from inspect import getsourcefile, getsourcelines, signature
 from pathlib import Path
-from typing import Any, final
+from typing import Any, ClassVar, final
 
 from pychip.backend.node import ContainerNode, InterfaceNode
 from pychip.backend.obj import Obj
@@ -98,9 +98,9 @@ class ModuleMeta(ABCMeta):
 
 
 class BaseModule(metaclass=ModuleMeta):
-    __args_dic = {}
+    __args_dic: ClassVar[dict] = {}
 
-    __module_no_dic = {}
+    __module_no_dic: ClassVar[dict] = {}
 
     @classmethod
     def __get_args_no(cls, kwargs) -> int:
@@ -124,7 +124,7 @@ class BaseModule(metaclass=ModuleMeta):
     @classmethod
     def __get_module_no_list(cls) -> list:
         """
-        为每个类返回公共list，rtl生成时使用该list为每个module分配编号
+        为每个类返回公共list,rtl生成时使用该list为每个module分配编号
         """
         cls_name = cls.__name__
 
@@ -177,7 +177,7 @@ class BaseModule(metaclass=ModuleMeta):
             raise Exception(
                 "Cannot instantiation the wrapper in a normal module"
             )
-        obj.set_obj_name(name)  # 只需要设置模块名，层次最后例化
+        obj.set_obj_name(name)  # 只需要设置模块名,层次最后例化
         obj.obj_found_flag = True  # 该模块已经被索引到
         self.__obj__.son_obj_list.append(obj)
 
@@ -197,7 +197,7 @@ class BaseModule(metaclass=ModuleMeta):
 
     def __init_all_cell(self):
         """
-        扫描Module中所有Cell类型的属性，对其进行初始化
+        扫描Module中所有Cell类型的属性,对其进行初始化
         """
         for item in vars(self):
             tmp_var = EvalMember(self, item, BaseCell)
@@ -213,7 +213,7 @@ class BaseModule(metaclass=ModuleMeta):
                     cell_node.is_vector()
                     and cell_node.interface_nodes is not None
                 ):
-                    # 对于包含interface的MixedVector做特殊处理，
+                    # 对于包含interface的MixedVector做特殊处理,
                     # 将其中的interface加入obj的io_list中
                     cell_node.cell_name = item
                     cell_node.parent_module = self.__obj__
@@ -481,7 +481,7 @@ class BlackBox(BaseModule):
 
     def __init_all_parameter(self):
         """
-        扫描Module中所有Parameter的属性，并对其进行初始化
+        扫描Module中所有Parameter的属性,并对其进行初始化
         """
         for item in vars(self):
             tmp_var = EvalMember(self, item, BBParameter)

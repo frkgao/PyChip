@@ -362,14 +362,14 @@ class AssignModule(Module):
 
         self.wire_bundle1.data @= self.my_data_i
 
-        # 容器成员单独赋值后，容器整体赋值
+        # 容器成员单独赋值后,容器整体赋值
         self.wire_bundle2.data @= self.my_data_i
         self.wire_bundle2 @= ZERO
         self.wire_bundle2 @= If(self.sel)(self.my_data_bd1_i).Elif(self.sel2)(
             self.my_data_bd2_i
         )
 
-        # 容器成员单独赋值后，容器整体赋值
+        # 容器成员单独赋值后,容器整体赋值
         self.wire_bundle3.data @= self.my_data_i
         self.wire_bundle3 @= If(self.sel)(self.my_data_bd1_i).Elif(self.sel2)(
             self.my_data_bd2_i
