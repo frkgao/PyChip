@@ -46,7 +46,7 @@ class BaseNode:
 
     def __init__(self) -> None:
         self.node_type: NodeType = NodeType.null
-        self.assign_list: Optional[Sequence[BaseNode]] = None
+        self.assign_list: Sequence[BaseNode] = ()
         # node width
         self.signed: bool = False
         self._width: Optional[int] = None
@@ -155,6 +155,10 @@ class BaseNode:
             return "RegInit"
         else:
             return "Reg"
+
+    @property
+    def assign_list_empty(self) -> bool:
+        return len(self.assign_list) == 0
 
 
 class BranchTree(Tree):

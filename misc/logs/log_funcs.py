@@ -20,18 +20,19 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 class PyChipLogError:
     @staticmethod
-    def default_error(msg: str):
+    def error(msg: str):
         """
         no = 0
-        description = "the default error log for reporting errors"
+        description = "the default error log for reporting errors, \
+            should only be used for system error massage"
         """
         return msg
 
     @staticmethod
-    def use_internal_signal(loader, driver, obj):
+    def access_internal_signal(loader, driver, obj):
         """
         no = 1
-        description = "access the internal signal of a sub-module"
+        description = "access the internal signal in a sub-module"
         """
         loader_name = loader.get_right_expression(obj)
         return (

@@ -252,7 +252,7 @@ class PLogger:
         """
         声明了负数,却指定了符号位为0
         """
-        if node.assign_list is not None:
+        if len(node.assign_list) > 0:
             parent_module_name = (
                 node.assign_list[0].get_parent_module().get_full_path_str()
             )

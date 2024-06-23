@@ -4,11 +4,12 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from collections.abc import Iterable
-from typing import Callable, Literal, Optional, Union
+from typing import Callable, Literal, Union
 
 from pychip.backend.base_node import BaseNode, BranchTree
 from pychip.backend.node import (
     ContainerNode,
+    NumNode,
     # MemoryNode,
     OperatorNode,
     RegNode,
@@ -23,11 +24,6 @@ from pychip.comm.types import FileList
 
 __all__ = []
 
-
-get_node_type: Optional[Callable[[WireNode], str]] = None
-always_comb_str: str = None
-always_ff_str: str = None
-get_assign_expr: Optional[Callable[[Obj, WireNode, BaseNode, str], str]] = None
 
 block_assign = "="
 non_block_assign = "<="
@@ -47,12 +43,28 @@ def get_vlog_assign_expr(
     obj: Obj, node: WireNode, expr: BaseNode, assign_type: str
 ) -> str:
     loader_name = node.get_name_in_module(obj)
-    if expr.is_singleton():
+    if expr.is_singleton() and isinstance(expr, NumNode):
         driver_name = f"{node.width}'b{expr.value}"
     else:
         driver_name = remove_brackets(expr.get_name_in_module(obj))
 
     return f"{loader_name} {assign_type} {driver_name}"
+
+
+def sv_node_type(node: WireNode):
+    return "logic"
+
+
+def vlog_node_type(node: WireNode):
+    return node.get_type_in_verilog()
+
+
+get_node_type: Callable[[WireNode], str] = sv_node_type
+always_comb_str: str = "always_comb"
+always_ff_str: str = "always_ff"
+get_assign_expr: Callable[[Obj, WireNode, BaseNode, str], str] = (
+    get_sv_assign_expr
+)
 
 
 def config_node_type_func(vlog_type: VerilogGenerator) -> None:
@@ -62,18 +74,12 @@ def config_node_type_func(vlog_type: VerilogGenerator) -> None:
     global get_assign_expr
 
     if vlog_type == "sv":
-
-        def get_node_type(node: WireNode):
-            return "logic"
-
+        get_node_type = sv_node_type
         get_assign_expr = get_sv_assign_expr
         always_ff_str = "always_ff"
         always_comb_str = "always_comb"
     else:
-
-        def get_node_type(node: WireNode):
-            return node.get_type_in_verilog()
-
+        get_node_type = vlog_node_type
         get_assign_expr = get_vlog_assign_expr
         always_ff_str = "always"
         always_comb_str = "always @(*)"
@@ -471,7 +477,7 @@ def group_condition_branch_gen(
     return tmp_list
 
 
-def get_active_list(obj: Obj, node: WireNode) -> str:
+def get_active_list(obj: Obj, node: RegNode) -> str:
     """
     用户指定的clk和rst优先机最高
     如果没有指定, 使用obj中默认的clk和rst
@@ -509,7 +515,7 @@ def get_active_list(obj: Obj, node: WireNode) -> str:
     return f"({clk_edge} {clk_name} {rst_edge})"
 
 
-def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
+def get_reset_branch(obj: Obj, node: Union[RegNode, ContainerNode]):
     """
     为寄存器单元设置时钟和复位并且生成复位分支
     """
@@ -523,7 +529,7 @@ def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
             "Error, Cannot find reset for "
             f"Register: {node.get_full_name_in_module()}",
         )
-    if not node.is_container():
+    if not isinstance(node, ContainerNode):
         width = node.width
         if width < node.reset_value.min_width:
             ERROR(
@@ -535,7 +541,7 @@ def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
     else:
         node.reset_value = node.gen_virtual_container(None)
         for i, sub_node in enumerate(node.node_list):
-            if sub_node.is_reg_init():
+            if isinstance(sub_node, RegNode) and sub_node.is_reg_init():
                 node.reset_value._node_list[i] = sub_node.reset_value
 
     rst_branch = BranchTree()
@@ -546,7 +552,6 @@ def get_reset_branch(obj: Obj, node: Union[WireNode, ContainerNode]):
         RstEdge(node.reset_active_edge),
     )
     rst_branch.condition.op_info = "=="
-    # rst_branch.condition.assign_list[1]._width = node._width
     rst_branch.expression = node.reset_value
     return rst_branch
 
@@ -576,7 +581,7 @@ def wire_expression_gen(obj: Obj, node: WireNode):
     wire 类型信号的处理函数
     """
     node.width_check_start(obj)
-    if node.assign_list is None and node.branch_driver is None:
+    if node.no_driver:
         return no_driver_proc(obj, node)
 
     if node.branch_driver is None:
@@ -587,7 +592,7 @@ def wire_expression_gen(obj: Obj, node: WireNode):
     else:
         # 存在分支语句
         branch_expression = [f"{always_comb_str} begin\n"]
-        if node.assign_list is not None:
+        if not node.assign_list_empty:
             assign_expr = get_assign_expr(
                 obj, node, node.assign_list[0], block_assign
             )
@@ -606,10 +611,10 @@ def reg_expression_gen(obj: Obj, node: RegNode):
     reg 类型信号的处理函数
     """
     node.width_check_start(obj)
-    if node.assign_list is None and node.branch_driver is None:
+    if node.no_driver:
         return no_driver_proc(obj, node)
 
-    if node.assign_list is not None and node.branch_driver is not None:
+    if not node.assign_list_empty and node.branch_driver is not None:
         # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
         if not node.branch_driver.have_default_branch:
             # 原Branch不存在Else分支,则可以追加
@@ -686,10 +691,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
     reg_init_list = []
     independent_list = []
     expression_list = []
-    # if node.assign_list is None and node.branch_driver is None:
-    #     # 没有对本层做操作
-    #     independent_list = node._node_list
-    # else:
+
     # 根据cell类型对每个node进行筛选
     independent_list = node.get_independent_nodes
     for sub_node in node.get_dependent_nodes:
@@ -709,11 +711,7 @@ def container_expression_gen(obj: Obj, node: ContainerNode):
             # wire节点
             wire_list.append(sub_node)
 
-    if (
-        len(independent_list) == 0
-        and node.assign_list is None
-        and node.branch_driver is None
-    ):
+    if len(independent_list) == 0 and node.no_driver:
         DEBUG(
             1,
             (
@@ -741,7 +739,7 @@ def wire_group_gen(
         branch_expression = []
         for node in wire_list:
             node.width_check_start(obj)
-            if node.assign_list is not None:
+            if not node.assign_list_empty:
                 assign_expr = get_assign_expr(
                     obj, node, node.assign_list[0], block_assign
                 )
@@ -752,7 +750,7 @@ def wire_group_gen(
     else:
         # 存在分支语句
         branch_expression = [f"{always_comb_str} begin\n"]
-        if container.assign_list is not None:
+        if not container.assign_list_empty:
             for node in wire_list:
                 node.width_check_start(obj)
                 assign_expr = get_assign_expr(
@@ -780,9 +778,9 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
             f"{always_ff_str} @{get_active_list(obj,container)} begin\n"
         )
         for node in reg_list:
-            if node.assign_list is None:
+            if node.assign_list_empty:
                 ERROR(
-                    1,
+                    0,
                     (
                         f"{obj.full_path_in_design}: Cannot find any driver"
                         f"for container {container.get_full_name_in_module()}"
@@ -801,7 +799,7 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
         branch_expression = [
             f"{always_ff_str} @{get_active_list(obj,container)} begin\n"
         ]
-        if container.assign_list is not None:
+        if not container.assign_list_empty:
             # 存在默认分支
             if not container.branch_driver.have_default_branch:
                 assign_branch = BranchTree()
@@ -843,7 +841,7 @@ def reg_init_group_gen(
     if container.branch_driver is None:
         # 没有分支但有复位的寄存器,需要生成新的branch
         # 此时一定有赋值表达式,将该值作为else分支表达式
-        if container.assign_list is None:
+        if container.assign_list_empty:
             vir_container = container.gen_virtual_container(None)
             container.assign_list = (vir_container,)
             for sub_node in reg_list:
@@ -871,7 +869,7 @@ def reg_init_group_gen(
         container.branch_driver.leaf_node_list.append(container.assign_list[0])
     else:
         # 存在分支
-        if container.assign_list is not None:
+        if not container.assign_list_empty:
             # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
             if not container.branch_driver.have_default_branch:
                 # 原Branch不存在Else分支,则可以追加

@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from typing import Literal, Optional, Union
 
@@ -19,8 +19,6 @@ from pychip.comm.comm import (
 )
 from pychip.comm.exception import PyChipTypeError
 from pychip.comm.log import ADD_ERROR, ERROR, WARNING
-
-__all__ = []
 
 
 class WireNode(BaseNode):
@@ -62,6 +60,10 @@ class WireNode(BaseNode):
 
     def as_independent_cell(self):
         self.dependent_id = None
+
+    @property
+    def no_driver(self) -> bool:
+        return self.assign_list_empty and self.branch_driver is None
 
     """
     设置IO属性
@@ -105,7 +107,7 @@ class WireNode(BaseNode):
         else:
             return self.parent_container.is_tmp_cell
 
-    def get_parent_module(self) -> Obj:
+    def get_parent_module(self) -> Optional[Obj]:
         """
         获取父模块的引用
         """
@@ -164,11 +166,11 @@ class WireNode(BaseNode):
             )
 
     def get_name_in_upper_module(self) -> str:
-        return (
-            self.get_parent_module().obj_name
-            + "_"
-            + self.get_full_name_in_module()
-        )
+        if (parent := self.get_parent_module()) is None:
+            raise PyChipTypeError("Found cell that was not initialized!")
+        else:
+            parent_name = parent.obj_name
+        return "_".join((parent_name, self.get_full_name_in_module()))
 
     def get_name_in_module(self, obj) -> str:
         if obj is self.get_parent_module():
@@ -186,7 +188,7 @@ class WireNode(BaseNode):
         return (
             (self.is_input() or self.is_inout())
             and self.branch_driver is None
-            and self.assign_list is not None
+            and not self.assign_list_empty
             and not self.branch_exist
             and not self.assign_list[0].is_operator()
             and (
@@ -225,7 +227,7 @@ class WireNode(BaseNode):
         return (
             self.is_wire()
             and self.auto
-            and (self.assign_list is not None)
+            and not self.assign_list_empty
             and (driver := self.assign_list[0]).is_output()
             and driver.get_parent_module() is not self.get_parent_module()
             and len(driver.loaders) == 1
@@ -266,49 +268,46 @@ class WireNode(BaseNode):
             if self.is_tmp_cell:
                 # 用户定义的临时变量,设置该临时变量
                 self.set_user_tmp_node(obj)
-            if self.assign_list is not None:
-                for node in self.assign_list:
-                    # 递归的遍历所有Driver元素
-                    if node is self:
-                        continue
-                    # 寻找可能的子模块
-                    if (
-                        node.get_parent_module() is not None
-                        and not node.have_same_parent_module(obj)
-                    ):
-                        # diver_node的父模块非本模块且不为空,则一定是子模块
-                        if node.is_output():
-                            # 此时driver_node的类型必须为Output
-                            if not node.get_parent_module().obj_found_flag:
-                                # obj还没有被发现,说明是临时变量
-                                node.get_parent_module().obj_found_flag = True
-                                # 将该模块加入子模块列表中
-                                tmp_cnt = obj.get_tmp_obj_cnt()
-                                node.get_parent_module().set_obj_name(
-                                    USER_TEMP_MOD_NAME
-                                    + str(tmp_cnt)
-                                    + "_"
-                                    + node.get_parent_module().module_name
-                                )
-                                obj.son_obj_list.append(
-                                    node.get_parent_module()
-                                )
-                                if input_scan_flag:
-                                    # 子模块input检查
-                                    for (
-                                        input_node
-                                    ) in node.get_parent_module().input_list:
-                                        input_node.cell_init_completed = False
-                                        input_node.init_all_user_tmp_var(
-                                            obj, input_scan_flag
-                                        )
-                        else:
-                            ADD_ERROR(1, self, node, obj)
-                        # 子模块的Output一定完成了临时变量的遍历,无需重复
-                        # 子模块的Input遍历同样可以走这个分支
-                        continue
-                    # 遍历driver链,递归执行本函数
-                    node.init_all_user_tmp_var(obj, input_scan_flag)
+            for node in self.assign_list:
+                # 递归的遍历所有Driver元素
+                if node is self:
+                    continue
+                # 寻找可能的子模块
+                if (
+                    node.get_parent_module() is not None
+                    and not node.have_same_parent_module(obj)
+                ):
+                    # diver_node的父模块非本模块且不为空,则一定是子模块
+                    if node.is_output():
+                        # 此时driver_node的类型必须为Output
+                        if not node.get_parent_module().obj_found_flag:
+                            # obj还没有被发现,说明是临时变量
+                            node.get_parent_module().obj_found_flag = True
+                            # 将该模块加入子模块列表中
+                            tmp_cnt = obj.get_tmp_obj_cnt()
+                            node.get_parent_module().set_obj_name(
+                                USER_TEMP_MOD_NAME
+                                + str(tmp_cnt)
+                                + "_"
+                                + node.get_parent_module().module_name
+                            )
+                            obj.son_obj_list.append(node.get_parent_module())
+                            if input_scan_flag:
+                                # 子模块input检查
+                                for (
+                                    input_node
+                                ) in node.get_parent_module().input_list:
+                                    input_node.cell_init_completed = False
+                                    input_node.init_all_user_tmp_var(
+                                        obj, input_scan_flag
+                                    )
+                    else:
+                        ADD_ERROR(1, self, node, obj)
+                    # 子模块的Output一定完成了临时变量的遍历,无需重复
+                    # 子模块的Input遍历同样可以走这个分支
+                    continue
+                # 遍历driver链,递归执行本函数
+                node.init_all_user_tmp_var(obj, input_scan_flag)
             if self.branch_driver is not None:
                 self.branch_driver.init_all_user_tmp_var(obj, input_scan_flag)
 
@@ -325,12 +324,12 @@ class WireNode(BaseNode):
             branch_width = 0
         # 只能有一个driver
         assign_width = (
-            self.assign_list[0].width if self.assign_list is not None else 0
+            self.assign_list[0].width if not self.assign_list_empty else 0
         )
         return max(branch_width, assign_width)
 
     def width_check(self, obj):
-        if self.assign_list is not None:
+        if not self.assign_list_empty:
             if self.width < self.assign_list[0].width:
                 WARNING(
                     4,
@@ -360,7 +359,7 @@ class WireNode(BaseNode):
     def width_check_start(self, obj):
         if self.width_check_done:
             return
-        if self.assign_list is None and self.branch_driver is None:
+        if self.assign_list_empty and self.branch_driver is None:
             return
         self.width_check_done = True
         self.width_check(obj)
@@ -391,7 +390,7 @@ class WireNode(BaseNode):
                 )
 
         if not self.independent_flag:
-            self.assign_list = None
+            self.assign_list = ()
 
         self.branch_exist = True
         for driver in leaf_list:
@@ -407,7 +406,7 @@ class WireNode(BaseNode):
 
     def assign_clear(self):
         self.dependent_id = 0
-        self.assign_list = None
+        self.assign_list = ()
         self.branch_driver = None
 
     def assign_branch_clear(self):
@@ -436,7 +435,7 @@ class RegNode(WireNode):
         # 复位相关
         self.reset_flag = False  # 异步复位标志
         self.reset_active_edge = False  # 默认复位低有效
-        self.reset_value = None  # 复位值,NumCell类型
+        self.reset_value = _ResetZeroNode  # 复位值,NumCell类型
 
     def have_same_reg_param(self, other: "RegNode") -> bool:
         # 判断是否有共同的时钟复位
@@ -738,7 +737,7 @@ class ContainerNode(RegNode):
         for node in self._node_list:
             if node.is_container():
                 node.dependent_id = 0
-                node.assign_list = None
+                node.assign_list = ()
                 node.branch_driver = None
             node.assign_clear()
 
@@ -905,12 +904,13 @@ class OperatorNode(BaseNode):
         super().__init__()
         self.node_type = NodeType.operator
         self.op_type = op_type
-        self.op_info = None
+        self.op_info: Sequence = ()
 
     def width_gen(self) -> int:
         """
         位宽推断
         """
+
         if self.op_type in ("+", "-", "&", "|", "^"):
             # 加减法的位宽和driver中最大位宽相同
             return max(self.assign_list[0].width, self.assign_list[1].width)
@@ -961,9 +961,6 @@ class OperatorNode(BaseNode):
         """
         位宽检查
         """
-
-        if self.op_info is None:
-            raise Exception("illegal operator found")
 
         if self.op_type in ("&", "|", "^"):
             if self.assign_list[0].width != self.assign_list[1].width:
@@ -1047,17 +1044,10 @@ class OperatorNode(BaseNode):
         op_info[1] max(start,end)
         op_info[2] min(start,end)
         """
-        if self.assign_list is None:
-            raise PyChipTypeError(
-                "Cannot find the operand of the slice operation"
-            )
+
         return self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
 
     def slice_step_gen(self, obj):
-        if self.assign_list is None:
-            raise PyChipTypeError(
-                "Cannot find the operand of the slice operation"
-            )
         tmp_list = ["{"]
         cell_name = self.assign_list[0].get_name_in_module(obj)
         range_list = self.op_info[0]
@@ -1166,6 +1156,7 @@ class OperatorNode(BaseNode):
             return
         self.width_check_done = True
         self.width_check(obj)
+
         for node in self.assign_list:
             if type(node) is OperatorNode:
                 node.width_check_start(obj)
@@ -1202,7 +1193,7 @@ class NumNode(BaseNode):
         return True
 
     def width_gen(self) -> int:
-        if (self.assign_list is None) or (self.assign_list[0] is None):
+        if self.assign_list_empty:
             return self.min_width
         elif (
             tmp_width := self.assign_list[0].width
@@ -1236,7 +1227,6 @@ class NumNode(BaseNode):
         return self.get_full_name_in_module()
 
     def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
-        # self.parent_module = obj
         pass
 
 

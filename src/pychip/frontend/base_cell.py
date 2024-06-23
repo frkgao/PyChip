@@ -345,7 +345,7 @@ class Cell(BaseCell):
                         # 检查step是否合法
 
                         if key_step == 0:
-                            raise PyChipIndexError("Step cannot be zero!")
+                            raise PyChipIndexError("slice step cannot be zero!")
                         elif key_start <= key_stop and key_step < 0:
                             raise PyChipIndexError(
                                 "Step must be positive when!"

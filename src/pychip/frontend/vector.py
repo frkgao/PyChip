@@ -123,7 +123,7 @@ class Vector(Bundle, Generic[T]):
                 for i in sel_list:
                     self.__vec__[i] = value.__vec__[i - min_idx]
                     self.__vec__[i].__node__.as_independent_cell()
-                    if (assign_node := value.__node__.assign_list) is not None:
+                    if len(assign_node := value.__node__.assign_list) > 0:
                         self.__vec__[i].__node__.assign_list = (
                             assign_node[0]._node_list[i - min_idx],
                         )

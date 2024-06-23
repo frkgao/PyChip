@@ -3,7 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Any, Literal, Optional
+from typing import Any, Generic, Literal, Optional, TypeVar
 
 from pychip.backend.base_node import BaseNode, IOType
 from pychip.comm.log import ERROR
@@ -11,8 +11,10 @@ from pychip.comm.types import Hierarchy
 
 __all__ = []
 
+T_Node = TypeVar("T_Node", bound=BaseNode)
 
-class Obj:
+
+class Obj(Generic[T_Node]):
     __slots__ = (
         "obj_name",
         "module_name",
@@ -57,21 +59,21 @@ class Obj:
         self.hierarchy_in_design = None  # 使用列表来储存层次
         self.full_path_in_design = []
         self.son_obj_list: list[Obj] = []  # 子模块列表
-        self.internal_node_list: list[BaseNode] = []
-        self.io_list: list[BaseNode] = []
+        self.internal_node_list: list[T_Node] = []
+        self.io_list: list[T_Node] = []
         self.tmp_node_cnt = 0  # 记录本模块有多少个临时cell变量
         self.tmp_obj_cnt = 0  # 记录本模块有多少个临时module变量
         self.obj_found_flag = False  # 本模块是否被索引到
 
         self.args_no = 0  # 在args_list中的索引
         self.module_no_list: list[int] = []
-        self.module_no = None  # 生成module的编号
+        self.module_no: Optional[int] = None  # 生成module的编号
 
         self.default_clk = default_clk
         self.default_rst = default_rst
-        self._input_list: Optional[list[BaseNode]] = None
-        self._output_list: Optional[list[BaseNode]] = None
-        self._inout_list: Optional[list[BaseNode]] = None
+        self._input_list: Optional[list[T_Node]] = None
+        self._output_list: Optional[list[T_Node]] = None
+        self._inout_list: Optional[list[T_Node]] = None
 
         self.rtl_gen_enable = True
         self.parameter_list: Optional[list] = None
@@ -107,7 +109,7 @@ class Obj:
 
         return self.full_path_in_design
 
-    def cell_node_list_append(self, node: BaseNode):
+    def cell_node_list_append(self, node: T_Node):
         """
         将node添加到obj中
         """

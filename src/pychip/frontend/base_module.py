@@ -237,14 +237,14 @@ class BaseModule(metaclass=ModuleMeta):
             if (
                 self.__obj__.default_clk is not None
                 and module.default_clk is not None
-                and module.default_clk.assign_list is None
+                and module.default_clk.assign_list_empty
             ):
                 module.default_clk.assign_list = (self.__obj__.default_clk,)
 
             if (
                 self.__obj__.default_rst is not None
                 and module.default_rst is not None
-                and module.default_rst.assign_list is None
+                and module.default_rst.assign_list_empty
             ):
                 module.default_rst.assign_list = (self.__obj__.default_rst,)
 

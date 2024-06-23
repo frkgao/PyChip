@@ -1084,4 +1084,4 @@ def test_verilog():
 
 
 if __name__ == "__main__":
-    pass
+    top = Top().rtl_gen(SpecialConstModule())

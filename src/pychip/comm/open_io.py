@@ -19,12 +19,12 @@ def file_header(file: str) -> str:
 class StreamPool:
     def __init__(self) -> None:
         self.pool: dict[str, list[str]] = {}
-        self.curr_list: Optional[list[str]] = None
+        self.curr_list: list[str] = []
         self.out: Optional[str] = None
 
     def restart(self):
         self.clear()
-        self.curr_list = None
+        self.curr_list = []
         self.out = None
 
     def writelines(self, lines: Iterable[str]):
@@ -72,16 +72,32 @@ def open_stream(file: str, mode: str):
     stream.close()
 
 
-open_io = None
+class NullStream:
+    def writelines(self, lines: Iterable[str]):
+        pass
+
+    def write(self, line: str):
+        pass
+
+    def open_file(self, file: str):
+        pass
+
+
+@contextmanager
+def open_null(file: str, mode: str):
+    yield NullStream()
+
+
+open_io = open_null
 
 
 def io_handler_set(target: Literal["file", "stream"]) -> None:
     global open_io
-    if open_io is not None:
+    if open_io is not open_null:
         raise Exception("Error! cannot re-generate the PyChip module")
     open_io = open if target == "file" else open_stream
 
 
 def reset_open_io():
     global open_io
-    open_io = None
+    open_io = open_null

@@ -111,7 +111,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
             tmp_node.parent_container = self.__node__
             tmp_node.container_idx = i
             # 用户在定义container时的逻辑将会被清空
-            tmp_node.assign_list = None
+            tmp_node.assign_list = ()
             tmp_node.branch_driver = None
             tmp_node.loaders.clear()
             self.__node__._node_list.append(tmp_node)
