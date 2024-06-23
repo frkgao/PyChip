@@ -31,3 +31,11 @@ class PyChipAttributeError(PyChipError):
     """
 
     pass
+
+
+class PyChipIndexError(PyChipError):
+    """
+    切片中的Index错误
+    """
+
+    pass

@@ -7,6 +7,7 @@ from typing import Generic, TypeVar, Union
 
 from pychip.backend.node import NumNode, OperatorNode, WireNode
 from pychip.comm.comm import get_min_width, verilog_range
+from pychip.comm.exception import PyChipIndexError, PyChipTypeError
 from pychip.comm.log import ADD_ERROR
 
 _T_Nodes = TypeVar("_T_Nodes", WireNode, OperatorNode)
@@ -47,36 +48,36 @@ class BaseCell(Generic[_T_Nodes]):
         """
         禁止 "+" 操作
         """
-        raise TypeError("Error! Operator “+” Forbidden ")
+        raise PyChipTypeError("Error! Operator “+” Forbidden ")
 
     def __sub__(self, other):
         """
         禁止 "-" 操作
         """
-        raise TypeError("Error! Operator “-” Forbidden ")
+        raise PyChipTypeError("Error! Operator “-” Forbidden ")
 
     def __mul__(self, other):
         """
         禁止 "*" 操作
         """
-        raise TypeError("Error! Operator “*” Forbidden ")
+        raise PyChipTypeError("Error! Operator “*” Forbidden ")
 
     def __truediv__(self, other):
         """
         "/" 操作符重载
         """
-        raise TypeError("Error! Operator “/” Forbidden ")
+        raise PyChipTypeError("Error! Operator “/” Forbidden ")
 
     def __imatmul__(self, other):
         # 禁止赋值
-        raise TypeError("Error:assign(@=) something to a Base Cell")
+        raise PyChipTypeError("Error:assign(@=) something to a Base Cell")
 
     def __getitem__(self, key):
         # 禁止切片
-        raise TypeError("Error:Cannot get slice of a BaseCell")
+        raise PyChipTypeError("Error:Cannot get slice of a BaseCell")
 
     def __setitem__(self, key, value):
-        raise TypeError("Error:Cannot setitem of a BaseCell")
+        raise PyChipTypeError("Error:Cannot setitem of a BaseCell")
 
     def __len__(self):
         return 0
@@ -117,7 +118,10 @@ def comm_op_wrapper(self, other, op_str: str):
         return mon_op_comm(self, op_str, other, False)
     if isinstance(other, float):
         return mon_op_comm(self, op_str, int(other))
-    raise Exception(f"TypeError! found illegal type of the operand of {op_str}")
+    raise PyChipTypeError(
+        "TypeError! found illegal type of the operand "
+        f"for operation: {op_str}"
+    )
 
 
 def right_op_wrapper(self, other, op_str: str):
@@ -315,7 +319,7 @@ class Cell(BaseCell):
         """
 
         if type(self.__node__) is OperatorNode:
-            raise TypeError("Cannot use [] on result of operator!")
+            raise PyChipTypeError("Cannot use [] on result of operator!")
 
         if isinstance(key, slice):
             if isinstance(key.start, (int, float)) and isinstance(
@@ -341,14 +345,14 @@ class Cell(BaseCell):
                         # 检查step是否合法
 
                         if key_step == 0:
-                            raise IndexError("Step cannot be zero!")
+                            raise PyChipIndexError("Step cannot be zero!")
                         elif key_start <= key_stop and key_step < 0:
-                            raise IndexError(
+                            raise PyChipIndexError(
                                 "Step must be positive when!"
                                 " the start is less than stop"
                             )
                         elif key_start >= key_stop and key_step > 0:
-                            raise IndexError(
+                            raise PyChipIndexError(
                                 "Step must be negative when!"
                                 " the start is less than stop"
                             )
@@ -359,9 +363,9 @@ class Cell(BaseCell):
                         sel_list = verilog_range(key_start, key_stop, key_step)
                         return self.__op_get_step(sel_list)
                     else:
-                        raise TypeError(
-                            "Illegal type of step in the slice, "
-                            "step must be int"
+                        raise PyChipTypeError(
+                            f"Found illegal type [{type(key.step)}] for "
+                            "the step in the slice, which must be int"
                         )
                 else:
                     # 没有step
@@ -378,7 +382,10 @@ class Cell(BaseCell):
                         raise TypeError("Step in Slice of Cell must be of num")
 
             else:
-                raise TypeError("Error type found in slice of Cell")
+                raise PyChipTypeError(
+                    f"Found illegal type [start:{type(key.start)} and "
+                    f"stop:{type(key.stop)}] in slice of the Cell"
+                )
 
         elif isinstance(key, (int, float)):
             # 位选择
@@ -389,4 +396,6 @@ class Cell(BaseCell):
             # MUX
             return self.__op_bit_mux(key)
         else:
-            raise TypeError("Error type found in []")
+            raise PyChipTypeError(
+                f"Found illegal type [key:{type(key)} in slice of the Cell"
+            )
