@@ -1,7 +1,8 @@
 from pychip import *
-from .cmp_str import cmp_str
-from .rtl2str import rtl_files2str
 import pytest
+
+from .utils.cmp_str import cmp_str
+from .utils.rtl2str import rtl_files2str
 
 def top_cmp(top_module,rtl_type="sv",verilog_string="",sverilog_string=""):
     top = Top(PYCHIP_ERROR)
@@ -11,7 +12,7 @@ def top_cmp(top_module,rtl_type="sv",verilog_string="",sverilog_string=""):
     return cmp_str(golden_string,final_content,"golden","rtl_gen")
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture()
 def get_top():
     """generate top module for every task
     """
@@ -22,7 +23,7 @@ def get_top():
     return _make_top
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture()
 def top_cmp_fixt(get_top,request):
     """get parameters and compare rtl file with golden string
 

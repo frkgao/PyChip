@@ -1,7 +1,6 @@
 from copy import deepcopy
 import pytest
 from pychip import *
-from ..utils.test_top_cmp import top_cmp, top_cmp_fixt,get_top
 
 verilog_string = r"""// target_file::SpecialConstModule.v
 module SpecialConstModule(
@@ -1085,5 +1084,4 @@ def test_verilog():
 
 
 if __name__ == "__main__":
-    cmp_result = top_cmp(SpecialConstModule(),"sv",verilog_string,sverilog_string)
-    assert cmp_result == True
+    pass

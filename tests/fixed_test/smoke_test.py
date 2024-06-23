@@ -1,6 +1,5 @@
 from copy import deepcopy
 from pychip import *
-from utils.test_top_cmp import top_cmp_fixt,get_top
 
 import pytest
 

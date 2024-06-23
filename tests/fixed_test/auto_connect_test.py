@@ -2,7 +2,6 @@
 from copy import deepcopy
 import pytest
 from pychip import *
-from utils.test_top_cmp import top_cmp, top_cmp_fixt,get_top
 
 """
     测试自动连线功能
@@ -347,6 +346,7 @@ data = [
     (deepcopy(dut2),"v",wrapper_a_v_str,wrapper_a_sv_str),
 ]
 
+@pytest.mark.usefixtures("top_cmp_fixt")
 @pytest.mark.parametrize("top_cmp_fixt", data, indirect=True)
 def test_auto_connect(top_cmp_fixt):
     cmp_result = top_cmp_fixt
