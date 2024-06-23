@@ -59,31 +59,33 @@ class ModuleMeta(ABCMeta):
 
         return super().__new__(cls, name, base, attrs)
 
-    def __call__(self, *args, **kwds):
-        """
-        拦截Module实例的创建
-        """
-
-        module_filepath = str(Path(getsourcefile(self)).resolve())
+    def __init__(self, *args, **kwds):
+        super().__init__(*args, **kwds)
+        self.__file_path = str(Path(getsourcefile(self)).resolve())
         module_start_line = getsourcelines(self)[1]
         if (name := self.__name__) in _all_modules_types:
             if (
-                module_filepath,
+                self.__file_path,
                 module_start_line,
             ) != (module_src := _all_modules_types[name]):
                 raise PyChipDefError(
-                    f"\n{module_filepath}, line {module_start_line}: "
+                    f"\n{self.__file_path}, line {module_start_line}: "
                     f"Found duplicated Module: [{name}], conflicting "
                     "with the Module defined in the file: "
                     f"{module_src[0]}, line {module_src[1]}"
                 )
         else:
-            _all_modules_types[name] = (module_filepath, module_start_line)
+            _all_modules_types[name] = (self.__file_path, module_start_line)
+
+    def __call__(self, *args, **kwds):
+        """
+        拦截Module实例的创建
+        """
 
         new_module = self.__new__(
             self, self.__name__, self.__base__, self.__dict__
         )
-        new_module.__pre__(module_filepath)
+        new_module.__pre__(self.__file_path)
         self.__init__(new_module, *args, **kwds)
         mapped_kwargs = map_args2dict(self.__init__, *args, **kwds)
         new_module.__post__(mapped_kwargs)

@@ -43,29 +43,31 @@ class BundleMeta(ABCMeta):
 
         return super().__new__(cls, name, base, attrs)
 
-    def __call__(self, *args, **kwds):
-        """
-        拦截实例的创建
-        """
-
-        container_filepath = str(Path(getsourcefile(self)).resolve())
+    def __init__(self, *args, **kwds):
+        super().__init__(*args, **kwds)
+        self.__file_path = str(Path(getsourcefile(self)).resolve())
         container_start_line = getsourcelines(self)[1]
         if (name := self.__name__) in _all_container_types:
             if (
-                container_filepath,
+                self.__file_path,
                 container_start_line,
             ) != (container_src := _all_container_types[name]):
                 raise PyChipDefError(
-                    f"\n{container_filepath}, line {container_start_line}: "
+                    f"\n{self.__file_path}, line {container_start_line}: "
                     f"Found duplicated Bundle: [{name}], whose name "
                     "conflicts with Bundle defined in file: "
                     f"{container_src[0]}, line {container_src[1]}"
                 )
         else:
             _all_container_types[name] = (
-                container_filepath,
+                self.__file_path,
                 container_start_line,
             )
+
+    def __call__(self, *args, **kwds):
+        """
+        拦截实例的创建
+        """
 
         new_container = self.__new__(
             self, self.__name__, self.__base__, self.__doc__
