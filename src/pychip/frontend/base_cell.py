@@ -339,21 +339,28 @@ class Cell(BaseCell):
                             else int(key.step)
                         )
                         # 检查step是否合法
+
                         if key_step == 0:
                             raise IndexError("Step cannot be zero!")
                         elif key_start <= key_stop and key_step < 0:
-                            raise IndexError("Step must be positive!")
+                            raise IndexError(
+                                "Step must be positive when!"
+                                " the start is less than stop"
+                            )
                         elif key_start >= key_stop and key_step > 0:
-                            raise IndexError("Step must be negative!")
+                            raise IndexError(
+                                "Step must be negative when!"
+                                " the start is less than stop"
+                            )
 
-                        key_step = (
-                            (key_step + 1) if key_step > 0 else (key_step - 1)
-                        )
+                        if abs(key_step) == 1:
+                            return self.__op_get_no_step(key_start, key_stop)
+
                         sel_list = verilog_range(key_start, key_stop, key_step)
                         return self.__op_get_step(sel_list)
                     else:
                         raise TypeError(
-                            "Error type found in step of Slice, "
+                            "Illegal type of step in the slice, "
                             "step must be int"
                         )
                 else:

@@ -178,14 +178,16 @@ def verilog_range(start: int, stop: int, step: int) -> list[int]:
     tmp_start = start
     tmp_list: list[int] = []
     while tmp_start >= stop:
+        assert step < 0
         tmp_list.append(tmp_start)
-        tmp_start -= step
+        tmp_start += step
 
     if len(tmp_list) > 0:
         tmp_list.reverse()
         return tmp_list
 
     while tmp_start <= stop:
+        assert step > 0
         tmp_list.append(tmp_start)
         tmp_start += step
 

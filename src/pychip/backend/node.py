@@ -272,8 +272,9 @@ class WireNode(BaseNode):
                     if node is self:
                         continue
                     # 寻找可能的子模块
-                    if (node.get_parent_module() is not None) and (
-                        not node.have_same_parent_module(obj)
+                    if (
+                        node.get_parent_module() is not None
+                        and not node.have_same_parent_module(obj)
                     ):
                         # diver_node的父模块非本模块且不为空,则一定是子模块
                         if node.is_output():

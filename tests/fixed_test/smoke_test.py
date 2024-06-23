@@ -1,6 +1,6 @@
 from copy import deepcopy
 from pychip import *
-from ..utils.test_top_cmp import top_cmp_fixt,get_top
+from utils.test_top_cmp import top_cmp_fixt,get_top
 
 import pytest
 
@@ -169,11 +169,7 @@ always @(posedge clock or negedge reset_n) begin
                     {5'b0,i_a[31]};
     end
     else if (i_op == 10'sb101) begin
-        o_data <= {
-                i_a[0],
-                i_a[2],
-                i_a[4],
-                i_a[6]};
+        o_data <= i_a[0:7];
     end
     else if (i_op == -10'sd6) begin
         o_data <= i_a[i_b];
@@ -186,6 +182,22 @@ always @(posedge clock or negedge reset_n) begin
     end
     else if (i_op == 10'd9) begin
         o_data <= {4{adder_o_sum}};
+    end
+    else if (i_op == 10'd10) begin
+        o_data <= {
+                i_a[0],
+                i_a[2],
+                i_a[4],
+                i_a[6]};
+    end
+    else if (i_op == 10'b1011) begin
+        o_data <= i_a[6:0];
+    end
+    else if (i_op == 10'b1100) begin
+        o_data <= {
+                i_a[6],
+                i_a[3],
+                i_a[0]};
     end
     else begin
         o_data <= 32'b0;
@@ -483,11 +495,7 @@ always_ff @(posedge clock or negedge reset_n) begin
                     {5'b0,i_a[31]};
     end
     else if (i_op == 10'sb101) begin
-        o_data <= {
-                i_a[0],
-                i_a[2],
-                i_a[4],
-                i_a[6]};
+        o_data <= i_a[0:7];
     end
     else if (i_op == -10'sd6) begin
         o_data <= i_a[i_b];
@@ -500,6 +508,22 @@ always_ff @(posedge clock or negedge reset_n) begin
     end
     else if (i_op == 10'd9) begin
         o_data <= {4{adder_o_sum}};
+    end
+    else if (i_op == 10'd10) begin
+        o_data <= {
+                i_a[0],
+                i_a[2],
+                i_a[4],
+                i_a[6]};
+    end
+    else if (i_op == 10'b1011) begin
+        o_data <= i_a[6:0];
+    end
+    else if (i_op == 10'b1100) begin
+        o_data <= {
+                i_a[6],
+                i_a[3],
+                i_a[0]};
     end
     else begin
         o_data <= 32'b0;
@@ -698,6 +722,12 @@ class ALU(Module):
                             self.adder_2.o_sum
                         ).Elif(self.i_op == Dec(9))(
                             repeat(4,self.adder.o_sum)
+                        ).Elif(self.i_op == Dec(10))(
+                            self.i_a[0:6:2]
+                        ).Elif(self.i_op == Bin(11))(
+                            self.i_a[6:0:-1]
+                        ).Elif(self.i_op == Bin(12))(
+                            self.i_a[6:0:-3]
                         ).Else(
                             Bin(0)
                         )
