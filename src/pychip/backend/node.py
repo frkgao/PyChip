@@ -435,7 +435,7 @@ class RegNode(WireNode):
         # 复位相关
         self.reset_flag = False  # 异步复位标志
         self.reset_active_edge = False  # 默认复位低有效
-        self.reset_value = _ResetZeroNode  # 复位值,NumCell类型
+        self.reset_value: Optional[NumNode] = None  # 复位值,NumCell类型
 
     def have_same_reg_param(self, other: "RegNode") -> bool:
         # 判断是否有共同的时钟复位
