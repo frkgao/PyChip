@@ -9,8 +9,8 @@ from copy import copy
 from enum import Enum
 from typing import Any, Optional, Union
 
-from pychip.backend.tree import Tree
-from pychip.comm.comm import PRINT_TAG_NUM, remove_brackets
+from ..comm.comm import PRINT_TAG_NUM, remove_brackets
+from .tree import Tree
 
 __all__ = []
 

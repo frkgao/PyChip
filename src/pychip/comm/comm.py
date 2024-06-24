@@ -7,7 +7,7 @@ from functools import wraps
 from pathlib import Path
 from typing import Literal, Optional
 
-from pychip.comm.types import FileList
+from .types import FileList
 
 __all__ = []
 

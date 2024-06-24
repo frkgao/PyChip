@@ -3,12 +3,12 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from pychip.comm.log import PLogger, log_config
-from pychip.comm.open_io import StreamPool, io_handler_set, reset_open_io
-from pychip.frontend.base_module import BaseModule, _all_modules_types
-from pychip.frontend.bundle import _all_container_types
-from pychip.generator.gen_config import get_generator
-from pychip.generator.verilog_gen import VerilogGenerator
+from ..comm.log import PLogger, log_config
+from ..comm.open_io import StreamPool, io_handler_set, reset_open_io
+from ..generator.gen_config import get_generator
+from ..generator.verilog_gen import VerilogGenerator
+from .base_module import BaseModule, _all_modules_types
+from .bundle import _all_container_types
 
 
 def _get_verilog(module: BaseModule, rtl_type: VerilogGenerator) -> str:

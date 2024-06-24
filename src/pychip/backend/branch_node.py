@@ -5,8 +5,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Optional
 
-from pychip.backend.base_node import BaseNode, BranchTree
-from pychip.comm.comm import PRINT_TAG_NUM
+from ..comm.comm import PRINT_TAG_NUM
+from .base_node import BaseNode, BranchTree
 
 
 class CaseTree(BranchTree):

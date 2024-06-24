@@ -5,9 +5,9 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Callable, Literal, get_args
 
-from pychip.backend.obj import Obj
-from pychip.comm.types import FileList
-from pychip.generator.verilog_gen import (
+from ..backend.obj import Obj
+from ..comm.types import FileList
+from .verilog_gen import (
     VerilogGenerator,
     config_node_type_func,
     obj_sv_entry,

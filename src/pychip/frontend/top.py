@@ -9,22 +9,20 @@ from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 from typing import Optional
 
-from pychip import __version__
-from pychip.comm.comm import (
+from .. import __version__
+from ..comm.comm import (
     DESIGN_FILE,
     get_curdir,
     get_file_info,
     get_tmp_dir_path,
     make_tmp_dir,
 )
-from pychip.comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
-from pychip.comm.open_io import io_handler_set
-from pychip.comm.types import DesignInfo, FileList, HierarchyDict
-from pychip.frontend.base_module import BaseModule
-from pychip.frontend.tools import design_clear
-from pychip.generator.gen_config import Generator, get_generator
-
-__all__ = []
+from ..comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
+from ..comm.open_io import io_handler_set
+from ..comm.types import DesignInfo, FileList, HierarchyDict
+from ..generator.gen_config import Generator, get_generator
+from .base_module import BaseModule
+from .tools import design_clear
 
 
 class Top:

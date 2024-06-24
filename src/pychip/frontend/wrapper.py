@@ -6,12 +6,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from copy import deepcopy
 from typing import NoReturn
 
-from pychip.backend.node import InterfaceNode, IntfNodeKey
-from pychip.comm.log import WARNING
-from pychip.frontend.base_module import RawModule
-from pychip.frontend.interface import Interface
-
-__all__ = []
+from ..backend.node import InterfaceNode, IntfNodeKey
+from ..comm.log import WARNING
+from .base_module import RawModule
+from .interface import Interface
 
 
 class Wrapper(RawModule):

@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal, Optional
 
-from pychip.comm.comm import singleton
+from .comm import singleton
 
 
 def file_header(file: str) -> str:

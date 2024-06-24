@@ -5,9 +5,9 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Any, Generic, Literal, Optional, TypeVar
 
-from pychip.backend.base_node import BaseNode, IOType
-from pychip.comm.log import ERROR
-from pychip.comm.types import Hierarchy
+from ..comm.log import ERROR
+from ..comm.types import Hierarchy
+from .base_node import BaseNode, IOType
 
 __all__ = []
 

@@ -6,8 +6,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from collections.abc import Iterable
 from typing import Callable, Literal, Union
 
-from pychip.backend.base_node import BaseNode, BranchTree
-from pychip.backend.node import (
+from ..backend.base_node import BaseNode, BranchTree
+from ..backend.node import (
     ContainerNode,
     NumNode,
     # MemoryNode,
@@ -16,11 +16,11 @@ from pychip.backend.node import (
     RstEdge,
     WireNode,
 )
-from pychip.backend.obj import Obj
-from pychip.comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
-from pychip.comm.exception import PyChipTypeError
-from pychip.comm.log import DEBUG, ERROR, WARNING
-from pychip.comm.types import FileList
+from ..backend.obj import Obj
+from ..comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
+from ..comm.exception import PyChipTypeError
+from ..comm.log import DEBUG, ERROR, WARNING
+from ..comm.types import FileList
 
 __all__ = []
 
@@ -377,15 +377,6 @@ def branch_expression_gen(
     assign_type: str,
     indent_idx: int,
 ):
-    if driver_node is None:
-        ERROR(
-            0,
-            (
-                f"{obj.get_full_path_str()}, Cannot find driver for "
-                f"{load_node.get_full_name_in_module()}"
-            ),
-        )
-        return ""
     return (
         f"{' ' * PRINT_TAG_NUM * indent_idx}"
         f"{get_assign_expr(obj,load_node,driver_node,assign_type)};\n"
@@ -845,7 +836,7 @@ def reg_init_group_gen(
             vir_container = container.gen_virtual_container(None)
             container.assign_list = (vir_container,)
             for sub_node in reg_list:
-                if (node_driver := sub_node.assign_list) is None:
+                if sub_node.assign_list_empty:
                     ERROR(
                         0,
                         (
@@ -856,7 +847,7 @@ def reg_init_group_gen(
                     return ()
                 else:
                     vir_container._node_list[sub_node.dependent_id] = (
-                        node_driver[0]
+                        sub_node.assign_list[0]
                     )
 
         container.branch_driver = BranchTree()

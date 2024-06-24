@@ -6,11 +6,11 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from collections.abc import Iterable
 from typing import Optional, Union
 
-from pychip.backend.branch_node import BranchRoot
-from pychip.backend.node import OperatorNode
-from pychip.frontend.base_cell import BaseCell, Cell, comm_op_wrapper, reduce_op
-from pychip.frontend.branch import Branch, ElifBranch, branch_expression
-from pychip.frontend.cell import Num, RealCell
+from ..backend.branch_node import BranchRoot
+from ..backend.node import OperatorNode
+from .base_cell import BaseCell, Cell, comm_op_wrapper, reduce_op
+from .branch import Branch, ElifBranch, branch_expression
+from .cell import Num, RealCell
 
 
 def If(condition: Cell):

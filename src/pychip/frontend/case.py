@@ -3,14 +3,12 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-__all__ = []
-
 from typing import Optional, Union
 
-from pychip.backend.branch_node import BranchRoot, CaseTree, IsTree
-from pychip.frontend.base_cell import BaseCell, Cell
-from pychip.frontend.branch import Branch
-from pychip.frontend.cell import ZERO, Num, RealCell
+from ..backend.branch_node import BranchRoot, CaseTree, IsTree
+from .base_cell import BaseCell, Cell
+from .branch import Branch
+from .cell import ZERO, Num, RealCell
 
 
 class Is(Branch):

@@ -5,13 +5,11 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Optional, final
 
-from pychip.backend.node import WireNode
-from pychip.comm.comm import width_type_check
-from pychip.comm.exception import PyChipTypeError
-from pychip.comm.log import ERROR
-from pychip.frontend.cell import Num, RealCell, Reg, RegInit
-
-__all__ = []
+from ..backend.node import WireNode
+from ..comm.comm import width_type_check
+from ..comm.exception import PyChipTypeError
+from ..comm.log import ERROR
+from .cell import Num, RealCell, Reg, RegInit
 
 
 class Logic(RealCell):

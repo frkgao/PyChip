@@ -7,18 +7,16 @@ from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from typing import Generic, Literal, TypeVar, overload
 
-from pychip.backend.node import OperatorNode, VectorNode, vector_equal_check
-from pychip.comm.comm import verilog_pos_sel
-from pychip.comm.log import ADD_CHECK, ADD_ERROR
-from pychip.frontend.base_cell import BaseCell, Cell
-from pychip.frontend.branch import Branch
-from pychip.frontend.bundle import Bundle
-from pychip.frontend.case import Case, Is
-from pychip.frontend.cell import UNKNOWN, Reg, RegInit
-from pychip.frontend.io_cell import Logic
-from pychip.frontend.syntax import Dec, If
-
-__all__ = []
+from ..backend.node import OperatorNode, VectorNode, vector_equal_check
+from ..comm.comm import verilog_pos_sel
+from ..comm.log import ADD_CHECK, ADD_ERROR
+from .base_cell import BaseCell, Cell
+from .branch import Branch
+from .bundle import Bundle
+from .case import Case, Is
+from .cell import UNKNOWN, Reg, RegInit
+from .io_cell import Logic
+from .syntax import Dec, If
 
 T = TypeVar("T", covariant=True, bound=BaseCell)
 

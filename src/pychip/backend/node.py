@@ -7,18 +7,18 @@ from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from typing import Literal, Optional, Union
 
-from pychip.backend.base_node import BaseNode, IOType, NodeType
-from pychip.backend.branch_node import BranchRoot
-from pychip.backend.obj import Obj
-from pychip.comm.comm import (
+from ..comm.comm import (
     USER_TEMP_CELL_NAME,
     USER_TEMP_MOD_NAME,
     clog2,
     negative_singed_formatter,
     singleton,
 )
-from pychip.comm.exception import PyChipTypeError
-from pychip.comm.log import ADD_ERROR, ERROR, WARNING
+from ..comm.exception import PyChipTypeError
+from ..comm.log import ADD_ERROR, ERROR, WARNING
+from .base_node import BaseNode, IOType, NodeType
+from .branch_node import BranchRoot
+from .obj import Obj
 
 
 class WireNode(BaseNode):

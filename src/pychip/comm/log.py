@@ -14,8 +14,6 @@ from typing import ClassVar, Optional
 CHK_FAIL = True
 CHK_PASS = False
 
-__all__ = []
-
 
 class LogLevel(Enum):
     # 对应到logging的级别

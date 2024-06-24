@@ -5,10 +5,10 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import Generic, TypeVar, Union
 
-from pychip.backend.node import NumNode, OperatorNode, WireNode
-from pychip.comm.comm import get_min_width, verilog_range
-from pychip.comm.exception import PyChipIndexError, PyChipTypeError
-from pychip.comm.log import ADD_ERROR
+from ..backend.node import NumNode, OperatorNode, WireNode
+from ..comm.comm import get_min_width, verilog_range
+from ..comm.exception import PyChipIndexError, PyChipTypeError
+from ..comm.log import ADD_ERROR
 
 _T_Nodes = TypeVar("_T_Nodes", WireNode, OperatorNode)
 

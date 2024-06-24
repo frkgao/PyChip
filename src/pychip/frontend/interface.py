@@ -5,9 +5,9 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from typing import NoReturn, final
 
-from pychip.backend.node import InterfaceNode
-from pychip.comm.exception import PyChipTypeError
-from pychip.frontend.bundle import Bundle
+from ..backend.node import InterfaceNode
+from ..comm.exception import PyChipTypeError
+from .bundle import Bundle
 
 __all__ = []
 

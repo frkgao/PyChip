@@ -7,7 +7,7 @@ from collections.abc import Iterable
 from types import MethodType
 from typing import Literal, Optional, Union, final
 
-from pychip.backend.node import (
+from ..backend.node import (
     NumNode,
     OperatorNode,
     RegNode,
@@ -16,12 +16,10 @@ from pychip.backend.node import (
     ZeroNode,
     _ResetZeroNode,
 )
-from pychip.comm.comm import get_min_width, singleton, width_type_check
-from pychip.comm.log import ADD_ERROR, ERROR
-from pychip.frontend.base_cell import Cell, reduce_op
-from pychip.frontend.branch import Branch
-
-__all__ = []
+from ..comm.comm import get_min_width, singleton, width_type_check
+from ..comm.log import ADD_ERROR, ERROR
+from .base_cell import Cell, reduce_op
+from .branch import Branch
 
 
 class RealCell(Cell):

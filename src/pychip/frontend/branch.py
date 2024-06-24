@@ -1,9 +1,9 @@
 from copy import copy
 from typing import Union
 
-from pychip.backend.base_node import BranchTree
-from pychip.backend.branch_node import BranchRoot
-from pychip.frontend.base_cell import BaseCell, Cell
+from ..backend.base_node import BranchTree
+from ..backend.branch_node import BranchRoot
+from .base_cell import BaseCell, Cell
 
 
 class Branch:
