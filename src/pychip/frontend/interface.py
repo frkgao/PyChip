@@ -9,8 +9,6 @@ from ..backend.node import InterfaceNode
 from ..comm.exception import PyChipTypeError
 from .bundle import Bundle
 
-__all__ = []
-
 
 class Interface(Bundle):
     """the base class for user to create their own interface type"""

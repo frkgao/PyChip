@@ -11,12 +11,11 @@ from typing import Any, Generic, Literal, TypeVar, overload
 
 from ..backend.node import ContainerNode, UnknownNode, ZeroNode
 from ..comm.comm import EvalMember
-from ..comm.exception import PyChipDefError, PyChipTypeError
+from ..comm.exception import PyChipDefError, PyChipSystemError, PyChipTypeError
 from ..comm.log import ADD_ERROR
 from .base_cell import BaseCell
 from .branch import Branch
 from .cell import Num, RealCell, Reg, RegInit
-from .io_cell import Input, Output
 
 BUNDLE_TYPE_RESERVED = ("Bundle", "Interface", "Vector", "MixedVector")
 _all_container_types: dict[str, tuple[str, int]] = {}
@@ -43,24 +42,27 @@ class BundleMeta(ABCMeta):
 
     def __init__(self, *args, **kwds):
         super().__init__(*args, **kwds)
-        self.__file_path = str(Path(getsourcefile(self)).resolve())
-        container_start_line = getsourcelines(self)[1]
+
+        if (file_name := getsourcefile(self)) is not None:
+            curr_src = (
+                str(Path(file_name).resolve()),
+                getsourcelines(self)[1],
+            )
+        else:
+            raise PyChipSystemError(
+                f"Cannot get the source file of the module: {self.__name__}"
+            )
+
         if (name := self.__name__) in _all_container_types:
-            if (
-                self.__file_path,
-                container_start_line,
-            ) != (container_src := _all_container_types[name]):
+            if curr_src != (container_src := _all_container_types[name]):
                 raise PyChipDefError(
-                    f"\n{self.__file_path}, line {container_start_line}: "
+                    f"\n{curr_src[0]}, line {curr_src[1]}: "
                     f"Found duplicated Bundle: [{name}], whose name "
                     "conflicts with Bundle defined in file: "
                     f"{container_src[0]}, line {container_src[1]}"
                 )
         else:
-            _all_container_types[name] = (
-                self.__file_path,
-                container_start_line,
-            )
+            _all_container_types[name] = curr_src
 
     def __call__(self, *args, **kwds):
         """
@@ -165,12 +167,12 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
             else:
                 node.set_inout()
 
-    def as_input(self) -> "Bundle[Input]":
+    def as_input(self):
         self.__node__.set_input()
         self.__set_io("i")
         return self
 
-    def as_output(self) -> "Bundle[Output]":
+    def as_output(self):
         self.__node__.set_output()
         self.__set_io("o")
         return self
@@ -204,7 +206,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
         self.__node__.node_list_clear()
         self.__init_cnt += 1
 
-    def as_reg(self) -> "Bundle[Reg]":
+    def as_reg(self):
         """
         Convert the cell type of all the members into register WITHOUT reset pin
         """
@@ -214,7 +216,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
             self.__node__.parent_container.node_list_clear()
         return self
 
-    def as_reg_init(self) -> "Bundle[RegInit]":
+    def as_reg_init(self):
         """
         Convert the cell type of all the members into register WITH reset pin
 

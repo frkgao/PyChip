@@ -17,12 +17,13 @@ from ..comm.comm import (
     get_tmp_dir_path,
     make_tmp_dir,
 )
-from ..comm.log import ERROR, INFO, PYCHIP_INFO, PLogger, log_config
+from ..comm.log import INFO, PYCHIP_INFO, PLogger, log_config
 from ..comm.open_io import io_handler_set
 from ..comm.types import DesignInfo, FileList, HierarchyDict
+from ..generator.design_check import check_design
 from ..generator.gen_config import Generator, get_generator
 from .base_module import BaseModule
-from .tools import design_clear
+from .tools import _init_hierarchy, design_clear
 
 
 class Top:
@@ -169,8 +170,7 @@ class Top:
         self.__top_obj = top_module.__obj__
         self.__top_obj.set_obj_name(top_name := top_module.__class__.__name__)
         self.__top_obj.top_module = True
-        self.__top_obj.hierarchy_in_design = []
-        self.__top_obj.init_hierarchy()
+        _init_hierarchy(self.__top_obj)
         self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
         # 初始化所有模块层次
         self.__design["design_name"] = top_name
@@ -183,6 +183,11 @@ class Top:
                 - "sv": 生成`SystemVerilog` 文件
                 - "v" : 生成`Verilog` 文件
         """
+
+        if check_design(self.__top_obj):
+            design_clear()
+            return
+
         get_generator(rtl_type)(
             self.__top_obj, self.__file_list, self.__bb_file_list
         )
@@ -263,7 +268,9 @@ class Top:
             # file list generated: ${cwd}/MyModule.f
         """
         if not self.__top_parsed:
-            ERROR(0, "Top module has not been parsed!")
+            raise Exception(
+                "Cannot get the filelist of the design before evaluating"
+            )
             return
 
         filelist_name = f"{self.__top_obj.module_name}.f"

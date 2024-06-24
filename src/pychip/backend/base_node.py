@@ -12,8 +12,6 @@ from typing import Any, Optional, Union
 from ..comm.comm import PRINT_TAG_NUM, remove_brackets
 from .tree import Tree
 
-__all__ = []
-
 
 class NodeType(Enum):
     null = 10_000_000

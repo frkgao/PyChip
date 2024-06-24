@@ -59,3 +59,8 @@ ignore = []
 
 [tool.setuptools.dynamic]
 version = { attr = "pychip.__version__" }
+
+
+[tool.bandit]
+exclude_dirs = ["tests", "dist", ".venv", "docs", ".pytest_cache"]
+skips = ["B101"]

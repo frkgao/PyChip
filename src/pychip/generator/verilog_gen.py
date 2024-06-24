@@ -19,11 +19,8 @@ from ..backend.node import (
 from ..backend.obj import Obj
 from ..comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
 from ..comm.exception import PyChipTypeError
-from ..comm.log import DEBUG, ERROR, WARNING
+from ..comm.log import DEBUG
 from ..comm.types import FileList
-
-__all__ = []
-
 
 block_assign = "="
 non_block_assign = "<="
@@ -99,14 +96,12 @@ def obj_vlog_proc(
     bb_file_list: FileList,
     rtl_type: Literal["sv", "v"],
 ) -> None:
-    if obj.rtl_gen_enable:
-        print_en, obj.module_no = obj.get_module_no()
-
+    if not obj.is_bbox:
         # 必须等子模块都获取完module_no后,父模块才能开始rtl_gen
         for sub_module in obj.son_obj_list:
             obj_vlog_proc(sub_module, file_list, bb_file_list, rtl_type)
 
-        if print_en:
+        if obj.print_enable:
             rtl_dir, _ = get_file_info(obj.file_path)
             rtl_file_name = f"{obj.module_name}.{rtl_type}"
             rtl_full_path = str(rtl_dir.joinpath(rtl_file_name))
@@ -131,7 +126,9 @@ def verilog_gen(obj: Obj, rtl_full_path: str, file_mode: str) -> None:
         0,
         f"## RTL Gen, Module Name : {obj_full_path} ##",
     )
-    from pychip.comm.open_io import open_io
+
+    # re-import the open_io every time generating rtl
+    from ..comm.open_io import open_io
 
     with open_io(rtl_full_path, file_mode) as f:
         # 生成Module头和IO列表和内部信号列表
@@ -139,15 +136,9 @@ def verilog_gen(obj: Obj, rtl_full_path: str, file_mode: str) -> None:
         # 生成cell的表达式
         f.writelines(internal_expression_gen(obj, obj.internal_node_list))
         for sub_module in obj.son_obj_list:
-            if len(sub_module.input_list) == 0:
-                WARNING(
-                    9, f"{sub_module.get_module_name()} doesn't have input port"
-                )
             f.writelines(input_expression_gen(obj, sub_module.input_list))
             f.writelines(input_expression_gen(obj, sub_module.inout_list))
             f.writelines(sub_module_gen(sub_module, obj))
-        if len(obj.output_list) == 0 and len(obj.inout_list) == 0:
-            WARNING(8, f"{obj.get_module_name()} doesn't have output port")
         f.writelines(output_expression_gen(obj, obj.output_list))
         f.write(
             f"\n\nendmodule\n// -- Module [{obj.get_module_name()}] End -- //\n"
@@ -202,7 +193,6 @@ def module_begin(module: Obj) -> list:
     生成模块头、IO列表、内部信号列表
     """
 
-    module.cell_set = set()
     wr_list = [("module " + module.get_module_name())]
     wr_list.append("(\n")
     # 生成IO列表
@@ -223,8 +213,7 @@ def module_begin(module: Obj) -> list:
             wr_list.extend(io_declare_in_upper_module(module, node))
 
     wr_list.append("\n")
-    module.cell_set.clear()
-    module.cell_set = None
+    Obj._module_pool[module.module_name].clear()
     return wr_list
 
 
@@ -292,7 +281,7 @@ def io_declare(obj: Obj, node: WireNode):
 
     return (
         f"    {io_str:<7}{get_node_type(node)} {sign_str} {width_str:<12}",
-        f"{obj.check_repetitive_name(node):<24}",
+        f"{node.get_name_in_module(obj):<24}",
         f", //{node.get_type_str():<8} * {node.get_original_name()}\n",
     )
 
@@ -302,7 +291,7 @@ def signal_declare(obj: Obj, node: WireNode) -> Iterable[str]:
     sign_str = "signed" if node.signed else "      "
     return (
         f"{get_node_type(node)} {sign_str} {width_str:<16}"
-        f"{obj.check_repetitive_name(node):<24}; "
+        f"{node.get_name_in_module(obj):<24}; "
         f"// {node.get_type_str():<8} * {node.get_original_name()}\n",
     )
 
@@ -336,7 +325,7 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode):
 
 # def memory_declare(obj: Obj, node: MemoryNode):
 # """定义本模块中的memory信号, 只能是内部信号"""
-# mem_name = obj.check_repetitive_name(node)
+# mem_name = node.get_name_in_module(obj)
 # width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
 # return (
 #     f"{get_node_type(node)} {width_str:<15}{mem_name} "
@@ -477,59 +466,27 @@ def get_active_list(obj: Obj, node: RegNode) -> str:
     if node.default_clk is None:
         # 如果用户没有指定时钟,则使用模块默认的clk
         node.default_clk = obj.default_clk
-    # 再次检查
-    if node.default_clk is not None:
-        clk_name = node.default_clk.get_full_name_in_module()
-    else:
-        ERROR(
-            0,
-            f"Cannot find clock for Register: {node.get_full_name_in_module()}",
-        )
+    clk_name = node.default_clk.get_full_name_in_module()
     clk_edge = "posedge" if node.clk_posedge else "negedge"
     # 生成复位信息
     if node.reset_flag:  # 异步复位
-        if node.default_rst is None:
-            if obj.default_rst is None:
-                ERROR(
-                    0,
-                    "Cannot find reset for "
-                    f"Register: {node.get_full_name_in_module()}",
-                )
-            else:
-                rst_name = obj.default_rst.get_full_name_in_module()
-        else:
-            rst_name = node.default_rst.get_full_name_in_module()
-        rst_edge = "or posedge " if node.reset_active_edge else "or negedge "
+        rst_name = node.default_rst.get_full_name_in_module()
+        rst_edge = " or posedge " if node.reset_active_edge else " or negedge "
         rst_edge += rst_name
     else:  # 无复位或者同步复位寄存器
         rst_edge = ""
-    return f"({clk_edge} {clk_name} {rst_edge})"
+    return f"({clk_edge} {clk_name}{rst_edge})"
 
 
 def get_reset_branch(obj: Obj, node: Union[RegNode, ContainerNode]):
     """
     为寄存器单元设置时钟和复位并且生成复位分支
     """
+
     if node.default_rst is None:
-        # 如果用户没有指定复位,则使用模块默认的rst
         node.default_rst = obj.default_rst
-    # 存在复位,需要额外添加复位分支
-    if node.default_rst is None:
-        ERROR(
-            0,
-            "Error, Cannot find reset for "
-            f"Register: {node.get_full_name_in_module()}",
-        )
-    if not isinstance(node, ContainerNode):
-        width = node.width
-        if width < node.reset_value.min_width:
-            ERROR(
-                0,
-                "The minimal width required by reset value of"
-                f"[{node.get_full_name_in_module()}]"
-                "is larger than cell width!",
-            )
-    else:
+
+    if isinstance(node, ContainerNode):
         node.reset_value = node.gen_virtual_container(None)
         for i, sub_node in enumerate(node.node_list):
             if isinstance(sub_node, RegNode) and sub_node.is_reg_init():
@@ -547,33 +504,11 @@ def get_reset_branch(obj: Obj, node: Union[RegNode, ContainerNode]):
     return rst_branch
 
 
-def no_driver_proc(obj: Obj, node: WireNode) -> tuple:
-    if node.is_output():
-        ERROR(
-            88,
-            (
-                f"{obj.file_path} : {obj.obj_name}, "
-                f"No driver for output: {node.get_name_in_module(obj)}"
-            ),
-        )
-    else:
-        WARNING(
-            1,
-            (
-                f"{obj.file_path}: Cannot find any driver cell"
-                f" for [{node.get_name_in_module(obj)}]"
-            ),
-        )
-    return ()
-
-
 def wire_expression_gen(obj: Obj, node: WireNode):
     """
     wire 类型信号的处理函数
     """
     node.width_check_start(obj)
-    if node.no_driver:
-        return no_driver_proc(obj, node)
 
     if node.branch_driver is None:
         assign_expr = get_assign_expr(
@@ -602,25 +537,13 @@ def reg_expression_gen(obj: Obj, node: RegNode):
     reg 类型信号的处理函数
     """
     node.width_check_start(obj)
-    if node.no_driver:
-        return no_driver_proc(obj, node)
 
     if not node.assign_list_empty and node.branch_driver is not None:
-        # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
-        if not node.branch_driver.have_default_branch:
-            # 原Branch不存在Else分支,则可以追加
-            node.branch_driver.add_default_branch(node.assign_list[0])
-            node.branch_driver.leaf_node_list.append(node.assign_list[0])
-        else:
-            ERROR(
-                78,
-                (
-                    f"Error! Module: {obj.full_path_in_design}, "
-                    f"signal: {node.get_full_name_in_module()},"
-                    "Cannot append new default value to a branch "
-                    "which already has an Else branch"
-                ),
-            )
+        # 同时存在直接赋值和分支,需要将直接赋值作为分支的默认值
+        # 原Branch不存在Else分支,则可以追加
+        node.branch_driver.add_default_branch(node.assign_list[0])
+        node.branch_driver.leaf_node_list.append(node.assign_list[0])
+
     if node.reset_flag:
         rst_branch = get_reset_branch(obj, node)
         if node.branch_driver is None:
@@ -677,48 +600,17 @@ def reg_expression_gen(obj: Obj, node: RegNode):
 
 
 def container_expression_gen(obj: Obj, node: ContainerNode):
-    wire_list = []
-    reg_list = []
-    reg_init_list = []
-    independent_list = []
     expression_list = []
 
-    # 根据cell类型对每个node进行筛选
-    independent_list = node.get_independent_nodes
-    for sub_node in node.get_dependent_nodes:
-        if sub_node.is_reg():
-            # 如果是Reg节点
-            # node节点的时钟和复位与本模块不同,也要独立生成rtl
-            if sub_node.have_same_reg_param(node):
-                if sub_node.reset_flag:
-                    # 异步复位寄存器
-                    reg_init_list.append(sub_node)
-                else:
-                    # 无复位寄存器
-                    reg_list.append(sub_node)
-            else:
-                independent_list.append(sub_node)
-        else:
-            # wire节点
-            wire_list.append(sub_node)
-
-    if len(independent_list) == 0 and node.no_driver:
-        DEBUG(
-            1,
-            (
-                f"{obj.file_path}: Cannot find any driver cell "
-                f"for the container'{node.get_name_in_module(obj)}'"
-            ),
+    if len(node.wire_list) > 0:
+        expression_list.extend(wire_group_gen(obj, node, node.wire_list))
+    if len(node.reg_list) > 0:
+        expression_list.extend(reg_group_gen(obj, node, node.reg_list))
+    if len(node.reg_init_list) > 0:
+        expression_list.extend(
+            reg_init_group_gen(obj, node, node.reg_init_list)
         )
-
-    # 如果存在单独复制的成员,则所有成员必须全部单独复制
-    if len(wire_list) > 0:
-        expression_list.extend(wire_group_gen(obj, node, wire_list))
-    if len(reg_list) > 0:
-        expression_list.extend(reg_group_gen(obj, node, reg_list))
-    if len(reg_init_list) > 0:
-        expression_list.extend(reg_init_group_gen(obj, node, reg_init_list))
-    for ind_node in independent_list:
+    for ind_node in node.independent_list:
         expression_list.extend(node_expression_gen(obj, ind_node))
     return expression_list
 
@@ -730,13 +622,10 @@ def wire_group_gen(
         branch_expression = []
         for node in wire_list:
             node.width_check_start(obj)
-            if not node.assign_list_empty:
-                assign_expr = get_assign_expr(
-                    obj, node, node.assign_list[0], block_assign
-                )
-                branch_expression.append(f"assign {assign_expr};\n")
-            else:
-                return no_driver_proc(obj, node)
+            assign_expr = get_assign_expr(
+                obj, node, node.assign_list[0], block_assign
+            )
+            branch_expression.append(f"assign {assign_expr};\n")
         return branch_expression
     else:
         # 存在分支语句
@@ -769,15 +658,6 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
             f"{always_ff_str} @{get_active_list(obj,container)} begin\n"
         )
         for node in reg_list:
-            if node.assign_list_empty:
-                ERROR(
-                    0,
-                    (
-                        f"{obj.full_path_in_design}: Cannot find any driver"
-                        f"for container {container.get_full_name_in_module()}"
-                    ),
-                )
-                return ()
             node.width_check_start(obj)
             assign_expr = get_assign_expr(
                 obj, node, node.assign_list[0], non_block_assign
@@ -792,23 +672,13 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
         ]
         if not container.assign_list_empty:
             # 存在默认分支
-            if not container.branch_driver.have_default_branch:
-                assign_branch = BranchTree()
-                assign_branch.branch_name = "else"
-                assign_branch.expression = container.assign_list[0]
-                container.branch_driver.add_child(assign_branch)
-                container.branch_driver.leaf_node_list.append(
-                    container.assign_list[0]
-                )
-            else:
-                ERROR(
-                    20,
-                    (
-                        "cannot assign value to the register "
-                        f"[{container.get_full_name_in_module()}] "
-                        "who already have default branch"
-                    ),
-                )
+            assign_branch = BranchTree()
+            assign_branch.branch_name = "else"
+            assign_branch.expression = container.assign_list[0]
+            container.branch_driver.add_child(assign_branch)
+            container.branch_driver.leaf_node_list.append(
+                container.assign_list[0]
+            )
         branch_expression.extend(
             group_condition_branch_gen(
                 obj,
@@ -832,24 +702,6 @@ def reg_init_group_gen(
     if container.branch_driver is None:
         # 没有分支但有复位的寄存器,需要生成新的branch
         # 此时一定有赋值表达式,将该值作为else分支表达式
-        if container.assign_list_empty:
-            vir_container = container.gen_virtual_container(None)
-            container.assign_list = (vir_container,)
-            for sub_node in reg_list:
-                if sub_node.assign_list_empty:
-                    ERROR(
-                        0,
-                        (
-                            f"{obj.get_full_path_str()}, Cannot find driver"
-                            f"for {sub_node.get_full_name_in_module()}"
-                        ),
-                    )
-                    return ()
-                else:
-                    vir_container._node_list[sub_node.dependent_id] = (
-                        sub_node.assign_list[0]
-                    )
-
         container.branch_driver = BranchTree()
         container.branch_driver.add_child(rst_branch)
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)
@@ -862,20 +714,11 @@ def reg_init_group_gen(
         # 存在分支
         if not container.assign_list_empty:
             # 存在直接赋值和分支,需要将直接赋值作为分支的默认值
-            if not container.branch_driver.have_default_branch:
-                # 原Branch不存在Else分支,则可以追加
-                container.branch_driver.add_default_branch(
-                    container.assign_list[0]
-                )
-                container.branch_driver.leaf_node_list.append(
-                    container.assign_list[0]
-                )
-            else:
-                ERROR(
-                    20,
-                    "cannot assign value to the register "
-                    "who already have default branch",
-                )
+            # 原Branch不存在Else分支,则可以追加
+            container.branch_driver.add_default_branch(container.assign_list[0])
+            container.branch_driver.leaf_node_list.append(
+                container.assign_list[0]
+            )
         container.branch_driver.first_child.branch_name = "else if"
         container.branch_driver.insert_node_to_head(rst_branch)
         container.branch_driver.leaf_node_list.insert(0, container.reset_value)

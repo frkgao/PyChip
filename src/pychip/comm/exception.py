@@ -42,3 +42,11 @@ class PyChipIndexError(PyChipError):
     """
 
     pass
+
+
+class PyChipSystemError(PyChipError):
+    """
+    系统错误, 无法继续处理
+    """
+
+    pass

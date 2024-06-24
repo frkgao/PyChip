@@ -288,7 +288,6 @@ class RegInit(RealCell):
         self.set_clock_edge = MethodType(set_clock_edge, self)
         self.__node__._width = width_type_check(width, self)
         if init is None:
-            # take的概率大很多,因此将其放到前面
             self.__node__.set_reset_value(_ResetZeroNode)
         else:
             self.__node__.set_reset_value(init.__node__)

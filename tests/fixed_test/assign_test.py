@@ -50,7 +50,7 @@ always @(*) begin
         wire_data = data3_i;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (sel) begin
         reg_data <= data2_i;
     end
@@ -110,7 +110,7 @@ always @(*) begin
         wire_bundle3_data_q = my_data_bd2_i_data_q;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (sel) begin
         reg_bundle1_vld <= my_data_bd1_i_vld;
     end
@@ -121,7 +121,7 @@ always @(posedge clock ) begin
         reg_bundle1_vld <= 1'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     reg_bundle1_data_i <= my_data_i_i;
     reg_bundle1_data_q <= my_data_i_q;
 end
@@ -202,7 +202,7 @@ always_comb begin
         wire_data = data3_i;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (sel) begin
         reg_data <= data2_i;
     end
@@ -262,7 +262,7 @@ always_comb begin
         wire_bundle3_data_q = my_data_bd2_i_data_q;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (sel) begin
         reg_bundle1_vld <= my_data_bd1_i_vld;
     end
@@ -273,7 +273,7 @@ always_ff @(posedge clock ) begin
         reg_bundle1_vld <= '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     reg_bundle1_data_i <= my_data_i_i;
     reg_bundle1_data_q <= my_data_i_q;
 end
@@ -347,10 +347,9 @@ class AssignModule(Module):
         )
         self.reg_data @= self.data1_i
 
-        self.reg_init_data @= If(self.sel)(self.data2_i).Else(  # error
+        self.reg_init_data @= If(self.sel)(self.data2_i).Else(
             self.data3_i
         )
-        self.reg_init_data @= self.data1_i
 
         # 容器成员单独赋值
         self.wire_bundle1 @= ZERO

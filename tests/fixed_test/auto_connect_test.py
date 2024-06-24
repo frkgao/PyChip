@@ -43,16 +43,16 @@ endmodule
 // -- Module [AutoConnectModuleB] End -- //
 // target_file::AutoConnectWrapperB.v
 module AutoConnectWrapperB(
-    output wire                    A_B_0_a                 , //Wire     * A_B_0.a
-    output wire                    A_B_0_b                 , //Wire     * A_B_0.b
-    input  wire         [1:0]      A_B_0_c                   //Wire     * A_B_0.c
+    output wire                    A_B_a                   , //Wire     * A_B.a
+    output wire                    A_B_b                   , //Wire     * A_B.b
+    input  wire         [1:0]      A_B_c                     //Wire     * A_B.c
 );
 
 
 AutoConnectModuleB u_b(
-    .a_b_a                    (A_B_0_a),
-    .a_b_b                    (A_B_0_b),
-    .a_b_c                    (A_B_0_c)
+    .a_b_a                    (A_B_a),
+    .a_b_b                    (A_B_b),
+    .a_b_c                    (A_B_c)
 );
 
 
@@ -65,22 +65,22 @@ module AutoConnectWrapper(
     input  wire                    a_cr_rst_n                //Wire     * a_cr.rst_n
 );
 
-wire                        _AUTO_CONNECT_A_B_0_a   ; // Wire     * _AUTO_CONNECT_A_B_0.a
-wire                        _AUTO_CONNECT_A_B_0_b   ; // Wire     * _AUTO_CONNECT_A_B_0.b
-wire        [1:0]           _AUTO_CONNECT_A_B_0_c   ; // Wire     * _AUTO_CONNECT_A_B_0.c
+wire                        _AUTO_CONNECT_A_B_a     ; // Wire     * _AUTO_CONNECT_A_B.a
+wire                        _AUTO_CONNECT_A_B_b     ; // Wire     * _AUTO_CONNECT_A_B.b
+wire        [1:0]           _AUTO_CONNECT_A_B_c     ; // Wire     * _AUTO_CONNECT_A_B.c
 
 AutoConnectModuleA u_a(
     .clock                    (a_cr_clk),
     .reset_n                  (a_cr_rst_n),
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 AutoConnectWrapperB w_b(
-    .A_B_0_a                  (_AUTO_CONNECT_A_B_0_a),
-    .A_B_0_b                  (_AUTO_CONNECT_A_B_0_b),
-    .A_B_0_c                  (_AUTO_CONNECT_A_B_0_c)
+    .A_B_a                    (_AUTO_CONNECT_A_B_a),
+    .A_B_b                    (_AUTO_CONNECT_A_B_b),
+    .A_B_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 
@@ -121,16 +121,16 @@ endmodule
 // -- Module [AutoConnectModuleB] End -- //
 // target_file::AutoConnectWrapperB.sv
 module AutoConnectWrapperB(
-    output logic                    A_B_0_a                 , //Wire     * A_B_0.a
-    output logic                    A_B_0_b                 , //Wire     * A_B_0.b
-    input  logic         [1:0]      A_B_0_c                   //Wire     * A_B_0.c
+    output logic                    A_B_a                   , //Wire     * A_B.a
+    output logic                    A_B_b                   , //Wire     * A_B.b
+    input  logic         [1:0]      A_B_c                     //Wire     * A_B.c
 );
 
 
 AutoConnectModuleB u_b(
-    .a_b_a                    (A_B_0_a),
-    .a_b_b                    (A_B_0_b),
-    .a_b_c                    (A_B_0_c)
+    .a_b_a                    (A_B_a),
+    .a_b_b                    (A_B_b),
+    .a_b_c                    (A_B_c)
 );
 
 
@@ -143,22 +143,22 @@ module AutoConnectWrapper(
     input  logic                    a_cr_rst_n                //Wire     * a_cr.rst_n
 );
 
-logic                        _AUTO_CONNECT_A_B_0_a   ; // Wire     * _AUTO_CONNECT_A_B_0.a
-logic                        _AUTO_CONNECT_A_B_0_b   ; // Wire     * _AUTO_CONNECT_A_B_0.b
-logic        [1:0]           _AUTO_CONNECT_A_B_0_c   ; // Wire     * _AUTO_CONNECT_A_B_0.c
+logic                        _AUTO_CONNECT_A_B_a     ; // Wire     * _AUTO_CONNECT_A_B.a
+logic                        _AUTO_CONNECT_A_B_b     ; // Wire     * _AUTO_CONNECT_A_B.b
+logic        [1:0]           _AUTO_CONNECT_A_B_c     ; // Wire     * _AUTO_CONNECT_A_B.c
 
 AutoConnectModuleA u_a(
     .clock                    (a_cr_clk),
     .reset_n                  (a_cr_rst_n),
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 AutoConnectWrapperB w_b(
-    .A_B_0_a                  (_AUTO_CONNECT_A_B_0_a),
-    .A_B_0_b                  (_AUTO_CONNECT_A_B_0_b),
-    .A_B_0_c                  (_AUTO_CONNECT_A_B_0_c)
+    .A_B_a                    (_AUTO_CONNECT_A_B_a),
+    .A_B_b                    (_AUTO_CONNECT_A_B_b),
+    .A_B_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 
@@ -202,22 +202,22 @@ module AutoConnectWrapperA(
     input  wire                    a_cr_rst_n                //Wire     * a_cr.rst_n
 );
 
-wire                        _AUTO_CONNECT_A_B_0_a   ; // Wire     * _AUTO_CONNECT_A_B_0.a
-wire                        _AUTO_CONNECT_A_B_0_b   ; // Wire     * _AUTO_CONNECT_A_B_0.b
-wire        [1:0]           _AUTO_CONNECT_A_B_0_c   ; // Wire     * _AUTO_CONNECT_A_B_0.c
+wire                        _AUTO_CONNECT_A_B_a     ; // Wire     * _AUTO_CONNECT_A_B.a
+wire                        _AUTO_CONNECT_A_B_b     ; // Wire     * _AUTO_CONNECT_A_B.b
+wire        [1:0]           _AUTO_CONNECT_A_B_c     ; // Wire     * _AUTO_CONNECT_A_B.c
 
 AutoConnectModuleA u_a(
     .clock                    (a_cr_clk),
     .reset_n                  (a_cr_rst_n),
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 AutoConnectModuleB u_b(
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 
@@ -261,22 +261,22 @@ module AutoConnectWrapperA(
     input  logic                    a_cr_rst_n                //Wire     * a_cr.rst_n
 );
 
-logic                        _AUTO_CONNECT_A_B_0_a   ; // Wire     * _AUTO_CONNECT_A_B_0.a
-logic                        _AUTO_CONNECT_A_B_0_b   ; // Wire     * _AUTO_CONNECT_A_B_0.b
-logic        [1:0]           _AUTO_CONNECT_A_B_0_c   ; // Wire     * _AUTO_CONNECT_A_B_0.c
+logic                        _AUTO_CONNECT_A_B_a     ; // Wire     * _AUTO_CONNECT_A_B.a
+logic                        _AUTO_CONNECT_A_B_b     ; // Wire     * _AUTO_CONNECT_A_B.b
+logic        [1:0]           _AUTO_CONNECT_A_B_c     ; // Wire     * _AUTO_CONNECT_A_B.c
 
 AutoConnectModuleA u_a(
     .clock                    (a_cr_clk),
     .reset_n                  (a_cr_rst_n),
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 AutoConnectModuleB u_b(
-    .a_b_a                    (_AUTO_CONNECT_A_B_0_a),
-    .a_b_b                    (_AUTO_CONNECT_A_B_0_b),
-    .a_b_c                    (_AUTO_CONNECT_A_B_0_c)
+    .a_b_a                    (_AUTO_CONNECT_A_B_a),
+    .a_b_b                    (_AUTO_CONNECT_A_B_b),
+    .a_b_c                    (_AUTO_CONNECT_A_B_c)
 );
 
 
@@ -360,4 +360,8 @@ def test_verilog():
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(dut:=AutoConnectWrapper())
+    # top = Top().rtl_gen(dut:=AutoConnectWrapper())
+    # print(get_sverilog(deepcopy(dut)))
+    # print(get_verilog(deepcopy(dut)))
+    # print(get_verilog(deepcopy(dut2)))
+    print(get_sverilog(deepcopy(dut2)))

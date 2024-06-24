@@ -3,18 +3,13 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Any, Generic, Literal, Optional, TypeVar
+from typing import ClassVar, Literal, Optional
 
-from ..comm.log import ERROR
 from ..comm.types import Hierarchy
 from .base_node import BaseNode, IOType
 
-__all__ = []
 
-T_Node = TypeVar("T_Node", bound=BaseNode)
-
-
-class Obj(Generic[T_Node]):
+class Obj:
     __slots__ = (
         "obj_name",
         "module_name",
@@ -35,12 +30,14 @@ class Obj(Generic[T_Node]):
         "_input_list",
         "_output_list",
         "_inout_list",
-        "rtl_gen_enable",
+        "is_bbox",
         "parameter_list",
         "top_module",
         "is_wrapper",
-        "cell_set",
+        "print_enable",
     )
+
+    _module_pool: ClassVar[dict[str, set[str]]] = {}
 
     def __init__(
         self,
@@ -56,11 +53,11 @@ class Obj(Generic[T_Node]):
         self.obj_name: str = ""
         self.module_name = module_name  # 模块类型
         self.file_path = file_path
-        self.hierarchy_in_design = None  # 使用列表来储存层次
+        self.hierarchy_in_design: list = []  # 使用列表来储存层次
         self.full_path_in_design = []
         self.son_obj_list: list[Obj] = []  # 子模块列表
-        self.internal_node_list: list[T_Node] = []
-        self.io_list: list[T_Node] = []
+        self.internal_node_list: list[BaseNode] = []
+        self.io_list: list[BaseNode] = []
         self.tmp_node_cnt = 0  # 记录本模块有多少个临时cell变量
         self.tmp_obj_cnt = 0  # 记录本模块有多少个临时module变量
         self.obj_found_flag = False  # 本模块是否被索引到
@@ -71,16 +68,17 @@ class Obj(Generic[T_Node]):
 
         self.default_clk = default_clk
         self.default_rst = default_rst
-        self._input_list: Optional[list[T_Node]] = None
-        self._output_list: Optional[list[T_Node]] = None
-        self._inout_list: Optional[list[T_Node]] = None
+        self._input_list: Optional[list[BaseNode]] = None
+        self._output_list: Optional[list[BaseNode]] = None
+        self._inout_list: Optional[list[BaseNode]] = None
 
-        self.rtl_gen_enable = True
+        self.is_bbox = False
         self.parameter_list: Optional[list] = None
 
         self.top_module: bool = False
         self.is_wrapper: bool = False
-        self.cell_set: Optional[set] = None
+
+        self.print_enable: bool = False
 
     def set_obj_name(self, obj_name: str):
         """
@@ -88,28 +86,18 @@ class Obj(Generic[T_Node]):
         """
         self.obj_name = obj_name
 
-    def set_hierarchy(self, hierarchy: list):
-        """
-        设置本对象在设计中的层次\n
-        模块层次以List形式储存
-        """
-
-        self.hierarchy_in_design = hierarchy
-
     @property
     def get_full_path(self) -> list:
         """
         合成并返回本对象在设计中的层次
         """
         if self.full_path_in_design == []:
-            if self.hierarchy_in_design is not None:
-                self.full_path_in_design.extend(self.hierarchy_in_design)
-            if self.obj_name != "":
-                self.full_path_in_design.append(self.obj_name)
+            self.full_path_in_design.extend(self.hierarchy_in_design)
+            self.full_path_in_design.append(self.obj_name)
 
         return self.full_path_in_design
 
-    def cell_node_list_append(self, node: T_Node):
+    def cell_node_list_append(self, node: BaseNode):
         """
         将node添加到obj中
         """
@@ -156,25 +144,6 @@ class Obj(Generic[T_Node]):
         self.tmp_node_cnt += 1
         return self.tmp_node_cnt
 
-    def check_repetitive_name(self, node: Any) -> str:
-        node_name: str = node.get_name_in_module(self)
-        if node_name not in self.cell_set:
-            self.cell_set.add(node_name)
-            return node_name
-        else:
-            ERROR(
-                90,
-                (
-                    f"{self.file_path}: Found the name conflict"
-                    f": [{node.get_original_name()}] between cells "
-                    f"in [{self.get_module_name()}], Please Check!"
-                ),
-            )
-            return (
-                f"{node.get_name_in_module(self)}"
-                "/*FIXME, found name conflicts between two cells*/"
-            )
-
     def get_tmp_obj_cnt(self):
         self.tmp_obj_cnt += 1
         return self.tmp_obj_cnt
@@ -205,13 +174,6 @@ class Obj(Generic[T_Node]):
         for node in self.internal_node_list:
             node.init_all_user_tmp_var(self)
 
-    def init_hierarchy(self):
-        for obj in self.son_obj_list:
-            new_hierarchy = self.hierarchy_in_design.copy()
-            new_hierarchy.append(self.obj_name)
-            obj.set_hierarchy(new_hierarchy)
-            obj.init_hierarchy()
-
     def get_full_path_str(self, separator: str = ".") -> str:
         """
         以字符串形式打印对象在设计中的层次
@@ -229,15 +191,17 @@ class Obj(Generic[T_Node]):
             [son_obj.get_module_hierarchy() for son_obj in self.son_obj_list],
         )
 
-    def get_module_no(self):
+    def gen_module_no(self) -> None:
         """
         获取同类模块生成顺序
         """
         if self.args_no in self.module_no_list:
-            return False, self.module_no_list.index(self.args_no)
+            self.print_enable = False
+            self.module_no = self.module_no_list.index(self.args_no)
         else:
             self.module_no_list.append(self.args_no)
-            return True, len(self.module_no_list) - 1
+            self.print_enable = True
+            self.module_no = len(self.module_no_list) - 1
 
     def get_module_name(self) -> str:
         if self.module_no == 0:
@@ -246,6 +210,7 @@ class Obj(Generic[T_Node]):
             return self.module_name + str(self.module_no)
 
     def report_interface_connections(self) -> list[str]:
+        # TODO, 重构! 返回dict结构并序列化到json中
         rpt_list = []
         place = self.get_full_path_str("/")
         if self.is_wrapper:
@@ -326,3 +291,12 @@ class Obj(Generic[T_Node]):
         return tuple(
             map(lambda x: (x.get_full_name_in_module(), x.width), io_list)
         )
+
+    def get_all_obj(self) -> list["Obj"]:
+        all_obj = []
+        stack = [self]
+        while len(stack) > 0:
+            stack_top = stack.pop()
+            all_obj.append(stack_top)
+            stack.extend(stack_top.son_obj_list)
+        return all_obj

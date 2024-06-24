@@ -14,8 +14,6 @@ from .verilog_gen import (
     obj_v_entry,
 )
 
-__all__ = []
-
 # TODO, add entry point to support plugins
 Generator = Literal[VerilogGenerator]
 

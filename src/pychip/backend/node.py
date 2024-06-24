@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from collections.abc import Iterable, Sequence
 from copy import deepcopy
-from typing import Literal, Optional, Union
+from typing import Literal, Optional, Union, cast
 
 from ..comm.comm import (
     USER_TEMP_CELL_NAME,
@@ -463,7 +463,7 @@ class RegNode(WireNode):
         self.cell_init_completed = other.cell_init_completed
         return self
 
-    def set_reset_value(self, reset_node):
+    def set_reset_value(self, reset_node: "NumNode"):
         self.reset_flag = True
         self.reset_value = reset_node
         self.reset_value.assign_list = (self,)
@@ -476,6 +476,10 @@ class ContainerNode(RegNode):
     __slots__ = (
         "_node_list",
         "__flatten_list",
+        "wire_list",
+        "reg_list",
+        "reg_init_list",
+        "independent_list",
     )
 
     def __init__(self) -> None:
@@ -483,6 +487,46 @@ class ContainerNode(RegNode):
         self.node_type = NodeType.container
         self._node_list: list[Union[WireNode, ContainerNode]] = []
         self.__flatten_list: Optional[list[WireNode]] = None
+        self.wire_list: list[WireNode] = []
+        self.reg_list: list[RegNode] = []
+        self.reg_init_list: list[RegNode] = []
+        self.independent_list: list[WireNode | ContainerNode] = []
+
+    def get_independent_nodes(self):
+        """返回每个独立节点"""
+        stack: list[Union[WireNode, ContainerNode]] = self._node_list.copy()
+        stack.reverse()
+        while len(stack) != 0:
+            stack_top = stack.pop()
+            if isinstance(stack_top, ContainerNode):
+                if not stack_top.independent_flag:
+                    reverse_nodes = stack_top._node_list.copy()
+                    reverse_nodes.reverse()
+                    stack.extend(reverse_nodes)
+                else:
+                    self.independent_list.append(stack_top)
+            else:
+                if stack_top.independent_flag:
+                    self.independent_list.append(stack_top)
+
+    def member_partition(self):
+        self.get_independent_nodes()
+        for sub_node in self.get_dependent_nodes:
+            if isinstance(sub_node, RegNode):
+                # 如果是Reg节点
+                # node节点的时钟和复位与本模块不同,也要独立生成rtl
+                if sub_node.have_same_reg_param(self):
+                    if sub_node.reset_flag:
+                        # 异步复位寄存器
+                        self.reg_init_list.append(sub_node)
+                    else:
+                        # 无复位寄存器
+                        self.reg_list.append(sub_node)
+                else:
+                    self.independent_list.append(sub_node)
+            else:
+                # wire节点
+                self.wire_list.append(sub_node)
 
     def node_list_clear(self):
         if self.__flatten_list is None:
@@ -544,27 +588,6 @@ class ContainerNode(RegNode):
 
         for node in self.node_list:
             node.init_all_user_tmp_var(obj, input_scan_flag)
-
-    @property
-    def get_independent_nodes(self) -> list["WireNode | ContainerNode"]:
-        """返回每个独立节点"""
-        independent_list = []
-        stack: list[Union[WireNode, ContainerNode]] = self._node_list.copy()
-        stack.reverse()
-        while len(stack) != 0:
-            stack_top = stack.pop()
-            if isinstance(stack_top, ContainerNode):
-                if not stack_top.independent_flag:
-                    reverse_nodes = stack_top._node_list.copy()
-                    reverse_nodes.reverse()
-                    stack.extend(reverse_nodes)
-                else:
-                    independent_list.append(stack_top)
-            else:
-                if stack_top.independent_flag:
-                    independent_list.append(stack_top)
-
-        return independent_list
 
     @property
     def get_dependent_nodes(self) -> list[WireNode]:
@@ -788,7 +811,7 @@ class InterfaceNode(ContainerNode):
         self.origin: Optional[InterfaceNode] = None
         self.pair: Optional[InterfaceNode] = None
         self.interface_name = None
-        self.sub_id = 0
+        self.sub_id: Optional[int] = None
         self._node_list: list[InterfaceNode] = []
 
     def get_interface_key(self) -> IntfNodeKey:
@@ -796,6 +819,13 @@ class InterfaceNode(ContainerNode):
 
     def is_interface(self) -> bool:
         return True
+
+    @property
+    def get_synthetic_name(self) -> str:
+        if self.sub_id is None:
+            return cast(str, self.interface_name)
+        else:
+            return f"{self.interface_name}_{self.sub_id}"
 
     def interface_connect_check(self, other: "InterfaceNode") -> bool:
         # TODO, 需要将异常改为log,因此需要返回bool类型
@@ -824,12 +854,16 @@ class InterfaceNode(ContainerNode):
         return True
 
     @staticmethod
-    def interface_connect(node1: "InterfaceNode", node2: "InterfaceNode"):
+    def interface_connect(node1: ContainerNode, node2: ContainerNode):
         for i, node in enumerate(node1._node_list):
             other_node = node2._node_list[i]
-            if node.is_container():
+            if isinstance(node, ContainerNode):
                 node.assign_list = (other_node,)
                 node.branch_driver = None
+                if not isinstance(other_node, ContainerNode):
+                    raise PyChipTypeError(
+                        "Found mismatch when connecting two interface nodes"
+                    )
                 InterfaceNode.interface_connect(node, other_node)
                 continue
             if node.is_input():

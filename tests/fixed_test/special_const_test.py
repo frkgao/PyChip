@@ -137,7 +137,7 @@ always @(*) begin
 end
 assign t_v0_0 = 3'b0;
 assign t_v0_1 = 3'b0;
-always @(posedge clock ) begin
+always @(posedge clock) begin
     t_v1_0 <= 3'b0;
     t_v1_1 <= 3'b0;
 end
@@ -163,7 +163,7 @@ always @(*) begin
         t_v3_1 = 3'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (i_2 < 2'b0) begin
         t_v4_0 <= t_v1_0;
     end
@@ -171,7 +171,7 @@ always @(posedge clock ) begin
         t_v4_0 <= 3'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (i_2 < 2'b0) begin
         t_v4_1 <= t_v1_1;
     end
@@ -179,7 +179,7 @@ always @(posedge clock ) begin
         t_v4_1 <= 3'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (i_2 > 2'b0) begin
         t_v4_2 <= t_v3_0;
     end
@@ -187,7 +187,7 @@ always @(posedge clock ) begin
         t_v4_2 <= 3'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (i_2 > 2'b0) begin
         t_v4_3 <= t_v3_1;
     end
@@ -284,16 +284,16 @@ always @(*) begin
         t_vv2_1_3 = 1'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     t_vs1_0 <= t_v0_0;
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     t_vs1_1 <= t_v1_0;
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     t_vs1_2 <= t_v1_1;
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     t_vs1_3 <= 3'b0;
 end
 always @(posedge clock or negedge reset_n) begin
@@ -574,7 +574,7 @@ always_comb begin
 end
 assign t_v0_0 = '0;
 assign t_v0_1 = '0;
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     t_v1_0 <= '0;
     t_v1_1 <= '0;
 end
@@ -600,7 +600,7 @@ always_comb begin
         t_v3_1 = '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (i_2 < 2'b0) begin
         t_v4_0 <= t_v1_0;
     end
@@ -608,7 +608,7 @@ always_ff @(posedge clock ) begin
         t_v4_0 <= '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (i_2 < 2'b0) begin
         t_v4_1 <= t_v1_1;
     end
@@ -616,7 +616,7 @@ always_ff @(posedge clock ) begin
         t_v4_1 <= '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (i_2 > 2'b0) begin
         t_v4_2 <= t_v3_0;
     end
@@ -624,7 +624,7 @@ always_ff @(posedge clock ) begin
         t_v4_2 <= '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (i_2 > 2'b0) begin
         t_v4_3 <= t_v3_1;
     end
@@ -721,16 +721,16 @@ always_comb begin
         t_vv2_1_3 = '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     t_vs1_0 <= t_v0_0;
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     t_vs1_1 <= t_v1_0;
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     t_vs1_2 <= t_v1_1;
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     t_vs1_3 <= '0;
 end
 always_ff @(posedge clock or negedge reset_n) begin

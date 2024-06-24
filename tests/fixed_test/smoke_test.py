@@ -67,7 +67,6 @@ module ALU(
     output reg                     iq_comb2_o_data_vld       //RegInit  * iq_comb2_o.data_vld
 );
 
-reg         [15:0]          iq_a_i_data_i/*FIXME, found name conflicts between two cells*/; // RegInit  * iq_a_i_data_i
 reg         [3:0]           num1                    ; // RegInit  * num1
 reg         [1:0]           num2                    ; // Reg      * num2
 wire                        any1                    ; // Wire     * any1
@@ -78,14 +77,6 @@ wire        [15:0]          adder_2_i_b             ; // Wire     * i_b
 wire        [15:0]          adder_2_i_c             ; // Wire     * i_c
 reg         [15:0]          adder_2_o_sum           ; // Wire     * o_sum
 
-always @(posedge clock or negedge reset_n) begin
-    if (reset_n == 1'b0) begin
-        iq_a_i_data_i <= 16'b0;
-    end
-    else begin
-        iq_a_i_data_i <= iq_b_i_data_q;
-    end
-end
 always @(posedge clock or posedge reset_n) begin
     if (reset_n == 1'b1) begin
         num1 <= 4'b0;
@@ -94,7 +85,7 @@ always @(posedge clock or posedge reset_n) begin
         num1 <= 4'd10;
     end
 end
-always @(negedge clock ) begin
+always @(negedge clock) begin
     num2 <= 2'sd1;
 end
 assign any1 = (i_a == i_b) || (i_op == 10'b1) || iq_a_i_data_i;
@@ -238,7 +229,7 @@ always @(*) begin
         iq_comb0_o_data_q = 16'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (i_op <= 10'b1) begin
         iq_comb1_o_data_data_i <= iq_a_i_data_i;
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
@@ -393,7 +384,6 @@ module ALU(
     output logic                    iq_comb2_o_data_vld       //RegInit  * iq_comb2_o.data_vld
 );
 
-logic        [15:0]          iq_a_i_data_i/*FIXME, found name conflicts between two cells*/; // RegInit  * iq_a_i_data_i
 logic        [3:0]           num1                    ; // RegInit  * num1
 logic        [1:0]           num2                    ; // Reg      * num2
 logic                        any1                    ; // Wire     * any1
@@ -404,14 +394,6 @@ logic        [15:0]          adder_2_i_b             ; // Wire     * i_b
 logic        [15:0]          adder_2_i_c             ; // Wire     * i_c
 logic        [15:0]          adder_2_o_sum           ; // Wire     * o_sum
 
-always_ff @(posedge clock or negedge reset_n) begin
-    if (reset_n == 1'b0) begin
-        iq_a_i_data_i <= '0;
-    end
-    else begin
-        iq_a_i_data_i <= iq_b_i_data_q;
-    end
-end
 always_ff @(posedge clock or posedge reset_n) begin
     if (reset_n == 1'b1) begin
         num1 <= '0;
@@ -420,7 +402,7 @@ always_ff @(posedge clock or posedge reset_n) begin
         num1 <= 4'd10;
     end
 end
-always_ff @(negedge clock ) begin
+always_ff @(negedge clock) begin
     num2 <= 2'sd1;
 end
 assign any1 = (i_a == i_b) || (i_op == 10'b1) || iq_a_i_data_i;
@@ -564,7 +546,7 @@ always_comb begin
         iq_comb0_o_data_q = '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (i_op <= 10'b1) begin
         iq_comb1_o_data_data_i <= iq_a_i_data_i;
         iq_comb1_o_data_data_q <= iq_a_i_data_q;
@@ -690,8 +672,6 @@ class ALU(Module):
         self.iq_comb2_o= IQPath(16).as_output().as_reg_init()
         self.iq_comb2_o.data.data_i.set_reset_value(Dec(3))
 
-        self.iq_a_i_data_i = RegInit()
-        self.iq_a_i_data_i @= self.iq_b_i.data_q
 
         self.adder      = Adder(width)
         self.adder.i_a  @= UNKNOWN

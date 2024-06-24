@@ -141,7 +141,7 @@ class Vector(Bundle, Generic[T]):
             if value[0] is self:
                 driver_cell = value[1]
                 if self.__len__() > 0:
-                    if type(self.__vec__[0]) == type(driver_cell):
+                    if type(self.__vec__[0]) is type(driver_cell):
                         if not vector_equal_check(
                             self.__vec__[0].__node__, driver_cell.__node__
                         ):

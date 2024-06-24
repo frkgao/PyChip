@@ -11,7 +11,7 @@ from typing import Any, ClassVar, final
 from ..backend.node import ContainerNode, InterfaceNode
 from ..backend.obj import Obj
 from ..comm.comm import EvalMember
-from ..comm.exception import PyChipDefError
+from ..comm.exception import PyChipDefError, PyChipSystemError
 from ..comm.log import ADD_ERROR, ADD_WARNING
 from .base_cell import BaseCell
 from .cell import Num, RealCell
@@ -59,21 +59,30 @@ class ModuleMeta(ABCMeta):
 
     def __init__(self, *args, **kwds):
         super().__init__(*args, **kwds)
-        self.__file_path = str(Path(getsourcefile(self)).resolve())
-        module_start_line = getsourcelines(self)[1]
+
+        if (file_name := getsourcefile(self)) is not None:
+            self.__file_path = str(Path(file_name).resolve())
+        else:
+            raise PyChipSystemError(
+                f"Cannot get the source file of the module: {self.__name__}"
+            )
+
+        curr_src = (
+            self.__file_path,
+            getsourcelines(self)[1],
+        )
+
         if (name := self.__name__) in _all_modules_types:
-            if (
-                self.__file_path,
-                module_start_line,
-            ) != (module_src := _all_modules_types[name]):
+            if curr_src != (module_src := _all_modules_types[name]):
                 raise PyChipDefError(
-                    f"\n{self.__file_path}, line {module_start_line}: "
+                    f"\n{curr_src[0]}, line {curr_src[1]}: "
                     f"Found duplicated Module: [{name}], conflicting "
                     "with the Module defined in the file: "
                     f"{module_src[0]}, line {module_src[1]}"
                 )
         else:
-            _all_modules_types[name] = (self.__file_path, module_start_line)
+            _all_modules_types[name] = curr_src
+            Obj._module_pool[name] = set()
 
     def __call__(self, *args, **kwds):
         """
@@ -81,12 +90,15 @@ class ModuleMeta(ABCMeta):
         """
 
         new_module = self.__new__(
-            self, self.__name__, self.__base__, self.__dict__
+            self,  # type: ignore
+            self.__name__,
+            self.__base__,
+            self.__dict__,  # type: ignore
         )
-        new_module.__pre__(self.__file_path)
+        new_module.__pre__(self.__file_path)  # type: ignore
         self.__init__(new_module, *args, **kwds)
         mapped_kwargs = map_args2dict(self.__init__, *args, **kwds)
-        new_module.__post__(mapped_kwargs)
+        new_module.__post__(mapped_kwargs)  # type: ignore
 
         return new_module
 
@@ -279,20 +291,19 @@ class BaseModule(metaclass=ModuleMeta):
     def __connect_flipped_interface(
         self, node1: InterfaceNode, node2: InterfaceNode
     ):
-        if (
-            node1.get_parent_module() is None
-            or node2.get_parent_module() is None
-        ):
+        if (node1_parent := node1.get_parent_module()) is None or (
+            node2_parent := node2.get_parent_module()
+        ) is None:
             raise Exception("Cannot connect two interfaces outside the scope!")
 
         internal_node = node1.convert_to_wire()
         internal_node.set_auto()
         internal_node.cell_name = "_".join(
             (
-                node1.get_parent_module().obj_name,
+                node1_parent.obj_name,
                 node1.cell_name,
                 "To",
-                node2.get_parent_module().obj_name,
+                node2_parent.obj_name,
                 node2.cell_name,
             )
         )
@@ -421,7 +432,7 @@ class Module(BaseModule):
 class BBParameter:
     def __init__(self, default_value: Num) -> None:
         self._value = default_value.__node__
-        self._name: str = None
+        self._name: str = ""
 
     @property
     def name(self) -> str:
@@ -440,8 +451,8 @@ class BlackBox(BaseModule):
         super().__pre__(filepath)
         self.__bb_path = None
 
-    def __post__(self, kwargs, filepath):
-        super().__post__(kwargs, filepath)
+    def __post__(self, kwargs):
+        super().__post__(kwargs)
         if self.__bb_path is None:
             raise NotImplementedError(
                 f"Must set file path for Block Box: {self.__obj__.module_name}!"
@@ -453,7 +464,7 @@ class BlackBox(BaseModule):
             self.__obj__.file_path = self.__bb_path
             self.__obj__.son_obj_list.clear()
             self.__obj__.internal_node_list.clear()
-            self.__obj__.rtl_gen_enable = False
+            self.__obj__.is_bbox = True
             self.__obj__.module_no = 0
 
         self.__init_all_parameter()

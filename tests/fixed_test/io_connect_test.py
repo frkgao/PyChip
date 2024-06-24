@@ -260,7 +260,7 @@ always @(posedge clock or negedge reset_n) begin
         data_b_o <= 2'b0;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (data_vld_i) begin
         data_c_o <= data_a_i;
     end
@@ -286,7 +286,7 @@ always @(posedge clock or negedge reset_n) begin
     end
 end
 assign data_j_o = 3'b0;
-always @(posedge clock ) begin
+always @(posedge clock) begin
     complex_a_o_real <= 8'b0;
     complex_a_o_imag <= 8'b0;
 end
@@ -302,7 +302,7 @@ always @(posedge clock or negedge reset_n) begin
 end
 assign complex_c_o_real = 8'b0;
 assign complex_c_o_imag = 8'b0;
-always @(posedge clock ) begin
+always @(posedge clock) begin
     complex_d_o_real <= 8'b0;
     complex_d_o_imag <= 8'b0;
 end
@@ -394,7 +394,7 @@ always @(*) begin
         complex_b_imag = u_a_complex_b_o_imag;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     data_a <= u_a_data_a_o;
 end
 always @(posedge clock or negedge reset_n) begin
@@ -426,7 +426,7 @@ always @(posedge clock or negedge reset_n) begin
     end
 end
 assign data_f = u_a_data_e_o;
-always @(posedge clock ) begin
+always @(posedge clock) begin
     if (sel_i) begin
         data_g <= data_c;
     end
@@ -558,7 +558,7 @@ always @(*) begin
         complex_d_o_imag = 8'bx;
     end
 end
-always @(posedge clock ) begin
+always @(posedge clock) begin
     data_a_o <= u_a_data_g_o;
 end
 assign data_b_o = u_a_data_h_o;
@@ -631,7 +631,7 @@ always_ff @(posedge clock or negedge reset_n) begin
         data_b_o <= '0;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (data_vld_i) begin
         data_c_o <= data_a_i;
     end
@@ -657,7 +657,7 @@ always_ff @(posedge clock or negedge reset_n) begin
     end
 end
 assign data_j_o = '0;
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     complex_a_o_real <= '0;
     complex_a_o_imag <= '0;
 end
@@ -673,7 +673,7 @@ always_ff @(posedge clock or negedge reset_n) begin
 end
 assign complex_c_o_real = '0;
 assign complex_c_o_imag = '0;
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     complex_d_o_real <= '0;
     complex_d_o_imag <= '0;
 end
@@ -765,7 +765,7 @@ always_comb begin
         complex_b_imag = u_a_complex_b_o_imag;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     data_a <= u_a_data_a_o;
 end
 always_ff @(posedge clock or negedge reset_n) begin
@@ -797,7 +797,7 @@ always_ff @(posedge clock or negedge reset_n) begin
     end
 end
 assign data_f = u_a_data_e_o;
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     if (sel_i) begin
         data_g <= data_c;
     end
@@ -929,7 +929,7 @@ always_comb begin
         complex_d_o_imag = 'x;
     end
 end
-always_ff @(posedge clock ) begin
+always_ff @(posedge clock) begin
     data_a_o <= u_a_data_g_o;
 end
 assign data_b_o = u_a_data_h_o;

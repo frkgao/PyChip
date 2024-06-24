@@ -104,8 +104,7 @@ class Wrapper(RawModule):
                         internal_node.cell_name = "_".join(
                             (
                                 "_AUTO_CONNECT",
-                                pair_node.interface_name,
-                                str(pair_node.sub_id),
+                                pair_node.get_synthetic_name,
                             )
                         )
 
@@ -149,9 +148,7 @@ class Wrapper(RawModule):
             node_to_upper = deepcopy(node)
             node_to_upper.parent_module = self.__obj__
             self.__obj__.io_list.append(node_to_upper)
-            node_to_upper.cell_name = "_".join(
-                (node.interface_name, str(node.sub_id))
-            )
+            node_to_upper.cell_name = node_to_upper.get_synthetic_name
             node_to_upper.set_auto()
             node_to_upper.origin = node.get_origin()
             # 将顶层的接口连接到子模块上
