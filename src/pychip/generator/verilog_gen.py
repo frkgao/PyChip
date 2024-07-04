@@ -10,7 +10,6 @@ from ..backend.base_node import BaseNode, BranchTree
 from ..backend.node import (
     ContainerNode,
     NumNode,
-    # MemoryNode,
     OperatorNode,
     RegNode,
     RstEdge,
@@ -321,16 +320,6 @@ def io_declare_in_upper_module(obj: Obj, node: WireNode):
         return ""
 
     return signal_declare(obj, node)
-
-
-# def memory_declare(obj: Obj, node: MemoryNode):
-# """定义本模块中的memory信号, 只能是内部信号"""
-# mem_name = node.get_name_in_module(obj)
-# width_str = f"[{node.mem_width - 1}:0]" if node.mem_width > 1 else ""
-# return (
-#     f"{get_node_type(node)} {width_str:<15}{mem_name} "
-#     f"[{node.mem_depth}]; // memory\n",
-# )
 
 
 def submodule_io_inst(obj: Obj, node: WireNode) -> Iterable[str]:
@@ -733,54 +722,6 @@ def reg_init_group_gen(
     )
     # branch_expression.append("\n")
     return branch_expression
-
-
-# def memory_expression_gen(obj: Obj, node: MemoryNode):
-# if node.wr_addr is None:
-#     WARNING(
-#         7,
-#         (
-#             f"Memory[{node.get_name_in_module(obj)}] in "
-#             f"'{obj.get_module_name()}' don't have driver"
-#         ),
-#     )
-# return ()
-
-# branch_expression = []
-# node.branch_driver.branch_name = (
-#     f"{always_ff_str} @{get_active_list(obj,node)}"
-# )
-# # branch_expression.extend(
-# #     condition_branch_gen(obj,node,node.branch_driver," <= ",1)
-# # )
-# branch_idx = 0
-# branch_list = node.branch_driver.get_right_expression(
-#     obj, node, 0, non_block_assign
-# )
-# for expression in branch_list:
-#     if isinstance(expression, str):
-#         branch_expression.append(expression)
-#     elif isinstance(expression, int):
-#         if (
-#             driver_node := node.branch_driver.leaf_node_list[branch_idx]
-#         ) is None:
-#             right_val = ";"
-#         else:
-#             if driver_node.is_singleton():
-#                 right_val = f"{node.width}'b{driver_node.value}"
-#             else:
-#                 right_val = remove_brackets(
-#                     driver_node.get_name_in_module(obj)
-#                 )
-#         branch_expression.append(
-#             f"{' ' * PRINT_TAG_NUM * expression}"
-#             f"{node.mem_addr_name(obj)} <= {right_val};\n"
-#         )
-#         branch_idx += 1
-#     else:
-#         raise PyChipTypeError("The element branch list must be int or str")
-# branch_expression.append("\n")
-# return branch_expression
 
 
 NODE_PROC_TABLE = (
