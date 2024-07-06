@@ -10,7 +10,7 @@ from typing import Any, ClassVar, final
 
 from ..backend.node import ContainerNode, InterfaceNode
 from ..backend.obj import Obj
-from ..comm.comm import EvalMember
+from ..comm.comm import get_member
 from ..comm.exception import PyChipDefError, PyChipSystemError
 from ..comm.log import ADD_ERROR, ADD_WARNING
 from .base_cell import BaseCell
@@ -199,9 +199,9 @@ class BaseModule(metaclass=ModuleMeta):
         """
 
         for item in vars(self):
-            if (tmp_var := EvalMember(self, item, BaseModule)) is not None:
+            if (tmp_var := get_member(self, item, BaseModule)) is not None:
                 self.__init_a_module(tmp_var.__obj__, item)
-            elif (tmp_var := EvalMember(self, item, ModuleVector)) is not None:
+            elif (tmp_var := get_member(self, item, ModuleVector)) is not None:
                 for i in range(len(tmp_var)):
                     self.__init_a_module(
                         tmp_var[i].__obj__, item + "_" + str(i)
@@ -212,7 +212,7 @@ class BaseModule(metaclass=ModuleMeta):
         扫描Module中所有Cell类型的属性,对其进行初始化
         """
         for item in vars(self):
-            tmp_var = EvalMember(self, item, BaseCell)
+            tmp_var = get_member(self, item, BaseCell)
             if (tmp_var is not None) and (not tmp_var.__node__.is_number()):
                 cell_node = tmp_var.__node__
                 if cell_node.get_parent_module() is not None:
@@ -495,7 +495,7 @@ class BlackBox(BaseModule):
         扫描Module中所有Parameter的属性,并对其进行初始化
         """
         for item in vars(self):
-            tmp_var = EvalMember(self, item, BBParameter)
+            tmp_var = get_member(self, item, BBParameter)
             if tmp_var is not None:
                 tmp_var._name = item
 

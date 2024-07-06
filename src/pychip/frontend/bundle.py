@@ -10,7 +10,7 @@ from types import MethodType
 from typing import Any, Generic, Literal, TypeVar, overload
 
 from ..backend.node import ContainerNode, UnknownNode, ZeroNode
-from ..comm.comm import EvalMember
+from ..comm.comm import get_member
 from ..comm.exception import PyChipDefError, PyChipSystemError, PyChipTypeError
 from ..comm.log import ADD_ERROR
 from .base_cell import BaseCell
@@ -105,7 +105,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
         self.__node__.node_list_clear()
         i = 0
         for item in vars(self):
-            tmp_var = EvalMember(self, item, BaseCell)
+            tmp_var = get_member(self, item, BaseCell)
             if tmp_var is None or isinstance(tmp_var, Num):
                 continue
             tmp_node = tmp_var.__node__

@@ -102,11 +102,10 @@ def negative_singed_formatter(
         return "".join(hex_list)
 
 
-def EvalMember(self: object, member_name: str, obj_type: type):
+def get_member(self: object, member_name: str, obj_type: type):
     """
-    根据member_name判断该变量是否为存在于self中,然后判断该成员是否为obj_type类型\n
-    如果存在,则返回该成员\n
-    否则返回None\n
+    get the member of the object according to the member's name and type.
+    return None if the member is not the instance of the type
     """
 
     member = getattr(self, member_name)
