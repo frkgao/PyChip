@@ -5,7 +5,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 from collections.abc import Iterable, Sequence
 from copy import deepcopy
-from typing import Literal, Optional, Union, cast
+from typing import Any, Callable, Literal, Optional, Union, cast
 
 from ..comm.comm import (
     USER_TEMP_CELL_NAME,
@@ -328,7 +328,7 @@ class WireNode(BaseNode):
         )
         return max(branch_width, assign_width)
 
-    def width_check(self, obj):
+    def width_sign_check(self, obj):
         if not self.assign_list_empty:
             if self.width < self.assign_list[0].width:
                 WARNING(
@@ -339,8 +339,18 @@ class WireNode(BaseNode):
                     "right expression: "
                     f"{self.assign_list[0].get_name_in_module(obj)}",
                 )
+
+            if self.signed != self.assign_list[0].signed:
+                WARNING(
+                    5,
+                    f"{obj.file_path}: the sign of "
+                    f"'{self.get_name_in_module(obj)}' is {self.signed}, "
+                    "which is different with the sign of its driver: "
+                    f"{self.assign_list[0].get_name_in_module(obj)}",
+                )
+
             for node in self.assign_list:
-                node.width_check_start(obj)
+                node.width_sign_check_start(obj)
         if self.branch_driver is None:
             return
         for node in self.branch_driver.leaf_node_list:
@@ -352,17 +362,27 @@ class WireNode(BaseNode):
                     f"which is less than width: {node.width} of "
                     f"right expression: {node.get_name_in_module(obj)}",
                 )
+
+            if self.signed != node.signed:
+                WARNING(
+                    5,
+                    f"{obj.file_path}: the sign of "
+                    f"'{self.get_name_in_module(obj)}' is {self.signed}, "
+                    "which is different with the sign of its driver: "
+                    f"{node.get_name_in_module(obj)}",
+                )
+
         for node in self.branch_driver.leaf_node_list:
             # Branch condition 中的位宽单独检查
-            node.width_check_start(obj)
+            node.width_sign_check_start(obj)
 
-    def width_check_start(self, obj):
+    def width_sign_check_start(self, obj):
         if self.width_check_done:
             return
         if self.assign_list_empty and self.branch_driver is None:
             return
         self.width_check_done = True
-        self.width_check(obj)
+        self.width_sign_check(obj)
 
     def assign_proc(self, other_node: BaseNode):
         self.assign_list = (other_node,)
@@ -931,14 +951,156 @@ class VectorNode(ContainerNode):
         return True
 
 
+"""
+    Def class and functions for Operators
+"""
+
+
+def bin_op_gen(self: "OperatorNode", obj) -> str:
+    tmp_list = []
+    for i in range(len(self.assign_list)):
+        tmp_list.append(self.assign_list[i].get_name_in_module(obj))
+        if i < len(self.assign_list) - 1:
+            tmp_list.append(" ")
+            tmp_list.append(self.op_type)
+            tmp_list.append(" ")
+    tmp_str = "".join(tmp_list)
+    return f"({tmp_str})"
+
+
+def slice_op_gen(self: "OperatorNode", obj) -> str:
+    """
+    op_info[0] 字符串, start:end
+    op_info[1] max(start,end)
+    op_info[2] min(start,end)
+    """
+    return self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
+
+
+def slice_step_gen(self: "OperatorNode", obj):
+    tmp_list = ["{"]
+    cell_name = self.assign_list[0].get_name_in_module(obj)
+    range_list = self.op_info[0]
+    range_list.reverse()
+    for i in range_list:
+        tmp_list.append(f"\n                {cell_name}[{i}]")
+        tmp_list.append(",")
+    if len(range_list) == 0:
+        ERROR(0, f"{obj.file_path}: Slice list should not be empty")
+        tmp_list.append("}")
+    else:
+        tmp_list[-1] = "}"
+    return "".join(tmp_list)
+
+
+def bus_mux_gen(self: "OperatorNode", obj):
+    start_expr = self.assign_list[1].get_name_in_module(obj)
+    cell_name = self.assign_list[0].get_name_in_module(obj)
+    slice_str = f"[{start_expr} {self.op_info[0]}:{self.width}]"
+    return cell_name + slice_str
+
+
+def bit_mux_gen(self: "OperatorNode", obj):
+    sel_name = self.assign_list[1].get_name_in_module(obj)
+    cell_name = self.assign_list[0].get_name_in_module(obj)
+    return f"{cell_name}[{sel_name}]"
+
+
+def concatenate(self: "OperatorNode", obj):
+    tmp_str = bin_op_gen(self, obj)
+    return f"{{{tmp_str[1:-1]}}}"
+
+
+def repeat(self: "OperatorNode", obj):
+    n = self.op_info[0]
+    cell_name = self.assign_list[0].get_name_in_module(obj)
+    return f"{{{n}{{{cell_name}}}}}"
+
+
+def sign_op(self: "OperatorNode", obj):
+    if self.op_info[0]:
+        return f"$signed({self.assign_list[0].get_name_in_module(obj)})"
+    else:
+        return f"$unsigned({self.assign_list[0].get_name_in_module(obj)})"
+
+
+def cell_reduce(self: "OperatorNode", obj):
+    if self.op_info in ("|", "&", "^", "~", "!"):
+        return f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
+    if self.width == 1:
+        return self.assign_list[0].get_name_in_module(obj)
+    if self.width > 0:
+        padding_width = self.width - 1
+        cell_name = self.assign_list[0].get_name_in_module(obj)
+        padding_str = f"{padding_width!s}'b0"
+        new_line_padding = (
+            ""
+            if (self.width * (len(cell_name) + 10) < 60)
+            else "                    "
+        )
+        tmp_list = [
+            "(",
+            f"{{{padding_str}," f"{cell_name}[{0}]}}",
+            f" {self.op_info}\n",
+        ]
+        for i in range(1, self.assign_list[0].width):
+            tmp_list.append(
+                f"{new_line_padding}{{{padding_str}," f"{cell_name}[{i}]}}"
+            )
+            tmp_list.append(f" {self.op_info}\n")
+        tmp_list[-1] = ")"
+        return "".join(tmp_list)
+    else:
+        ERROR(
+            15,
+            (
+                f"Operator[{self.op_info}] in "
+                f"[{self.get_name_in_module(obj)}] cannot get width"
+            ),
+        )
+        return ""
+
+
+def vector_reduce(self: "OperatorNode", obj):
+    """
+    ("+", "-", "*", "&", "|", "^")
+    """
+    driver_len = len(self.assign_list)
+    if driver_len * len(self.assign_list[0].get_name_in_module(obj)) < 80:
+        padding_str = " "
+    else:
+        padding_str = "\n                    "
+    tmp_list = ["("]
+    for node in self.assign_list:
+        tmp_list.append(f"{padding_str}{node.get_name_in_module(obj)}")
+        tmp_list.append(f" {self.op_info}")
+    tmp_list[-1] = ")"
+    return "".join(tmp_list)
+
+
+OP_FUNC_TABLE: dict[str, Callable[["OperatorNode", Any], str]] = {
+    "slice": slice_op_gen,
+    "slice_step": slice_step_gen,
+    "bus_mux": bus_mux_gen,
+    "bit_mux": bit_mux_gen,
+    ",": concatenate,
+    "repeat": repeat,
+    "sign_op": sign_op,
+    "reduce": cell_reduce,
+    "vector_reduce": vector_reduce,
+    "default": bin_op_gen,
+}
+
+
 class OperatorNode(BaseNode):
-    __slots__ = ("op_type", "op_info")
+    __slots__ = ("op_type", "op_info", "_name_cache")
 
     def __init__(self, op_type: str) -> None:
         super().__init__()
         self.node_type = NodeType.operator
         self.op_type = op_type
         self.op_info: Sequence = ()
+        self._name_cache: str = ""
 
     def width_gen(self) -> int:
         """
@@ -950,12 +1112,7 @@ class OperatorNode(BaseNode):
             return max(self.assign_list[0].width, self.assign_list[1].width)
         elif self.op_type == "*":
             return self.assign_list[0].width + self.assign_list[1].width
-        elif (
-            self.op_type == "/"
-            or self.op_type == ">>"
-            or self.op_type == "<<"
-            or self.op_type == ">>>"
-        ):
+        elif self.op_type in ("/", ">>", "<<", ">>>"):
             return self.assign_list[0].width
         elif self.op_type == "%":
             return self.assign_list[1].width
@@ -991,9 +1148,10 @@ class OperatorNode(BaseNode):
         else:
             raise TypeError("Illegal operator in width gen")
 
-    def width_check(self, obj):
+    def width_sign_check(self, obj):
         """
         位宽检查
+        TODO, 符号检查
         """
 
         if self.op_type in ("&", "|", "^"):
@@ -1037,163 +1195,22 @@ class OperatorNode(BaseNode):
         生成RTL时使用
         """
 
-        if self.op_type == "slice":
-            return self.slice_op_gen(obj)
-        elif self.op_type == "slice_step":
-            return self.slice_step_gen(obj)
-        elif self.op_type == "bus_mux":
-            return self.bus_mux_gen(obj)
-        elif self.op_type == "bit_mux":
-            return self.bit_mux_gen(obj)
-        elif self.op_type == ",":
-            return self.concatenate(obj)
-        elif self.op_type == "repeat":
-            return self.repeat(obj)
-        elif self.op_type == "sign_op":
-            return self.sign_op(obj)
-        elif self.op_type == "reduce":
-            return self.Reduce(obj)
-        elif self.op_type == "vector_reduce":
-            return self.vector_reduce(obj)
-        else:
-            # 二元运算
-            return f"({self.bin_op_gen(obj)})"
+        if self._name_cache != "":
+            return self._name_cache
 
-    def bin_op_gen(self, obj) -> str:
-        tmp_list = []
+        op_func = OP_FUNC_TABLE.get(self.op_type, bin_op_gen)
+        self._name_cache = op_func(self, obj)
+        return self._name_cache
 
-        for i in range(len(self.assign_list)):
-            tmp_list.append(self.assign_list[i].get_name_in_module(obj))
-
-            if i < len(self.assign_list) - 1:
-                tmp_list.append(" ")
-                tmp_list.append(self.op_type)
-                tmp_list.append(" ")
-
-        return "".join(tmp_list)
-
-    def slice_op_gen(self, obj) -> str:
-        """
-        op_info[0] 字符串, start:end
-        op_info[1] max(start,end)
-        op_info[2] min(start,end)
-        """
-
-        return self.assign_list[0].get_name_in_module(obj) + self.op_info[0]
-
-    def slice_step_gen(self, obj):
-        tmp_list = ["{"]
-        cell_name = self.assign_list[0].get_name_in_module(obj)
-        range_list = self.op_info[0]
-        range_list.reverse()
-        for i in range_list:
-            tmp_list.append(f"\n                {cell_name}[{i}]")
-            tmp_list.append(",")
-        if len(range_list) == 0:
-            ERROR(0, f"{obj.file_path}: Slice list should not be empty")
-            tmp_list.append("}")
-        else:
-            tmp_list[-1] = "}"
-        return "".join(tmp_list)
-
-    def bus_mux_gen(self, obj):
-        start_expr = self.assign_list[1].get_name_in_module(obj)
-
-        cell_name = self.assign_list[0].get_name_in_module(obj)
-
-        slice_str = f"[{start_expr} {self.op_info[0]}:{self.width}]"
-
-        return cell_name + slice_str
-
-    def bit_mux_gen(self, obj):
-        sel_name = self.assign_list[1].get_name_in_module(obj)
-        cell_name = self.assign_list[0].get_name_in_module(obj)
-
-        return f"{cell_name}[{sel_name}]"
-
-    def concatenate(self, obj):
-        return f"{{{self.bin_op_gen(obj)}}}"
-
-    def repeat(self, obj):
-        n = self.op_info[0]
-        cell_name = self.assign_list[0].get_name_in_module(obj)
-        return f"{{{n}{{{cell_name}}}}}"
-
-    def sign_op(self, obj):
-        if self.op_info[0]:
-            return f"$signed({self.assign_list[0].get_name_in_module(obj)})"
-        else:
-            return f"$unsigned({self.assign_list[0].get_name_in_module(obj)})"
-
-    def Reduce(self, obj):
-        if self.op_info in ("|", "&", "^", "~", "!"):
-            return (
-                f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
-            )
-
-        if self.width == 1:
-            return self.assign_list[0].get_name_in_module(obj)
-
-        if self.width > 0:
-            padding_width = self.width - 1
-            cell_name = self.assign_list[0].get_name_in_module(obj)
-            padding_str = f"{padding_width!s}'b0"
-            new_line_padding = (
-                ""
-                if (self.width * (len(cell_name) + 10) < 60)
-                else "                    "
-            )
-
-            tmp_list = [
-                "(",
-                f"{{{padding_str}," f"{cell_name}[{0}]}}",
-                f" {self.op_info}\n",
-            ]
-            for i in range(1, self.assign_list[0].width):
-                tmp_list.append(
-                    f"{new_line_padding}{{{padding_str}," f"{cell_name}[{i}]}}"
-                )
-                tmp_list.append(f" {self.op_info}\n")
-            tmp_list[-1] = ")"
-
-            return "".join(tmp_list)
-        else:
-            ERROR(
-                15,
-                (
-                    f"Operator[{self.op_info}] in "
-                    f"[{self.get_name_in_module(obj)}] cannot get width"
-                ),
-            )
-            return ""
-
-    def vector_reduce(self, obj):
-        """
-        ("+", "-", "*", "&", "|", "^")
-        """
-
-        driver_len = len(self.assign_list)
-        if driver_len * len(self.assign_list[0].get_name_in_module(obj)) < 80:
-            padding_str = " "
-        else:
-            padding_str = "\n                    "
-
-        tmp_list = ["("]
-        for node in self.assign_list:
-            tmp_list.append(f"{padding_str}{node.get_name_in_module(obj)}")
-            tmp_list.append(f" {self.op_info}")
-        tmp_list[-1] = ")"
-        return "".join(tmp_list)
-
-    def width_check_start(self, obj):
+    def width_sign_check_start(self, obj):
         if self.width_check_done:
             return
         self.width_check_done = True
-        self.width_check(obj)
+        self.width_sign_check(obj)
 
         for node in self.assign_list:
             if type(node) is OperatorNode:
-                node.width_check_start(obj)
+                node.width_sign_check_start(obj)
 
     def init_all_user_tmp_var(self, obj, input_scan_flag: bool = False):
         if not self.cell_init_completed:

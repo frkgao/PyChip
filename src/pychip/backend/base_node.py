@@ -143,7 +143,7 @@ class BaseNode:
                 raise TypeError("Width gen Error")
             return self._width
 
-    def width_check_start(self, obj):
+    def width_sign_check_start(self, obj):
         pass
 
     def get_type_str(self) -> str:
@@ -222,7 +222,7 @@ class BranchTree(Tree):
             raise Exception("The BranchTree object must set a branch_name!")
 
         if self.condition is not None:
-            self.condition.width_check_start(obj)
+            self.condition.width_sign_check_start(obj)
             cond = remove_brackets(self.condition.get_name_in_module(obj))
             cond_str = self.branch_name + " (" + cond + ") begin\n"
         else:

@@ -15,6 +15,7 @@ from .design_errors import (
     PyChipDesignError,
     RstMiss,
     UnDriven,
+    ZeroWidthSignal,
 )
 
 
@@ -33,9 +34,19 @@ def check_design(top: Obj) -> bool:
     return False
 
 
-def repetitive_name_checker(node: WireNode, obj: Obj):
+def name_width_checker(node: WireNode, obj: Obj):
     cell_name_set = Obj._module_pool[obj.module_name]
     node_name: str = node.get_name_in_module(obj)
+
+    if node.width < 1:
+        raise ZeroWidthSignal(
+            f"{obj.file_path}: Found a signal [{node_name}] "
+            f"(original name in design: {node.get_original_name()})"
+            f"whose width is 0!"
+        )
+
+    node.width_sign_check_start(obj)
+
     if node_name in cell_name_set:
         raise DuplicatedSig(
             f"{obj.file_path}: Found a signal [{node_name}] "
@@ -107,14 +118,14 @@ def reg_branch_checker(node: RegNode, obj: Obj):
 
 
 def reg_checker(node: RegNode, obj: Obj):
-    repetitive_name_checker(node, obj)
+    name_width_checker(node, obj)
     driver_checker(node, obj)
     reg_branch_checker(node, obj)
     reg_clk_rst_checker(node, obj)
 
 
 def wire_checker(node: WireNode, obj: Obj):
-    repetitive_name_checker(node, obj)
+    name_width_checker(node, obj)
     driver_checker(node, obj)
 
 
@@ -137,6 +148,11 @@ def container_checker(node: ContainerNode, obj: Obj):
 
     if reg_num > 0:
         reg_branch_checker(node, obj)
+
+    group_list = node.wire_list + node.reg_list + node.reg_init_list
+
+    for member in group_list:
+        name_width_checker(member, obj)
 
     for member in node.independent_list:
         NODE_CHECKER_TABLE[member.get_node_type_idx](member, obj)
@@ -172,9 +188,9 @@ def obj_check(obj: Obj):
     for member in obj.input_list:
         if isinstance(member, ContainerNode):
             for node in member.node_list:
-                repetitive_name_checker(node, obj)
+                name_width_checker(node, obj)
         else:
-            repetitive_name_checker(member, obj)
+            name_width_checker(member, obj)
 
     for member in obj.output_list:
         NODE_CHECKER_TABLE[member.get_node_type_idx](member, obj)

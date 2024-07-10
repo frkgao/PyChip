@@ -61,3 +61,10 @@ class DuplicatedDefaultBranch(PyChipDesignError):
 
     no = 7
     name = "duplicated_branch"
+
+
+class ZeroWidthSignal(PyChipDesignError):
+    """found the signal with the 0 width"""
+
+    no = 8
+    name = "zero_width"

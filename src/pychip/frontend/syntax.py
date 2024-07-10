@@ -111,7 +111,7 @@ def signed(cell: RealCell) -> Cell:
         equal to the `$signed()` in verilog
 
     Args:
-        cell (RealCell): the signal transformed
+        cell (RealCell): the signal should be transformed
     """
 
     tmp_op_cell = Cell(OperatorNode("sign_op"))
@@ -126,7 +126,7 @@ def unsigned(cell: RealCell) -> Cell:
         equal to the `$unsigned()` in verilog
 
     Args:
-        cell (RealCell): the signal transformed
+        cell (RealCell): the signal should be transformed
     """
     tmp_op_cell = Cell(OperatorNode("sign_op"))
     tmp_op_cell.__node__.assign_list = (cell.__node__,)

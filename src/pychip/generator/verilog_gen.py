@@ -497,7 +497,6 @@ def wire_expression_gen(obj: Obj, node: WireNode):
     """
     wire 类型信号的处理函数
     """
-    node.width_check_start(obj)
 
     if node.branch_driver is None:
         assign_expr = get_assign_expr(
@@ -525,7 +524,6 @@ def reg_expression_gen(obj: Obj, node: RegNode):
     """
     reg 类型信号的处理函数
     """
-    node.width_check_start(obj)
 
     if not node.assign_list_empty and node.branch_driver is not None:
         # 同时存在直接赋值和分支,需要将直接赋值作为分支的默认值
@@ -610,7 +608,6 @@ def wire_group_gen(
     if container.branch_driver is None:
         branch_expression = []
         for node in wire_list:
-            node.width_check_start(obj)
             assign_expr = get_assign_expr(
                 obj, node, node.assign_list[0], block_assign
             )
@@ -621,7 +618,6 @@ def wire_group_gen(
         branch_expression = [f"{always_comb_str} begin\n"]
         if not container.assign_list_empty:
             for node in wire_list:
-                node.width_check_start(obj)
                 assign_expr = get_assign_expr(
                     obj, node, node.assign_list[0], block_assign
                 )
@@ -647,7 +643,6 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
             f"{always_ff_str} @{get_active_list(obj,container)} begin\n"
         )
         for node in reg_list:
-            node.width_check_start(obj)
             assign_expr = get_assign_expr(
                 obj, node, node.assign_list[0], non_block_assign
             )
@@ -685,8 +680,6 @@ def reg_group_gen(obj: Obj, container: ContainerNode, reg_list: list[RegNode]):
 def reg_init_group_gen(
     obj: Obj, container: ContainerNode, reg_list: list[RegNode]
 ):
-    for node in reg_list:
-        node.width_check_start(obj)
     rst_branch = get_reset_branch(obj, container)
     if container.branch_driver is None:
         # 没有分支但有复位的寄存器,需要生成新的branch
