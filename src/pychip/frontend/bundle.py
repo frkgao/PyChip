@@ -230,6 +230,13 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
             self.__node__.parent_container.node_list_clear()
         return self
 
+    def as_signed(self):
+        self.__node__.signed = True
+        for cell in self:
+            cell.as_signed()
+
+        return self
+
     def __iter__(self):
         self.__current_idx = 0
         return self

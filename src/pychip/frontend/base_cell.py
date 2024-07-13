@@ -42,7 +42,7 @@ class BaseCell(Generic[_T_Nodes]):
         """
         判断Cell是否为IO
         """
-        return self.__node.is_io()
+        return self.__node__.is_io()
 
     def __add__(self, other):
         """
@@ -86,7 +86,7 @@ class BaseCell(Generic[_T_Nodes]):
         return self.__node__.is_container()
 
 
-def op_comm(self, other, op: str):
+def op_comm(self: "Cell", other, op: str):
     tmp_op_cell = Cell(OperatorNode(op))
     tmp_op_cell.__node__.op_info = op
     if self.__node__.is_number():
@@ -97,12 +97,17 @@ def op_comm(self, other, op: str):
     return tmp_op_cell
 
 
-def mon_op_comm(self, op: str, op_num: int, pos: bool = True):
+def mon_op_comm(self: "Cell", op: str, op_num: int, pos: bool = True):
     tmp_op_cell = Cell(OperatorNode(op))
     num_node = NumNode()
     num_node.value = op_num
     num_node.min_width = get_min_width(op_num, op_num < 0)
-    num_node.signed = op_num < 0
+    if op == ">>" or op == "<<" or op == ">>>":
+        num_node.signed = False
+    elif op_num >= 0:
+        num_node.signed = self.__node__.signed
+    else:
+        num_node.signed = True
     num_node.assign_list = (self.__node__,)
     tmp_op_cell.__node__.op_info = op
     tmp_op_cell.__node__.assign_list = (
@@ -111,7 +116,7 @@ def mon_op_comm(self, op: str, op_num: int, pos: bool = True):
     return tmp_op_cell
 
 
-def comm_op_wrapper(self, other, op_str: str):
+def comm_op_wrapper(self: "Cell", other, op_str: str):
     if isinstance(other, Cell):
         return op_comm(self, other, op_str)
     if isinstance(other, int):
@@ -124,7 +129,7 @@ def comm_op_wrapper(self, other, op_str: str):
     )
 
 
-def right_op_wrapper(self, other, op_str: str):
+def right_op_wrapper(self: "Cell", other, op_str: str):
     if isinstance(other, int):
         return mon_op_comm(self, op_str, other)
     if isinstance(other, float):
@@ -132,11 +137,25 @@ def right_op_wrapper(self, other, op_str: str):
     ADD_ERROR(6, self.__node__, other, op_str)
 
 
-def reduce_op(cell, op_str):
+def reduce_op(cell: "Cell", op_str):
     tmp_op_cell = Cell(OperatorNode("reduce"))
     tmp_op_cell.__node__.op_info = op_str
     tmp_op_cell.__node__.assign_list = (cell.__node__,)
     return tmp_op_cell
+
+
+def comm_sign_gen(cell: "Cell"):
+    cell.__node__.signed = all(
+        map(lambda node: node.signed, cell.__node__.assign_list)
+    )
+
+    return cell
+
+
+def shifter_sign_gen(cell: "Cell"):
+    cell.__node__.signed = cell.__node__.assign_list[0].signed
+
+    return cell
 
 
 class Cell(BaseCell):
@@ -160,28 +179,28 @@ class Cell(BaseCell):
         """
         "+" 操作符重载
         """
-        return comm_op_wrapper(self, other, "+")
+        return comm_sign_gen(comm_op_wrapper(self, other, "+"))
 
     def __sub__(self, other):
         """
         "-" 操作符重载
         """
-        return comm_op_wrapper(self, other, "-")
+        return comm_sign_gen(comm_op_wrapper(self, other, "-"))
 
     def __mul__(self, other):
         """
         "*" 操作符重载
         """
-        return comm_op_wrapper(self, other, "*")
+        return comm_sign_gen(comm_op_wrapper(self, other, "*"))
 
     def __truediv__(self, other):
         """
         "/" 操作符重载
         """
-        return comm_op_wrapper(self, other, "/")
+        return comm_sign_gen(comm_op_wrapper(self, other, "/"))
 
     def __mod__(self, other):
-        return comm_op_wrapper(self, other, "%")
+        return comm_sign_gen(comm_op_wrapper(self, other, "%"))
 
     def AND(self, other):
         return comm_op_wrapper(self, other, "&&")
@@ -208,22 +227,26 @@ class Cell(BaseCell):
         return comm_op_wrapper(self, other, ">=")
 
     def __and__(self, other):
-        return comm_op_wrapper(self, other, "&")
+        return comm_sign_gen(comm_op_wrapper(self, other, "&"))
 
     def __or__(self, other):
-        return comm_op_wrapper(self, other, "|")
+        return comm_sign_gen(comm_op_wrapper(self, other, "|"))
 
     def __xor__(self, other):
-        return comm_op_wrapper(self, other, "^")
+        return comm_sign_gen(comm_op_wrapper(self, other, "^"))
 
     def __invert__(self):
-        return reduce_op(self, "~")
+        return comm_sign_gen(reduce_op(self, "~"))
 
     def __rshift__(self, other):
-        return comm_op_wrapper(self, other, ">>")
+        if isinstance(other, (int, float)) and other < 0:
+            raise ValueError("Cannot shift by a negative numbers")
+        return shifter_sign_gen(comm_op_wrapper(self, other, ">>"))
 
     def __lshift__(self, other):
-        return comm_op_wrapper(self, other, "<<")
+        if isinstance(other, (int, float)) and other < 0:
+            raise ValueError("Cannot shift by a negative numbers")
+        return shifter_sign_gen(comm_op_wrapper(self, other, "<<"))
 
     def arith_rshift(self, shamt: "Cell | int") -> "Cell":
         """Arithmetic Right Shift
@@ -231,7 +254,9 @@ class Cell(BaseCell):
         Args:
             shamt (Cell | int): the shift amount
         """
-        return comm_op_wrapper(self, shamt, ">>>")
+        if isinstance(shamt, (int, float)) and shamt < 0:
+            raise ValueError("Cannot shift by a negative numbers")
+        return shifter_sign_gen(comm_op_wrapper(self, shamt, ">>>"))
 
     # right operator
     def __rmul__(self, other):

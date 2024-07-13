@@ -10,7 +10,7 @@ from typing import Generic, Literal, TypeVar, overload
 from ..backend.node import OperatorNode, VectorNode, vector_equal_check
 from ..comm.comm import verilog_pos_sel
 from ..comm.log import ADD_CHECK, ADD_ERROR
-from .base_cell import BaseCell, Cell
+from .base_cell import BaseCell, Cell, comm_sign_gen
 from .branch import Branch
 from .bundle import Bundle
 from .case import Case, Is
@@ -183,7 +183,7 @@ class Vector(Bundle, Generic[T]):
         op_cell = Cell(OperatorNode("vector_reduce"))
         op_cell.__node__.op_info = operator
         op_cell.__node__.assign_list = flatten_list
-        return op_cell
+        return comm_sign_gen(op_cell)
 
     def as_reg(self) -> "Vector[Reg]":
         return super().as_reg()
