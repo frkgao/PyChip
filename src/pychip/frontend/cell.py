@@ -19,7 +19,7 @@ from ..backend.node import (
 from ..comm.comm import get_min_width, singleton, width_type_check
 from ..comm.exception import PyChipValueError
 from ..comm.log import ADD_ERROR
-from .base_cell import Cell, reduce_op
+from .base_cell import Cell, mon_op, reduce_op
 from .branch import Branch
 
 
@@ -53,10 +53,14 @@ class RealCell(Cell):
         """
         reduce operator, support operator [+, &, |, ^]
         """
-        if operator not in ("+", "&", "|", "^"):
-            ADD_ERROR(11, self.__node__, operator)
-        else:
+        if operator == "+":
             return reduce_op(self, operator)
+        elif operator in ("&", "|", "^"):
+            return mon_op(self, operator)
+        else:
+            raise PyChipValueError(
+                "the reduce operation only support '+', '&', '|', '^'"
+            )
 
     def __match_cell(self, other: Cell):
         if (

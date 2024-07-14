@@ -8,7 +8,7 @@ from typing import Optional, Union
 
 from ..backend.branch_node import BranchRoot
 from ..backend.node import OperatorNode
-from .base_cell import BaseCell, Cell, comm_op_wrapper, reduce_op
+from .base_cell import BaseCell, Cell, comm_op_wrapper, mon_op
 from .branch import Branch, ElifBranch, branch_expression
 from .cell import Num, RealCell
 
@@ -257,7 +257,7 @@ def NOT(a: Cell) -> Cell:
     Args:
         a (Cell): the operand for inverter
     """
-    return reduce_op(a, "!")
+    return mon_op(a, "!")
 
 
 def Any(*exprs: Iterable[Cell]) -> Cell:

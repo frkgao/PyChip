@@ -97,7 +97,7 @@ def op_comm(self: "Cell", other, op: str):
     return tmp_op_cell
 
 
-def mon_op_comm(self: "Cell", op: str, op_num: int, pos: bool = True):
+def rop_comm(self: "Cell", op: str, op_num: int, pos: bool = True):
     tmp_op_cell = Cell(OperatorNode(op))
     num_node = NumNode()
     num_node.value = op_num
@@ -120,9 +120,9 @@ def comm_op_wrapper(self: "Cell", other, op_str: str):
     if isinstance(other, Cell):
         return op_comm(self, other, op_str)
     if isinstance(other, int):
-        return mon_op_comm(self, op_str, other, False)
+        return rop_comm(self, op_str, other, False)
     if isinstance(other, float):
-        return mon_op_comm(self, op_str, int(other))
+        return rop_comm(self, op_str, int(other))
     raise PyChipTypeError(
         "TypeError! found illegal type of the operand "
         f"for operation: {op_str}"
@@ -131,14 +131,22 @@ def comm_op_wrapper(self: "Cell", other, op_str: str):
 
 def right_op_wrapper(self: "Cell", other, op_str: str):
     if isinstance(other, int):
-        return mon_op_comm(self, op_str, other)
+        return rop_comm(self, op_str, other)
     if isinstance(other, float):
-        return mon_op_comm(self, op_str, int(other))
+        return rop_comm(self, op_str, int(other))
     ADD_ERROR(6, self.__node__, other, op_str)
 
 
 def reduce_op(cell: "Cell", op_str):
     tmp_op_cell = Cell(OperatorNode("reduce"))
+    tmp_op_cell.__node__.op_info = op_str
+    tmp_op_cell.__node__.assign_list = (cell.__node__,)
+    return tmp_op_cell
+
+
+def mon_op(cell: "Cell", op_str):
+    "Monocular operation"
+    tmp_op_cell = Cell(OperatorNode("mon_op"))
     tmp_op_cell.__node__.op_info = op_str
     tmp_op_cell.__node__.assign_list = (cell.__node__,)
     return tmp_op_cell
@@ -167,13 +175,13 @@ class Cell(BaseCell):
         super().__init__(node)
 
     def andR(self):
-        return reduce_op(self, "&")
+        return mon_op(self, "&")
 
     def orR(self):
-        return reduce_op(self, "|")
+        return mon_op(self, "|")
 
     def xorR(self):
-        return reduce_op(self, "^")
+        return mon_op(self, "^")
 
     def __add__(self, other):
         """
@@ -236,7 +244,7 @@ class Cell(BaseCell):
         return comm_sign_gen(comm_op_wrapper(self, other, "^"))
 
     def __invert__(self):
-        return comm_sign_gen(reduce_op(self, "~"))
+        return comm_sign_gen(mon_op(self, "~"))
 
     def __rshift__(self, other):
         if isinstance(other, (int, float)) and other < 0:
