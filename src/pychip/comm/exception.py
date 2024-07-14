@@ -50,3 +50,11 @@ class PyChipSystemError(PyChipError):
     """
 
     pass
+
+
+class PyChipValueError(PyChipError):
+    """
+    值错误
+    """
+
+    pass

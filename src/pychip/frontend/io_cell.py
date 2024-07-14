@@ -8,7 +8,6 @@ from typing import Optional, final
 from ..backend.node import WireNode
 from ..comm.comm import width_type_check
 from ..comm.exception import PyChipTypeError
-from ..comm.log import ERROR
 from .cell import Num, RealCell, Reg, RegInit
 
 
@@ -154,7 +153,9 @@ class InOut(Logic):
             self.__node__.assign_list = (other.__node__,)
             self.__node__.as_independent_cell()
         else:
-            ERROR(99, "A inout cell can only connect with other inout signal")
+            raise PyChipTypeError(
+                "An inout can only connect another inout signal"
+            )
 
         return None  # cannot assign again
 

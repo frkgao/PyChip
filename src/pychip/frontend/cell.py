@@ -17,7 +17,8 @@ from ..backend.node import (
     _ResetZeroNode,
 )
 from ..comm.comm import get_min_width, singleton, width_type_check
-from ..comm.log import ADD_ERROR, ERROR
+from ..comm.exception import PyChipValueError
+from ..comm.log import ADD_ERROR
 from .base_cell import Cell, reduce_op
 from .branch import Branch
 
@@ -73,13 +74,10 @@ class RealCell(Cell):
         tmp_str = pattern.replace("_", "").lower()
         base_type = tmp_str[0]
         if base_type != "b" and base_type != "h":
-            ERROR(
-                99,
-                (
-                    "Format error, the pattern "
-                    "must begin with the 'b' or 'h', "
-                    f"But input Pattern is {pattern}"
-                ),
+            raise PyChipValueError(
+                "Format error, the pattern "
+                "must begin with the 'b' or 'h', "
+                f"But input Pattern is {pattern}"
             )
         base = 2 if base_type == "b" else 16
         tmp_str = tmp_str[1:]
