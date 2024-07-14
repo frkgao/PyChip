@@ -937,7 +937,7 @@ class VectorNode(ContainerNode):
 
 
 """
-    Def class and functions for Operators
+Define the class and functions for Operators
 """
 
 
@@ -1055,101 +1055,7 @@ def vector_reduce(self: "OperatorNode", obj):
     return "".join(tmp_list)
 
 
-OP_TABLE = {
-    "+": 0,
-    "-": 1,
-    "*": 2,
-    "/": 3,
-    "%": 4,
-    "&": 5,
-    "|": 6,
-    "^": 7,
-    "==": 8,
-    "!=": 9,
-    "<": 10,
-    "<=": 11,
-    ">": 12,
-    ">=": 13,
-    "&&": 14,
-    "||": 15,
-    "<<": 16,
-    ">>": 17,
-    ">>>": 18,
-    "mon_op": 19,
-    "reduce": 20,
-    ",": 21,
-    "repeat": 22,
-    "sign_op": 23,
-    "vector_reduce": 24,
-    "slice": 25,
-    "slice_step": 26,
-    "bus_mux": 27,
-    "bit_mux": 28,
-}
-
-OP_STR_TUPLE: tuple[str] = (
-    "+",  #             0,
-    "-",  #             1,
-    "*",  #             2,
-    "/",  #             3,
-    "%",  #             4,
-    "&",  #             5,
-    "|",  #             6,
-    "^",  #             7,
-    "==",  #            8,
-    "!=",  #            9,
-    "<",  #             10,
-    "<=",  #            11,
-    ">",  #             12,
-    ">=",  #            13,
-    "&&",  #            14,
-    "||",  #            15,
-    "<<",  #            16,
-    ">>",  #            17,
-    ">>>",  #           18,
-    "mon_op",  #        19,
-    "reduce",  #        20,
-    ",",  #             21,
-    "repeat",  #        22,
-    "sign_op",  #       23,
-    "vector_reduce",  # 24,
-    "slice",  #         25,
-    "slice_step",  #    26,
-    "bus_mux",  #       27,
-    "bit_mux",  #       28,
-)
-
-OP_FUNC_TABLE: tuple[Callable[["OperatorNode", Any], str]] = (
-    bin_op_gen,  # "+",                 # 0,
-    bin_op_gen,  # "-",                 # 1,
-    bin_op_gen,  # "*",                 # 2,
-    bin_op_gen,  # "/",                 # 3,
-    bin_op_gen,  # "%",                 # 4,
-    bin_op_gen,  # "&",                 # 5,
-    bin_op_gen,  # "|",                 # 6,
-    bin_op_gen,  # "^",                 # 7,
-    bin_op_gen,  # "==",                # 8,
-    bin_op_gen,  # "!=",                # 9,
-    bin_op_gen,  # "<",                 # 10,
-    bin_op_gen,  # "<=",                # 11,
-    bin_op_gen,  # ">",                 # 12,
-    bin_op_gen,  # ">=",                # 13,
-    bin_op_gen,  # "&&",                # 14,
-    bin_op_gen,  # "||",                # 15,
-    bin_op_gen,  # "<<",                # 16,
-    bin_op_gen,  # ">>",                # 17,
-    bin_op_gen,  # ">>>",               # 18,
-    mon_op_gen,  # "mon_op",            # 19,
-    cell_reduce,  # "reduce",           # 20,
-    concatenate,  # ",",                # 21,
-    repeat,  # "repeat",                # 22,
-    sign_op,  # "sign_op",              # 23,
-    vector_reduce,  # "vector_reduce",  # 24,
-    slice_op_gen,  # "slice",           # 25,
-    slice_step_gen,  # "slice_step",    # 26,
-    bus_mux_gen,  # "bus_mux",          # 27,
-    bit_mux_gen,  # "bit_mux",          # 28,
-)
+"""Get the width of the Operation"""
 
 
 def get_max_width(node: "OperatorNode"):
@@ -1203,37 +1109,7 @@ def get_mux_width(node: "OperatorNode"):
     return node.op_info[1]
 
 
-OP_WIDTH_TABLE: tuple[Callable[["OperatorNode"], int]] = (
-    get_max_width,  # "+",              # 0,
-    get_max_width,  # "-",              # 1,
-    get_sum_width,  # "*",              # 2,
-    get_first_op_width,  # "/",         # 3,
-    get_last_op_width,  # "%",          # 4,
-    get_max_width,  # "&",              # 5,
-    get_max_width,  # "|",              # 6,
-    get_max_width,  # "^",              # 7,
-    get_1bit_width,  # "==",            # 8,
-    get_1bit_width,  # "!=",            # 9,
-    get_1bit_width,  # "<",             # 10,
-    get_1bit_width,  # "<=",            # 11,
-    get_1bit_width,  # ">",             # 12,
-    get_1bit_width,  # ">=",            # 13,
-    get_1bit_width,  # "&&",            # 14,
-    get_1bit_width,  # "||",            # 15,
-    get_first_op_width,  # "<<",        # 16,
-    get_first_op_width,  # ">>",        # 17,
-    get_first_op_width,  # ">>>",       # 18,
-    get_mon_width,  # "mon_op",         # 19,
-    get_reduce_cell_width,  # "reduce", # 20,
-    get_sum_width,  # ",",              # 21,
-    get_repeat_width,  # "repeat",      # 22,
-    get_first_op_width,  # "sign_op",   # 23,
-    get_max_width,  # "vector_reduce",  # 24,
-    get_slice_width,  # "slice",        # 25,
-    get_slice_step_width,  # "slice_step",# 26,
-    get_mux_width,  # "bus_mux",          # 27,
-    get_mux_width,  # "bit_mux",          # 28,
-)
+"""Check the width and signed of the Operation"""
 
 
 def no_op_check(self: "OperatorNode", obj):
@@ -1314,36 +1190,254 @@ def shift_check(self: "OperatorNode", obj):
         )
 
 
-OP_CHECK_TABLE: tuple[Callable[["OperatorNode", Any], None]] = (
-    bin_op_check,  # "+",               # 0,
-    bin_op_check,  # "-",               # 1,
-    bin_op_check,  # "*",               # 2,
-    bin_op_check,  # "/",               # 3,
-    bin_op_check,  # "%",               # 4,
-    bit_wise_check,  # "&",             # 5,
-    bit_wise_check,  # "|",             # 6,
-    bit_wise_check,  # "^",             # 7,
-    bin_op_check,  # "==",              # 8,
-    bin_op_check,  # "!=",              # 9,
-    bin_op_check,  # "<",               # 10,
-    bin_op_check,  # "<=",              # 11,
-    bin_op_check,  # ">",               # 12,
-    bin_op_check,  # ">=",              # 13,
-    bin_op_check,  # "&&",              # 14,
-    bin_op_check,  # "||",              # 15,
-    shift_check,  # "<<",               # 16,
-    shift_check,  # ">>",               # 17,
-    shift_check,  # ">>>",              # 18,
-    no_op_check,  # "mon_op",           # 19,
-    no_op_check,  # "reduce",           # 20,
-    no_op_check,  # ",",                # 21,
-    no_op_check,  # "repeat",           # 22,
-    no_op_check,  # "sign_op",          # 23,
-    bin_op_check,  # "vector_reduce",   # 24,
-    slice_check,  # "slice",            # 25,
-    slice_check,  # "slice_step",       # 26,
-    slice_check,  # "bus_mux",          # 27,
-    bit_mux_check,  # "bit_mux",        # 28,
+OP_TABLE = {
+    "+": 0,
+    "-": 1,
+    "*": 2,
+    "/": 3,
+    "%": 4,
+    "&": 5,
+    "|": 6,
+    "^": 7,
+    "==": 8,
+    "!=": 9,
+    "<": 10,
+    "<=": 11,
+    ">": 12,
+    ">=": 13,
+    "&&": 14,
+    "||": 15,
+    "<<": 16,
+    ">>": 17,
+    ">>>": 18,
+    "mon_op": 19,
+    "reduce": 20,
+    ",": 21,
+    "repeat": 22,
+    "sign_op": 23,
+    "vector_reduce": 24,
+    "slice": 25,
+    "slice_step": 26,
+    "bus_mux": 27,
+    "bit_mux": 28,
+}
+
+# 0: op_type
+# 1: expression generator
+# 2: width generator
+# 3: operator check
+
+OP_FUNC_TUPLE: tuple[
+    tuple[
+        str,
+        Callable[["OperatorNode", Any], str],
+        Callable[["OperatorNode"], int],
+        Callable[["OperatorNode", Any], None],
+    ]
+] = (
+    #   0,
+    (
+        "+",
+        bin_op_gen,
+        get_max_width,
+        bin_op_check,
+    ),
+    #   1,
+    (
+        "-",
+        bin_op_gen,
+        get_max_width,
+        bin_op_check,
+    ),
+    #   2,
+    (
+        "*",
+        bin_op_gen,
+        get_sum_width,
+        bin_op_check,
+    ),
+    #   3,
+    (
+        "/",
+        bin_op_gen,
+        get_first_op_width,
+        bin_op_check,
+    ),
+    #   4,
+    (
+        "%",
+        bin_op_gen,
+        get_last_op_width,
+        bin_op_check,
+    ),
+    #   5,
+    (
+        "&",
+        bin_op_gen,
+        get_max_width,
+        bit_wise_check,
+    ),
+    #   6,
+    (
+        "|",
+        bin_op_gen,
+        get_max_width,
+        bit_wise_check,
+    ),
+    #   7,
+    (
+        "^",
+        bin_op_gen,
+        get_max_width,
+        bit_wise_check,
+    ),
+    #   8,
+    (
+        "==",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   9,
+    (
+        "!=",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   10,
+    (
+        "<",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   11,
+    (
+        "<=",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   12,
+    (
+        ">",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   13,
+    (
+        ">=",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   14,
+    (
+        "&&",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   15,
+    (
+        "||",
+        bin_op_gen,
+        get_1bit_width,
+        bin_op_check,
+    ),
+    #   15,
+    (
+        "<<",
+        bin_op_gen,
+        get_first_op_width,
+        shift_check,
+    ),
+    #   17,
+    (
+        ">>",
+        bin_op_gen,
+        get_first_op_width,
+        shift_check,
+    ),
+    #   18,
+    (
+        ">>>",
+        bin_op_gen,
+        get_first_op_width,
+        shift_check,
+    ),
+    #   19,
+    (
+        "mon_op",
+        mon_op_gen,
+        get_mon_width,
+        no_op_check,
+    ),
+    #   20,
+    (
+        "reduce",
+        cell_reduce,
+        get_reduce_cell_width,
+        no_op_check,
+    ),
+    #   21,
+    (
+        ",",
+        concatenate,
+        get_sum_width,
+        no_op_check,
+    ),
+    #   22,
+    (
+        "repeat",
+        repeat,
+        get_repeat_width,
+        no_op_check,
+    ),
+    #   23,
+    (
+        "sign_op",
+        sign_op,
+        get_first_op_width,
+        no_op_check,
+    ),
+    #   24,
+    (
+        "vector_reduce",
+        vector_reduce,
+        get_max_width,
+        bin_op_check,
+    ),
+    #   25,
+    (
+        "slice",
+        slice_op_gen,
+        get_slice_width,
+        slice_check,
+    ),
+    #   26,
+    (
+        "slice_step",
+        slice_step_gen,
+        get_slice_step_width,
+        slice_check,
+    ),
+    #   27,
+    (
+        "bus_mux",
+        bus_mux_gen,
+        get_mux_width,
+        slice_check,
+    ),
+    #   28,
+    (
+        "bit_mux",
+        bit_mux_gen,
+        get_mux_width,
+        bit_mux_check,
+    ),
 )
 
 
@@ -1359,17 +1453,17 @@ class OperatorNode(BaseNode):
 
     @property
     def op_type(self) -> str:
-        return OP_STR_TUPLE[self.op_id]
+        return OP_FUNC_TUPLE[self.op_id][0]
 
     def width_gen(self) -> int:
         """
         位宽推断
         """
 
-        return OP_WIDTH_TABLE[self.op_id](self)
+        return OP_FUNC_TUPLE[self.op_id][2](self)
 
     def width_sign_check(self, obj):
-        OP_CHECK_TABLE[self.op_id](self, obj)
+        OP_FUNC_TUPLE[self.op_id][3](self, obj)
 
     def get_name_in_module(self, obj):
         """
@@ -1380,7 +1474,7 @@ class OperatorNode(BaseNode):
         if self._name_cache != "":
             return self._name_cache
 
-        self._name_cache = OP_FUNC_TABLE[self.op_id](self, obj)
+        self._name_cache = OP_FUNC_TUPLE[self.op_id][1](self, obj)
         return self._name_cache
 
     def width_sign_check_start(self, obj):
