@@ -68,3 +68,17 @@ class ZeroWidthSignal(PyChipDesignError):
 
     no = 8
     name = "zero_width"
+
+
+class IllegalIdxError(PyChipDesignError):
+    """found illegal index out of signal's width range"""
+
+    no = 9
+    name = "illegal_idx"
+
+
+class ContainerIOMismatch(PyChipDesignError):
+    """found mismatch for io type between container and its member"""
+
+    no = 10
+    name = "container_io_mismatch"

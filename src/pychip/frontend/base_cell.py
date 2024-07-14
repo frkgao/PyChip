@@ -145,10 +145,10 @@ def reduce_op(cell: "Cell", op_str):
 
 
 def comm_sign_gen(cell: "Cell"):
-    cell.__node__.signed = all(
-        map(lambda node: node.signed, cell.__node__.assign_list)
-    )
-
+    sign = True
+    for node in cell.__node__.assign_list:
+        sign = sign and node.signed
+    cell.__node__.signed = sign
     return cell
 
 

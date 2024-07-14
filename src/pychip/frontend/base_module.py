@@ -233,8 +233,6 @@ class BaseModule(metaclass=ModuleMeta):
                         self.__obj__.cell_node_list_append(interface.__node__)
                     # 跳过cell_node_list_append(cell_node)
                     continue
-                elif cell_node.is_container():
-                    cell_node.io_check()
 
                 cell_node.cell_name = item
                 cell_node.parent_module = self.__obj__

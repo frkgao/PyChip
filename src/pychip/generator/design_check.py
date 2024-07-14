@@ -9,6 +9,7 @@ from ..comm.exception import PyChipSystemError
 from ..comm.log import ERROR, WARNING
 from .design_errors import (
     ClkMiss,
+    ContainerIOMismatch,
     DuplicatedDefaultBranch,
     DuplicatedSig,
     LargerRstValue,
@@ -153,6 +154,20 @@ def container_checker(node: ContainerNode, obj: Obj):
 
     for member in group_list:
         name_width_checker(member, obj)
+
+    if node.parent_container is None:
+        is_container_io = node.is_io()
+        for member in node.node_list:
+            if member.is_io() != is_container_io:
+                # the input will be check at the parent module
+                # so that we should use the information in node
+                # for reporting
+                raise ContainerIOMismatch(
+                    99,
+                    f"{node.get_parent_module().file_path}:"
+                    "found io type mismatch in container "
+                    f"{node.get_full_name_in_module()}",
+                )
 
     for member in node.independent_list:
         NODE_CHECKER_TABLE[member.get_node_type_idx](member, obj)

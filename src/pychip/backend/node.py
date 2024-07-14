@@ -15,7 +15,8 @@ from ..comm.comm import (
     singleton,
 )
 from ..comm.exception import PyChipTypeError
-from ..comm.log import ADD_ERROR, ERROR, WARNING
+from ..comm.log import ADD_ERROR, WARNING
+from ..generator.design_errors import IllegalIdxError
 from .base_node import BaseNode, IOType, NodeType
 from .branch_node import BranchRoot
 from .obj import Obj
@@ -645,22 +646,6 @@ class ContainerNode(RegNode):
         )
         return tmp_width
 
-    def io_check(self):
-        if not self.is_io():
-            for node in self.node_list:
-                if node.is_io():
-                    ERROR(
-                        99, "TypeError, cannot declare io in normal container"
-                    )
-        else:
-            for node in self.node_list:
-                if not node.is_io():
-                    ERROR(
-                        99,
-                        "TypeError, cannot declare "
-                        "internal cell in interface file",
-                    )
-
     def convert_to_wire(self):
         new_container = ContainerNode()
         for member in self._node_list:
@@ -985,11 +970,8 @@ def slice_step_gen(self: "OperatorNode", obj):
     for i in range_list:
         tmp_list.append(f"\n                {cell_name}[{i}]")
         tmp_list.append(",")
-    if len(range_list) == 0:
-        ERROR(0, f"{obj.file_path}: Slice list should not be empty")
-        tmp_list.append("}")
-    else:
-        tmp_list[-1] = "}"
+    assert len(range_list) > 0
+    tmp_list[-1] = "}"
     return "".join(tmp_list)
 
 
@@ -1027,38 +1009,30 @@ def sign_op(self: "OperatorNode", obj):
 def cell_reduce(self: "OperatorNode", obj):
     if self.op_info in ("|", "&", "^", "~", "!"):
         return f"({self.op_info}{self.assign_list[0].get_name_in_module(obj)})"
+    assert self.width > 0
     if self.width == 1:
         return self.assign_list[0].get_name_in_module(obj)
-    if self.width > 0:
-        padding_width = self.width - 1
-        cell_name = self.assign_list[0].get_name_in_module(obj)
-        padding_str = f"{padding_width!s}'b0"
-        new_line_padding = (
-            ""
-            if (self.width * (len(cell_name) + 10) < 60)
-            else "                    "
+
+    padding_width = self.width - 1
+    cell_name = self.assign_list[0].get_name_in_module(obj)
+    padding_str = f"{padding_width!s}'b0"
+    new_line_padding = (
+        ""
+        if (self.width * (len(cell_name) + 10) < 60)
+        else "                    "
+    )
+    tmp_list = [
+        "(",
+        f"{{{padding_str}," f"{cell_name}[{0}]}}",
+        f" {self.op_info}\n",
+    ]
+    for i in range(1, self.assign_list[0].width):
+        tmp_list.append(
+            f"{new_line_padding}{{{padding_str}," f"{cell_name}[{i}]}}"
         )
-        tmp_list = [
-            "(",
-            f"{{{padding_str}," f"{cell_name}[{0}]}}",
-            f" {self.op_info}\n",
-        ]
-        for i in range(1, self.assign_list[0].width):
-            tmp_list.append(
-                f"{new_line_padding}{{{padding_str}," f"{cell_name}[{i}]}}"
-            )
-            tmp_list.append(f" {self.op_info}\n")
-        tmp_list[-1] = ")"
-        return "".join(tmp_list)
-    else:
-        ERROR(
-            15,
-            (
-                f"Operator[{self.op_info}] in "
-                f"[{self.get_name_in_module(obj)}] cannot get width"
-            ),
-        )
-        return ""
+        tmp_list.append(f" {self.op_info}\n")
+    tmp_list[-1] = ")"
+    return "".join(tmp_list)
 
 
 def vector_reduce(self: "OperatorNode", obj):
@@ -1151,32 +1125,56 @@ class OperatorNode(BaseNode):
     def width_sign_check(self, obj):
         """
         位宽检查
-        TODO, 符号检查
         """
-
-        if self.op_type in ("&", "|", "^"):
+        if self.op_type in (
+            "+",
+            "-",
+            "*",
+            "/",
+            "%",
+        ):
+            for node in self.assign_list:
+                if self.signed != node.signed:
+                    WARNING(
+                        9,
+                        "found the mismatch of sign in operation: \n"
+                        f"{self.get_name_in_module(obj)}\n "
+                        f"operand: \n{node.get_name_in_module(obj)} \n "
+                        "is signed, which is different with other operands",
+                    )
+        elif self.op_type in ("&", "|", "^"):
             if self.assign_list[0].width != self.assign_list[1].width:
                 WARNING(
                     5,
-                    f"Widths of operands in {self.get_name_in_module(obj)}"
-                    "don't match,Please Check!",
+                    "The widths of operands in bit wise operation:\n "
+                    f"{self.get_name_in_module(obj)}\n don't equal to "
+                    "each other, Please Check!",
                 )
+            for node in self.assign_list:
+                if self.signed != node.signed:
+                    WARNING(
+                        9,
+                        "found the mismatch of sign in operation: \n"
+                        f"{self.get_name_in_module(obj)}\n "
+                        f"operand: \n{node.get_name_in_module(obj)} \n "
+                        "is signed, which is different with other operands",
+                    )
         elif self.op_type in ("slice", "slice_step", "bus_mux"):
-            if self.op_info[1] >= self.assign_list[0].width:
-                ERROR(
-                    17,
-                    f"Slice bit position bit [{self.op_info[1]}] in expression"
-                    f"'{self.get_name_in_module(obj)}' is out of range of"
-                    f"[{self.assign_list[0].get_name_in_module(obj)}]"
+            max_idx = max(self.op_info[1], self.op_info[2])
+            min_idx = min(self.op_info[1], self.op_info[2])
+            if max_idx >= self.assign_list[0].width:
+                raise IllegalIdxError(
+                    f"{obj.file_path}:"
+                    f"indexing the illegal bit [{max_idx}] in expression:\n"
+                    f"{self.get_name_in_module(obj)},\nwhich is out of range "
+                    f"of signal:[{self.assign_list[0].get_name_in_module(obj)}]"
                     f" which only have {self.assign_list[0].width} bits.",
                 )
-            if self.op_info[2] < 0:
-                ERROR(
-                    18,
-                    (
-                        "Slice bit position in expression:"
-                        f"[{self.get_name_in_module(obj)}] is negative"
-                    ),
+            if min_idx < 0:
+                raise IllegalIdxError(
+                    f"{obj.file_path}:"
+                    f"Slice bit position [{min_idx}] in expression:"
+                    f"[{self.get_name_in_module(obj)}] is negative"
                 )
         elif self.op_type == "bit_mux" and (
             2 ** self.assign_list[1].width < self.assign_list[0].width
