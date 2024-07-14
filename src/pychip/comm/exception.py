@@ -58,3 +58,11 @@ class PyChipValueError(PyChipError):
     """
 
     pass
+
+
+class PyChipWidthError(PyChipError):
+    """
+    位宽错误
+    """
+
+    pass

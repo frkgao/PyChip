@@ -336,9 +336,8 @@ class Top:
             print(f"output: {name:<40} width: {width}")
 
     def auto_connect_report(self):
-        """output the auto-connection results into\
-              a report file allocated at current work dir\
-                with the name of 'auto_connect.rpt'
+        """output the auto-connection results into a report file allocated\
+            at current work dir with the name of 'auto_connect.rpt'
         """
         rpt_path = Path().cwd().resolve().joinpath("auto_connect.rpt")
         with rpt_path.open("w") as f:
@@ -356,7 +355,8 @@ class Top:
 
         check the log for details when this flag is True
 
-        Returns:
+        Returns::
+
             Optional[bool]: the flag indicating whether the files was changed
         """
         return self.__found_change

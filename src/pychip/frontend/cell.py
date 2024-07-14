@@ -174,23 +174,29 @@ class RealCell(Cell):
         self.__node__.signed = True
         return self
 
+    def unpack(self, cell: Cell) -> Cell:
+        return cell
+
 
 @final
 class Wire(RealCell):
     def __init__(self, width: Optional[int] = None):
-        """Get a wire cell, the logic attached on it will be combinational
+        """Get a wire cell, the logic attached on it will be combinatorial
 
-        Args:
-          - width (int):\
-                the `width` of the wire. \
-                    Must be a POSITIVE integer if it is set. \
-                        It will be inferred automatically if unset.
+        Args::
+
+            - width (int):
+                The width of the wire.
+
+                Must be a POSITIVE integer if it is set.
+
+                Otherwise, it will be inferred automatically.
 
         Example::
 
             sigA = wire(1) -> logic sigA        ; # sigA is a wire in verilog
             sigB = wire(1) -> logic sigB        ; # sigB is a wire in verilog
-            sigA @= sigB   -> assign sigA = SigB; # combinational logic
+            sigA @= sigB   -> assign sigA = SigB; # combinatorial logic
         """
         super().__init__(WireNode())
         self.__node__._width = width_type_check(width, self)
@@ -224,11 +230,14 @@ class Reg(RealCell):
     def __init__(self, width: Optional[int] = None):
         """Get a register without the Asynchronous Reset pin
 
-        Args:
-          - width (int): \
-            the `width` of the register. \
-                Must be a POSITIVE integer if it is set;\
-                It will be inferred automatically if unset.
+        Args::
+
+            - width (int):
+                The width of the reg.
+
+                Must be a POSITIVE integer if it is set.
+
+                Otherwise, it will be inferred automatically.
 
         Example::
 
@@ -236,10 +245,10 @@ class Reg(RealCell):
             sigB = reg(1) -> logic sigB  ; # sigB is a reg in verilog
 
             sigA @= sigB
-                ->
-              always(posedge clock) begin
-                  sigA <= sigB;
-              end
+            ->
+            always(posedge clock) begin
+                sigA <= sigB;
+            end
         """
         super().__init__(RegNode())
         self.set_clock = MethodType(set_clock, self)
@@ -256,15 +265,18 @@ class RegInit(RealCell):
     def __init__(self, width: Optional[int] = None, init: "Num" = None):
         """Get a register with the Asynchronous Reset pin
 
-        Args:
-          - width (int):\
-            the `width` of the register. \
-                Must be a POSITIVE integer, if it is set. \
-                    It will be inferred automatically if unset.
+        Args::
 
-          - init (Optional[Num], optional): \
-            the `reset value` of the register, \
-                    if it is unset, the default value (0) will be used.
+            - width (int):
+                The width of the reg.
+
+                Must be a POSITIVE integer if it is set.
+
+                Otherwise, it will be inferred automatically.
+
+            - init (Optional[Num], optional):
+                the `reset value` of the register.
+                If it is unset, the default value (0) will be used.
 
         Example::
 
@@ -274,15 +286,15 @@ class RegInit(RealCell):
                 # sigB is a reg with reset pin in verilog
 
             sigA @= sigB
-                ->
-              always(posedge clock or negedge reset_n) begin
-                  if(reset_n == 1'b0) begin
-                      sigA <= 1'b0;
-                  end
-                  else begin
-                      sigA <= sigB;
-                  end
-              end
+            ->
+            always(posedge clock or negedge reset_n) begin
+                if(reset_n == 1'b0) begin
+                    sigA <= 1'b0;
+                end
+                else begin
+                    sigA <= sigB;
+                end
+            end
         """
         super().__init__(RegNode())
         self.__node__.reset_flag = True
@@ -423,7 +435,7 @@ Example::
     a @= ZERO
     b @= ZERO
     c @= ZERO
-     ->
+    ->
     logic       a;
     logic [1:0] b;
     logic       c_a;
@@ -457,7 +469,7 @@ Example::
     a @= UNKNOWN
     b @= UNKNOWN
     c @= UNKNOWN
-     ->
+    ->
     logic       a;
     logic [1:0] b;
     logic       c_a;

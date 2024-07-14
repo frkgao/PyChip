@@ -3,11 +3,11 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Generic, TypeVar, Union
+from typing import Generic, Optional, TypeVar, Union
 
 from ..backend.node import NumNode, OperatorNode, WireNode
 from ..comm.comm import get_min_width, verilog_range
-from ..comm.exception import PyChipIndexError, PyChipTypeError
+from ..comm.exception import PyChipIndexError, PyChipTypeError, PyChipValueError
 from ..comm.log import ADD_ERROR
 
 _T_Nodes = TypeVar("_T_Nodes", WireNode, OperatorNode)
@@ -248,12 +248,12 @@ class Cell(BaseCell):
 
     def __rshift__(self, other):
         if isinstance(other, (int, float)) and other < 0:
-            raise ValueError("Cannot shift by a negative numbers")
+            raise PyChipValueError("Cannot shift by a negative numbers")
         return shifter_sign_gen(comm_op_wrapper(self, other, ">>"))
 
     def __lshift__(self, other):
         if isinstance(other, (int, float)) and other < 0:
-            raise ValueError("Cannot shift by a negative numbers")
+            raise PyChipValueError("Cannot shift by a negative numbers")
         return shifter_sign_gen(comm_op_wrapper(self, other, "<<"))
 
     def arith_rshift(self, shamt: "Cell | int") -> "Cell":
@@ -263,7 +263,7 @@ class Cell(BaseCell):
             shamt (Cell | int): the shift amount
         """
         if isinstance(shamt, (int, float)) and shamt < 0:
-            raise ValueError("Cannot shift by a negative numbers")
+            raise PyChipValueError("Cannot shift by a negative numbers")
         return shifter_sign_gen(comm_op_wrapper(self, shamt, ">>>"))
 
     # right operator
@@ -272,21 +272,21 @@ class Cell(BaseCell):
         the multiplication between cell and number:
         cell_c @= cell_a[n * cell_b]
         """
-        return right_op_wrapper(self, other, "*")
+        return comm_sign_gen(right_op_wrapper(self, other, "*"))
 
     def __radd__(self, other):
         """
         the add operation between cell and number:
         cell_c @= cell_a[n + cell_b]
         """
-        return right_op_wrapper(self, other, "+")
+        return comm_sign_gen(right_op_wrapper(self, other, "+"))
 
     def __rsub__(self, other):
         """
         the sub operation between cell and number:
         cell_c @= cell_a[n + cell_b]
         """
-        return right_op_wrapper(self, other, "-")
+        return comm_sign_gen(right_op_wrapper(self, other, "-"))
 
     def __op_bit_sel(self, bit_sel: int):
         """
@@ -432,3 +432,11 @@ class Cell(BaseCell):
             raise PyChipTypeError(
                 f"Found illegal type [key:{type(key)} in slice of the Cell"
             )
+
+    @property
+    def get_width(self) -> Optional[int]:
+        return self.__node__._width
+
+    @property
+    def is_signed(self) -> bool:
+        return self.__node__.signed

@@ -10,17 +10,20 @@ from ..backend.branch_node import BranchRoot
 from ..backend.node import OperatorNode
 from .base_cell import BaseCell, Cell, comm_op_wrapper, mon_op
 from .branch import Branch, ElifBranch, branch_expression
+from .bundle import Bundle
 from .cell import Num, RealCell
 
 
 def If(condition: Cell):
     """Branch control Expression corresponding to expression of if/else in HDL
 
-    Args:
-       - condition (Cell): The condition in Control
+    Args::
 
-    Returns:
-        callable: The function receive the expression in this branch condition
+        - condition (Cell): The condition in Control
+
+    Returns::
+
+        Callable: The function receive the expression in this branch condition
 
     Example::
 
@@ -40,10 +43,10 @@ def If(condition: Cell):
     def if_expression(expression: Union[BaseCell, Branch]):
         """the expression value in Branch control expression
 
-        Args:
-            - expression (BaseCell|Branch):
-            A signal assigned to target cell in the condition of If() or
-            Another Branch expression
+        Args::
+
+            - expression (BaseCell|Branch): A signal assigned to target \
+                cell in the condition of If() or Another Branch expression
         """
 
         new_node = branch_expression(condition.__node__, expression)
@@ -86,10 +89,11 @@ def concat(*args: Cell) -> Cell:
 def repeat(n: int, cell: Cell) -> Cell:
     """repeat a cell for n times
 
-    Args:
+    Args::
 
-       - n(int): times of repeating the cell
-       - cell: the cell that need to be repeated
+        - n(int): times of repeating the cell
+
+        - cell(Cell): the cell that need to be repeated
 
     Example::
 
@@ -110,7 +114,8 @@ def signed(cell: RealCell) -> Cell:
     """transform the cell into the singed format, \
         equal to the `$signed()` in verilog
 
-    Args:
+    Args::
+
         cell (RealCell): the signal should be transformed
     """
 
@@ -125,7 +130,8 @@ def unsigned(cell: RealCell) -> Cell:
     """transform the cell into the unsigned format, \
         equal to the `$unsigned()` in verilog
 
-    Args:
+    Args::
+
         cell (RealCell): the signal should be transformed
     """
     tmp_op_cell = Cell(OperatorNode("sign_op"))
@@ -140,7 +146,8 @@ def Dec(
 ) -> Num:
     """Get the hardware representation of a number in Decimal format
 
-    Args:
+    Args::
+
         - num (int): The num you want expression in hardware
         - width (Optional[int], optional):
 
@@ -153,9 +160,10 @@ def Dec(
             True: use the signed number representation;
             False: use the unsigned number representation;
             Default: None, it will be inferred automatically \
-                     according to whether the num is less than 0
+according to whether the num is less than 0
 
     Returns:
+
         (Num): The Hardware Number Representation in PyChip
 
     Example:::
@@ -172,7 +180,8 @@ def Bin(
 ) -> Num:
     """Get the hardware representation of a number in Binary format
 
-    Args:
+    Args::
+
         - num (int): The num you want expression in hardware
         - width (Optional[int], optional):
 
@@ -185,9 +194,10 @@ def Bin(
             True: use the signed number representation;
             False: use the unsigned number representation;
             Default: None, it will be inferred automatically \
-                           according to whether the num is less than 0
+according to whether the num is less than 0
 
     Returns:
+
         (Num): The Hardware Number Representation in PyChip
 
     Example:::
@@ -204,7 +214,8 @@ def Hex(
 ) -> Num:
     """Get the hardware representation of a number in Hexadecimal format
 
-    Args:
+    Args::
+
         - num (int): The num you want expression in hardware
         - width (Optional[int], optional):
 
@@ -217,9 +228,10 @@ def Hex(
             True: use the signed number representation;
             False: use the unsigned number representation;
             Default: None, it will be inferred automatically \
-                           according to whether the num is less than 0
+according to whether the num is less than 0
 
     Returns:
+
         (Num): The Hardware Number Representation in PyChip
 
     Example:::
@@ -286,3 +298,24 @@ def All(*exprs: Iterable[Cell]) -> Cell:
     for cell in exprs:
         tmp_op_cell.__node__.assign_list.append(cell.__node__)
     return tmp_op_cell
+
+
+def pack(cell: Union[RealCell, Bundle]) -> Cell:
+    """pack a Bundle or RealCell into one single cell
+
+    Args::
+
+        cell (Union[RealCell, Bundle]): the cell need to be packed
+
+    Returns::
+
+        Cell: the packed cell
+    """
+
+    if isinstance(cell, RealCell):
+        return cell
+    else:
+        tmp_op_cell = Cell(OperatorNode(","))
+        tmp_op_cell.__node__.op_info = "concat"
+        tmp_op_cell.__node__.assign_list = cell.__node__.node_list.copy
+        return tmp_op_cell

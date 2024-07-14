@@ -387,7 +387,8 @@ class WireNode(BaseNode):
 
     def assign_proc(self, other_node: BaseNode):
         self.assign_list = (other_node,)
-        other_node.loaders.append(self)
+        if not other_node.is_singleton():
+            other_node.loaders.append(self)
         if other_node.is_number():
             other_node.assign_list = (self,)
         self.as_independent_cell()
@@ -696,6 +697,7 @@ class ContainerNode(RegNode):
             driver_node = driver_list[i]
             if driver_node.is_singleton():
                 driver_list[i] = self.gen_virtual_container(driver_node)
+                driver_node.loaders = (self,)
                 return True
             if not driver_node.is_container:
                 # 检查是否是container
@@ -731,6 +733,7 @@ class ContainerNode(RegNode):
             for node in self.node_list:
                 node.assign_list = (other_node,)
             self.assign_list = (self.gen_virtual_container(other_node),)
+            other_node.loaders = (self,)
         # 和叶子节点不同,container的直接赋值必须声明独立标志
         self.as_independent_cell()
 
@@ -1121,9 +1124,10 @@ def bin_op_check(self: "OperatorNode", obj):
         if self.signed != node.signed:
             WARNING(
                 9,
-                "found the mismatch of sign in operation: \n"
-                f"{self.get_name_in_module(obj)}\n "
-                f"operand: \n{node.get_name_in_module(obj)} \n "
+                f"{obj.file_path}: "
+                "found the mismatch of sign in operation:\n"
+                f"  {self.get_name_in_module(obj)}\n"
+                f"operand:\n  {node.get_name_in_module(obj)} \n "
                 "is signed, which is different with other operands",
             )
 
@@ -1132,6 +1136,7 @@ def bit_wise_check(self: "OperatorNode", obj):
     if self.assign_list[0].width != self.assign_list[1].width:
         WARNING(
             5,
+            f"{obj.file_path}: "
             "The widths of operands in bit wise operation:\n "
             f"{self.get_name_in_module(obj)}\n don't equal to "
             "each other, Please Check!",
@@ -1140,7 +1145,8 @@ def bit_wise_check(self: "OperatorNode", obj):
         if self.signed != node.signed:
             WARNING(
                 9,
-                "found the mismatch of sign in operation: \n"
+                f"{obj.file_path}: "
+                "found the mismatch of the signs in operation: \n"
                 f"{self.get_name_in_module(obj)}\n "
                 f"operand: \n{node.get_name_in_module(obj)} \n "
                 "is signed, which is different with other operands",
@@ -1152,7 +1158,7 @@ def slice_check(self: "OperatorNode", obj):
     min_idx = min(self.op_info[1], self.op_info[2])
     if max_idx >= self.assign_list[0].width:
         raise IllegalIdxError(
-            f"{obj.file_path}:"
+            f"{obj.file_path}: "
             f"indexing the illegal bit [{max_idx}] in expression:\n"
             f"{self.get_name_in_module(obj)},\nwhich is out of range "
             f"of signal:[{self.assign_list[0].get_name_in_module(obj)}]"
@@ -1160,7 +1166,7 @@ def slice_check(self: "OperatorNode", obj):
         )
     if min_idx < 0:
         raise IllegalIdxError(
-            f"{obj.file_path}:"
+            f"{obj.file_path}: "
             f"Slice bit position [{min_idx}] in expression:"
             f"[{self.get_name_in_module(obj)}] is negative"
         )
@@ -1170,6 +1176,7 @@ def bit_mux_check(self: "OperatorNode", obj):
     if 2 ** self.assign_list[1].width < self.assign_list[0].width:
         WARNING(
             6,
+            f"{obj.file_path}: "
             "the width of the select signal:\n "
             f"{self.assign_list[1].get_name_in_module(obj)}\n"
             f"is {self.assign_list[1].width}, which may be"
@@ -1182,6 +1189,7 @@ def shift_check(self: "OperatorNode", obj):
     if self.assign_list[1].signed:
         WARNING(
             99,
+            f"{obj.file_path}: "
             "found a signed shift amount:\n"
             f"{self.assign_list[1].get_name_in_module(obj)}"
             "in operation:\n"
@@ -1493,6 +1501,11 @@ class OperatorNode(BaseNode):
             self.cell_init_completed = True
             for node in self.assign_list:
                 node.init_all_user_tmp_var(obj, input_scan_flag)
+
+
+class UnPackNode(OperatorNode):
+    def is_singleton(self) -> bool:
+        return True
 
 
 class NumNode(BaseNode):

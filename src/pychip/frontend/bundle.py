@@ -9,9 +9,14 @@ from pathlib import Path
 from types import MethodType
 from typing import Any, Generic, Literal, TypeVar, overload
 
-from ..backend.node import ContainerNode, UnknownNode, ZeroNode
+from ..backend.node import ContainerNode, UnknownNode, UnPackNode, ZeroNode
 from ..comm.comm import get_member
-from ..comm.exception import PyChipDefError, PyChipSystemError, PyChipTypeError
+from ..comm.exception import (
+    PyChipDefError,
+    PyChipSystemError,
+    PyChipTypeError,
+    PyChipWidthError,
+)
 from ..comm.log import ADD_ERROR
 from .base_cell import BaseCell
 from .branch import Branch
@@ -255,9 +260,21 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
     def __len__(self):
         return len(self.__vec)
 
+    def unpack(self, cell: RealCell):
+        op_node = UnPackNode("unpack")
+        for node in self.__node__.node_list:
+            if node._width is None:
+                raise PyChipWidthError(
+                    "Found uncertain width of the member: "
+                    f"{node.get_name_in_container(self.__node__)}"
+                    "in Bundle when take unpack operation"
+                )
+        op_node.assign_list = (self.__node__, cell.__node__)
+        return op_node
+
 
 """
-    used when container is converted to register
+used when container is converted to register
 """
 
 
