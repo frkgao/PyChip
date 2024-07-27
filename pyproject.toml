@@ -36,8 +36,8 @@ cache-dir = ".ruff_cache"
 fix = false
 include = [
     "pyproject.toml",
-    "src/**/*.py",
-    "src/**/**/*.py",
+    "src/pychip/*.py",
+    "src/pychip/**/*.py",
     "misc/*.py",
     "misc/**/*.py",
 ]
