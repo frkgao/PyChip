@@ -25,4 +25,4 @@ jobs:
         pip install ruff
     - name: Analyzing the code with ruff
       run: |
-        ruff check ./src/pychip
+        ruff check
