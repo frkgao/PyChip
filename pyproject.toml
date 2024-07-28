@@ -30,6 +30,9 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/gaoxuchao/PyChip"
 
+[project.scripts]
+pychip = "pychip:main.main"
+
 [tool.ruff]
 indent-width = 4
 cache-dir = ".ruff_cache"
