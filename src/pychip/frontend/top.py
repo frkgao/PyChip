@@ -17,7 +17,7 @@ from ..comm.comm import (
     get_tmp_dir_path,
     make_tmp_dir,
 )
-from ..comm.log import INFO, PYCHIP_INFO, PLogger, log_config
+from ..comm.log import PLogger, log_info
 from ..comm.open_io import io_handler_set
 from ..comm.types import DesignInfo, FileList, HierarchyDict
 from ..generator.design_check import check_design
@@ -27,35 +27,10 @@ from .tools import _init_hierarchy, design_clear
 
 
 class Top:
-    def __init__(
-        self,
-        log_level=PYCHIP_INFO,
-        log_file: Optional[str] = None,
-        log_capacity: int = 2048,
-        history_clean=False,
-    ):
+    def __init__(self, history_clean=False):
         """initialize the PyChip Top execution environment
 
         Args:
-            - log_level (LogLevel, optional):
-                The minimal error level of the information \
-                    that need to be logged.
-                Defaults to `PYCHIP_INFO`.
-
-                    `PYCHIP_ERROR`
-
-                    `PYCHIP_WARNING`
-
-                    `PYCHIP_INFO`
-
-                    `PYCHIP_DEBUG`
-
-            - log_file (str, optional): \
-                set the file path of the log. \
-                    Defaults to `None(no log file)`.
-
-            - log_capacity (int, optional): \
-                the capacity of the queue for logging. Defaults to `2048`
 
             - history_clean (bool, optional): clean the RTL generated before
         """
@@ -90,8 +65,7 @@ class Top:
             "bbox_list": [],
         }
 
-        ## step 2: Config logger
-        log_config(log_file, (log_file is not None), log_level, log_capacity)
+        ## step 2: setup logger
         PLogger.log_statistic_clr()
         PLogger.pyc_logger.info(logo)
         PLogger.pyc_logger.info(f"Start Time: {curr_time}")
@@ -134,7 +108,7 @@ class Top:
                 else:
                     raise Exception("Cannot find file list of old design")
         else:
-            INFO(0, "Design file not found!")
+            log_info(0, "Design file not found!")
             return
 
         if not self.__history_clean:
@@ -143,7 +117,7 @@ class Top:
             if (fpath := Path(f)).exists():
                 if (file_suffix := fpath.suffix) in (".sv", ".v"):
                     fpath.unlink()
-                    INFO(0, f"Remove old RTL file : {f}")
+                    log_info(0, f"Remove old RTL file : {f}")
                 else:
                     raise Exception(
                         f"Found file: {f} with illegal format[{file_suffix}]"
@@ -151,7 +125,7 @@ class Top:
                         f"design file: {self.__design_file}"
                     )
             else:
-                INFO(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
+                log_info(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
 
     def __file_init(self):
         self.__file_list: FileList = []
@@ -223,7 +197,7 @@ class Top:
         PLogger.print_log()
         if PLogger.err_cnt > 0:
             PLogger.log_statistic_clr()
-            INFO(0, "Parse process exit because of above Errors! \n")
+            log_info(0, "Parse process exit because of above Errors! \n")
             return self
         io_handler_set("file")  # redirect IO
         self.__file_gen(rtl_type)

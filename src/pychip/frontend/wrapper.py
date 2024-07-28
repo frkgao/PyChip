@@ -7,7 +7,7 @@ from copy import deepcopy
 from typing import NoReturn
 
 from ..backend.node import InterfaceNode, IntfNodeKey
-from ..comm.log import WARNING
+from ..comm.log import log_warning
 from .base_module import RawModule
 from .interface import Interface
 
@@ -137,7 +137,7 @@ class Wrapper(RawModule):
                             and self.__obj__.default_rst is not None
                         )
                     ):
-                        WARNING(
+                        log_warning(
                             0, "Found normal io cells in submodule of wrapper!"
                         )
 

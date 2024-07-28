@@ -3,35 +3,36 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from enum import Enum
-from logging import DEBUG as LOG_DEBUG
-from logging import ERROR as LOG_ERROR
-from logging import INFO as LOG_INFO
-from logging import WARNING as LOG_WARNING
-from logging import FileHandler, Formatter, Handler, StreamHandler, getLogger
-from typing import ClassVar, Optional
+from logging import (
+    DEBUG,
+    ERROR,
+    INFO,
+    WARNING,
+    FileHandler,
+    Formatter,
+    Handler,
+    StreamHandler,
+    getLogger,
+)
+from pathlib import Path
+from typing import ClassVar, Literal, Optional, get_args
+
+from ..comm.types import LogLevel
 
 CHK_FAIL = True
 CHK_PASS = False
 
 
-class LogLevel(Enum):
-    # 对应到logging的级别
-    Debug = 10
-    Info = 20
-    Warning = 30
-    Error = 40
-    Fatal = 50
-
-
-PYCHIP_ERROR = LogLevel.Error
-PYCHIP_WARNING = LogLevel.Warning
-PYCHIP_INFO = LogLevel.Info
-PYCHIP_DEBUG = LogLevel.Debug
+LOG_LVL_TABLE = {
+    "DEBUG": DEBUG,
+    "INFO": INFO,
+    "WARNING": WARNING,
+    "ERROR": ERROR,
+}
 
 
 class Log:
-    def __init__(self, level: LogLevel, no: int, *args) -> None:
+    def __init__(self, level: int, no: int, *args) -> None:
         self.level = level  # Debug,Info,Warning,Error
         self.no = no
         self.args = args
@@ -46,25 +47,37 @@ class CountHandler(Handler):
         self.err_cnt = 0
 
     def emit(self, record):
-        if record.levelno >= LOG_ERROR:
+        if record.levelno >= ERROR:
             self.err_cnt += 1
-        elif record.levelno >= LOG_WARNING:
+        elif record.levelno >= WARNING:
             self.warn_cnt += 1
-        elif record.levelno >= LOG_INFO:
+        elif record.levelno >= INFO:
             self.info_cnt += 1
-        elif record.levelno >= LOG_DEBUG:
+        elif record.levelno >= DEBUG:
             self.debug_cnt += 1
 
 
 class PLogger:
-    logger_level = LogLevel.Info
+    logger_level = INFO
     log_phase = "Parse"
     log_list: ClassVar[list[Log]] = []
-    log_err_flag = False  # 是否存在Error
     log_list_capacity = 2048  # log 最大存储数量
+
     pyc_logger = getLogger("PyChip")
+    pyc_logger.setLevel(INFO)
+
+    formatter = Formatter("[%(name)s] %(levelname)s-%(message)s")
 
     cnt_handler = CountHandler()
+    cnt_handler.setLevel(INFO)
+    pyc_logger.addHandler(cnt_handler)
+
+    st_handler = StreamHandler()
+    st_handler.setLevel(INFO)
+    st_handler.setFormatter(formatter)
+    pyc_logger.addHandler(st_handler)
+
+    file_handler: Optional[FileHandler] = None
 
     err_cnt = 0
     warn_cnt = 0
@@ -74,32 +87,43 @@ class PLogger:
     check_list: ClassVar[list[Log]] = []
 
     @classmethod
-    def logging_init(cls, level: LogLevel):
+    def reset_logger(cls):
         # 初始化logger
-        cls.pyc_logger.setLevel(level.value)
-        # 设置格式
-        pyc_fmt = "[%(name)s] %(levelname)s-%(message)s"
-        cls.formatter = Formatter(pyc_fmt)
-
-        st_handler = StreamHandler()
-        st_handler.setLevel(level.value)
-        st_handler.setFormatter(cls.formatter)
-        cls.pyc_logger.addHandler(st_handler)
-
-        # 设置计数器
-        cls.cnt_handler.setLevel(level.value)
-        cls.pyc_logger.addHandler(cls.cnt_handler)
+        cls.pyc_logger.setLevel(INFO)
+        cls.formatter = Formatter("[%(name)s] %(levelname)s-%(message)s")
+        cls.st_handler.setLevel(INFO)
+        cls.st_handler.setFormatter(cls.formatter)
+        cls.cnt_handler.setLevel(INFO)
+        cls.disable_filehandler()
 
     @classmethod
-    def set_filehandler(cls, file_path, level: LogLevel):
-        file_handler = FileHandler(filename=file_path, mode="w")
-        file_handler.setLevel(level.value)
-        file_handler.setFormatter(cls.formatter)
-        cls.pyc_logger.addHandler(file_handler)
+    def set_level(cls, level: int):
+        cls.logger_level = level
+        cls.pyc_logger.setLevel(level)
+        cls.cnt_handler.setLevel(level)
+        cls.st_handler.setLevel(level)
+        if cls.file_handler is not None:
+            cls.file_handler.setLevel(level)
+
+    @classmethod
+    def set_filehandler(cls, file_path: str):
+        cls.file_handler = FileHandler(filename=file_path, mode="w")
+        cls.file_handler.setLevel(cls.logger_level)
+        cls.file_handler.setFormatter(cls.formatter)
+        cls.pyc_logger.addHandler(cls.file_handler)
+
+    @classmethod
+    def disable_filehandler(cls):
+        if cls.file_handler is not None:
+            cls.pyc_logger.removeHandler(cls.file_handler)
+            cls.file_handler = None
 
     @classmethod
     def set_formatter(cls, fmt):
         cls.formatter = Formatter(fmt)
+        cls.st_handler.setFormatter(cls.formatter)
+        if cls.file_handler is not None:
+            cls.file_handler.setFormatter(cls.formatter)
 
     @classmethod
     def print_log(cls):
@@ -132,7 +156,7 @@ class PLogger:
             cls.err_cnt += 1
 
     @classmethod
-    def LOG(cls, level, no, msg):
+    def log(cls, level: int, no: int, msg):
         log_msg = f"{no:0>3}: {msg}"
         cls.pyc_logger.log(level, log_msg)
         return 1
@@ -440,25 +464,69 @@ class PLogger:
 # 配置Logger
 """
 
+LogConfig = Literal[
+    "level",
+    "log_file",
+    "capacity",
+]
 
-def log_config(
-    log_file_path: Optional[str] = None,
-    log_file_enable: bool = False,
-    level: LogLevel = LogLevel.Info,
-    log_capacity: int = 2048,
-):
-    PLogger.logger_level = level
 
-    if log_capacity > 10:
-        # 不允许设置太小
-        PLogger.log_list_capacity = log_capacity
+def log_config(config: LogConfig, value):
+    """initialize the PyChip Top execution environment
+
+        Args:
+        - config (Literal["level", "log_file", "capacity"]):
+
+            "level": The minimal error level of the \
+                information that need to be logged. Defaults to `INFO`.
+
+                legal value:
+                    "ERROR"
+
+                    "WARNING"
+
+                    "INFO"
+
+                    "DEBUG"
+
+            - log_file (str, optional): \
+                set the file path of the log. \
+                    Defaults to `None(disabling file log)`.
+
+            - capacity (int, optional): \
+                the capacity of the queue for logging. Defaults to `2048`
+    """
+
+    if config == "level":
+        if value not in get_args(LogLevel):
+            raise ValueError(
+                f"the log level must be set as {get_args(LogLevel)}"
+            )
+        else:
+            PLogger.set_level(LOG_LVL_TABLE[value])
+    elif config == "log_file":
+        if value is None:
+            PLogger.disable_filehandler()
+        elif type(value) is not str:
+            raise TypeError("the log file must be a string of file path")
+        elif PLogger.file_handler is None:
+            file_path = Path(value).resolve()
+            if not file_path.is_dir():
+                raise ValueError(
+                    f"cannot use the directory path: {file_path} for log file"
+                )
+            PLogger.set_filehandler(str(file_path))
+        else:
+            PLogger.disable_filehandler()
+            PLogger.set_filehandler(str(file_path))
+    elif config == "capacity":
+        if type(value) is not int:
+            raise TypeError("the log capacity must be a int")
+        if value < 100:
+            raise ValueError("the log capacity is too small (< 100)")
+        PLogger.log_list_capacity = value
     else:
-        ERROR(0, "top parameter [log_capacity] should larger than 10'")
-
-    # 设置logging
-    PLogger.logging_init(level)
-    if log_file_enable:
-        PLogger.set_filehandler(log_file_path, level)
+        raise ValueError(f"the config must in {get_args(LogConfig)}")
 
 
 """
@@ -473,12 +541,12 @@ def append_log(log: Log):
     if PLogger.log_list_capacity > 0:
         PLogger.log_list.append(log)
     elif PLogger.log_list_capacity == 0:
-        ERROR(
+        log_error(
             0,
             (
                 "Remaining space of log buffer are zero,"
                 "please check the log num or inc "
-                "the top parameter [log_capacity]"
+                "the parameter [log_cap]"
             ),
         )
 
@@ -487,24 +555,24 @@ def append_log(log: Log):
     return 1
 
 
-def ADD_DEBUG(no: int, *args):
-    PLogger.debug_cnt += append_log(Log(LogLevel.Debug, no, *args))
+def add_debug(no: int, *args):
+    PLogger.debug_cnt += append_log(Log(DEBUG, no, *args))
 
 
-def ADD_INFO(no: int, *args):
-    PLogger.info_cnt += append_log(Log(LogLevel.Info, no, *args))
+def add_info(no: int, *args):
+    PLogger.info_cnt += append_log(Log(INFO, no, *args))
 
 
-def ADD_WARNING(no: int, *args):
-    PLogger.warn_cnt += append_log(Log(LogLevel.Warning, no, *args))
+def add_warning(no: int, *args):
+    PLogger.warn_cnt += append_log(Log(WARNING, no, *args))
 
 
-def ADD_ERROR(no: int, *args):
-    PLogger.err_cnt += append_log(Log(LogLevel.Error, no, *args))
+def add_error(no: int, *args):
+    PLogger.err_cnt += append_log(Log(ERROR, no, *args))
 
 
-def ADD_CHECK(no: int, *args):
-    PLogger.check_list.append(Log(LogLevel.Error, no, *args))
+def add_check(no: int, *args):
+    PLogger.check_list.append(Log(ERROR, no, *args))
 
 
 """
@@ -512,17 +580,17 @@ def ADD_CHECK(no: int, *args):
 """
 
 
-def ERROR(no: int, msg):
-    PLogger.err_cnt += PLogger.LOG(LogLevel.Error.value, no, msg)
+def log_error(no: int, msg):
+    PLogger.err_cnt += PLogger.log(ERROR, no, msg)
 
 
-def WARNING(no: int, msg):
-    PLogger.warn_cnt += PLogger.LOG(LogLevel.Warning.value, no, msg)
+def log_warning(no: int, msg):
+    PLogger.warn_cnt += PLogger.log(WARNING, no, msg)
 
 
-def INFO(no: int, msg):
-    PLogger.info_cnt += PLogger.LOG(LogLevel.Info.value, no, msg)
+def log_info(no: int, msg):
+    PLogger.info_cnt += PLogger.log(INFO, no, msg)
 
 
-def DEBUG(no: int, msg):
-    PLogger.debug_cnt += PLogger.LOG(LogLevel.Debug.value, no, msg)
+def log_debug(no: int, msg):
+    PLogger.debug_cnt += PLogger.log(DEBUG, no, msg)

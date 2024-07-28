@@ -17,7 +17,7 @@ from ..comm.exception import (
     PyChipTypeError,
     PyChipWidthError,
 )
-from ..comm.log import ADD_ERROR
+from ..comm.log import add_error
 from .base_cell import BaseCell
 from .branch import Branch
 from .cell import Num, RealCell, Reg, RegInit
@@ -159,7 +159,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
         ):
             self.__node__.assign_proc(other.__node__)
         else:
-            ADD_ERROR(4, self, other)
+            add_error(4, self, other)
         return self
 
     def __set_io(self, io_type: Literal["i", "o", "io"]):

@@ -6,7 +6,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 from ..backend.node import ContainerNode, RegNode, WireNode
 from ..backend.obj import Obj
 from ..comm.exception import PyChipSystemError
-from ..comm.log import ERROR, WARNING
+from ..comm.log import log_error, log_warning
 from .design_errors import (
     ClkMiss,
     ContainerIOMismatch,
@@ -30,7 +30,7 @@ def check_design(top: Obj) -> bool:
         for obj in obj_list:
             obj_check(obj)
     except PyChipDesignError as e:
-        ERROR(e.no, e.msg)
+        log_error(e.no, e.msg)
         return True
     return False
 
@@ -194,7 +194,7 @@ def obj_check(obj: Obj):
     cell_name_set.clear()
 
     if len(obj.output_list) == 0 and len(obj.inout_list) == 0:
-        WARNING(
+        log_warning(
             8,
             f"{obj.file_path}: "
             f"{obj.get_module_name()} doesn't have output port",
@@ -218,7 +218,7 @@ def obj_check(obj: Obj):
 
     for sub_module in obj.son_obj_list:
         if len(sub_module.input_list) == 0:
-            WARNING(
+            log_warning(
                 9,
                 f"{sub_module.file_path}: "
                 f"{sub_module.get_module_name()} doesn't have input port",

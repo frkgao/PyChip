@@ -5,9 +5,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 
 __version__ = "0.1.0"
 
-from .comm.log import PYCHIP_DEBUG, PYCHIP_ERROR, PYCHIP_INFO, PYCHIP_WARNING
 
-# class
+from .comm.log import log_config
 from .frontend.base_module import (
     BBParameter,
     BlackBox,
@@ -17,8 +16,6 @@ from .frontend.base_module import (
 )
 from .frontend.bundle import Bundle
 from .frontend.case import Case, Is
-
-# basic syntax
 from .frontend.cell import UNKNOWN, ZERO, Reg, RegInit, Wire
 from .frontend.interface import Interface
 from .frontend.io_cell import InOut, Input, Output, logic
@@ -72,10 +69,6 @@ __all__ = (
     "logic",
     "ZERO",
     "UNKNOWN",
-    "PYCHIP_ERROR",
-    "PYCHIP_WARNING",
-    "PYCHIP_INFO",
-    "PYCHIP_DEBUG",
     "repeat",
     "signed",
     "unsigned",
@@ -84,4 +77,5 @@ __all__ = (
     "All",
     "get_sverilog",
     "get_verilog",
+    "log_config",
 )

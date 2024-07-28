@@ -3,9 +3,16 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-from typing import Optional, TypedDict
+from typing import Literal, Optional, TypedDict
 
 FileList = list[str]
+
+LogLevel = Literal[
+    "DEBUG",
+    "INFO",
+    "WARNING",
+    "ERROR",
+]
 
 
 class HierarchyDict(TypedDict, total=False):

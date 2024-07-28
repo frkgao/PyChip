@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from ..backend.obj import Obj
-from ..comm.log import PLogger, log_config
+from ..comm.log import PLogger
 from ..comm.open_io import StreamPool, io_handler_set, reset_open_io
 from ..generator.design_check import check_design
 from ..generator.gen_config import get_generator
@@ -29,7 +29,6 @@ def _get_verilog(module: BaseModule, rtl_type: VerilogGenerator) -> str:
     top_obj.set_obj_name(module.__class__.__name__)
     top_obj.top_module = True
     _init_hierarchy(top_obj)
-    log_config()
     PLogger.print_log()
     PLogger.log_statistic_clr()
     if PLogger.err_cnt > 0:

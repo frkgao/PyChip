@@ -18,7 +18,7 @@ from ..backend.node import (
 from ..backend.obj import Obj
 from ..comm.comm import PRINT_TAG_NUM, get_file_info, remove_brackets
 from ..comm.exception import PyChipTypeError
-from ..comm.log import DEBUG
+from ..comm.log import log_debug
 from ..comm.types import FileList
 
 block_assign = "="
@@ -121,7 +121,7 @@ def verilog_gen(obj: Obj, rtl_full_path: str, file_mode: str) -> None:
     """
 
     obj_full_path = ".".join(obj.get_full_path)
-    DEBUG(
+    log_debug(
         0,
         f"## RTL Gen, Module Name : {obj_full_path} ##",
     )

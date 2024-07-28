@@ -795,6 +795,6 @@ def test_verilog():
     assert get_verilog(deepcopy(dut)) == verilog_string
 
 if __name__ == "__main__":
-    top = Top(PYCHIP_ERROR,history_clean=True).rtl_gen(ALU(),rtl_type="v")
+    top = Top(history_clean=True).rtl_gen(ALU(),rtl_type="v")
 #     # print(get_verilog(ALU()))
 #     print(get_sverilog(ALU()))

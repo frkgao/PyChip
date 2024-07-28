@@ -18,7 +18,7 @@ from ..backend.node import (
 )
 from ..comm.comm import get_min_width, singleton, width_type_check
 from ..comm.exception import PyChipValueError
-from ..comm.log import ADD_ERROR
+from ..comm.log import add_error
 from .base_cell import Cell, mon_op, reduce_op
 from .branch import Branch
 
@@ -45,7 +45,7 @@ class RealCell(Cell):
             # 如果已存在直接赋值,则会覆盖之前的赋值
             self.__node__.assign_proc(other.__node__)
         else:
-            ADD_ERROR(7, self.__node__, other)
+            add_error(7, self.__node__, other)
 
         return self
 
@@ -376,7 +376,7 @@ class Num(Cell):
         if tmp_width is None or min_with <= tmp_width:
             self.__node__._width = tmp_width
         else:
-            ADD_ERROR(5, self.__node__, tmp_width, value, min_with)
+            add_error(5, self.__node__, tmp_width, value, min_with)
             self.__node__._width = min_with
         self.__node__.value = value
 

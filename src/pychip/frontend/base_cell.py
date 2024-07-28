@@ -8,7 +8,7 @@ from typing import Generic, Optional, TypeVar, Union
 from ..backend.node import NumNode, OperatorNode, WireNode
 from ..comm.comm import get_min_width, verilog_range
 from ..comm.exception import PyChipIndexError, PyChipTypeError, PyChipValueError
-from ..comm.log import ADD_ERROR
+from ..comm.log import add_error
 
 _T_Nodes = TypeVar("_T_Nodes", WireNode, OperatorNode)
 
@@ -134,7 +134,7 @@ def right_op_wrapper(self: "Cell", other, op_str: str):
         return rop_comm(self, op_str, other)
     if isinstance(other, float):
         return rop_comm(self, op_str, int(other))
-    ADD_ERROR(6, self.__node__, other, op_str)
+    add_error(6, self.__node__, other, op_str)
 
 
 def reduce_op(cell: "Cell", op_str):

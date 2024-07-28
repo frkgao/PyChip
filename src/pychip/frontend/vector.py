@@ -9,7 +9,7 @@ from typing import Generic, Literal, TypeVar, overload
 
 from ..backend.node import OperatorNode, VectorNode, vector_equal_check
 from ..comm.comm import verilog_pos_sel
-from ..comm.log import ADD_CHECK, ADD_ERROR
+from ..comm.log import add_check, add_error
 from .base_cell import BaseCell, Cell, comm_sign_gen
 from .branch import Branch
 from .bundle import Bundle
@@ -99,7 +99,7 @@ class Vector(Bundle, Generic[T]):
             case_list = [
                 Is(Dec(i)) == self.__vec__[i] for i in range(self.__len__())
             ]
-            ADD_CHECK(1, self, key.__node__)
+            add_check(1, self, key.__node__)
             result = Case(key)(*case_list, default=UNKNOWN)
             result._getitem_flag = True
             result._setitem_driver = self
@@ -146,7 +146,7 @@ class Vector(Bundle, Generic[T]):
                             self.__vec__[0].__node__, driver_cell.__node__
                         ):
                             # 只检查第一个元素,如果是mix_vec,则依靠后续的检查
-                            ADD_ERROR(
+                            add_error(
                                 14,
                                 self.__vec__[0].__node__,
                                 driver_cell.__node__,
@@ -156,7 +156,7 @@ class Vector(Bundle, Generic[T]):
                         # 依靠Bundle类中的检查
                         pass
                     else:
-                        ADD_ERROR(7, driver_cell)
+                        add_error(7, driver_cell)
 
                 for i, cell in enumerate(self.__vec__):
                     if isinstance(driver_cell, Branch):

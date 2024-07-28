@@ -15,7 +15,7 @@ from ..comm.comm import (
     singleton,
 )
 from ..comm.exception import PyChipTypeError
-from ..comm.log import ADD_ERROR, WARNING
+from ..comm.log import add_error, log_warning
 from ..generator.design_errors import IllegalIdxError
 from .base_node import BaseNode, IOType, NodeType
 from .branch_node import BranchRoot
@@ -303,7 +303,7 @@ class WireNode(BaseNode):
                                         obj, input_scan_flag
                                     )
                     else:
-                        ADD_ERROR(1, self, node, obj)
+                        add_error(1, self, node, obj)
                     # 子模块的Output一定完成了临时变量的遍历,无需重复
                     # 子模块的Input遍历同样可以走这个分支
                     continue
@@ -332,7 +332,7 @@ class WireNode(BaseNode):
     def width_sign_check(self, obj):
         if not self.assign_list_empty:
             if self.width < self.assign_list[0].width:
-                WARNING(
+                log_warning(
                     4,
                     f"{obj.file_path}: Width of "
                     f"'{self.get_name_in_module(obj)}' is {self.width}, "
@@ -342,7 +342,7 @@ class WireNode(BaseNode):
                 )
 
             if self.signed != self.assign_list[0].signed:
-                WARNING(
+                log_warning(
                     5,
                     f"{obj.file_path}: the sign of "
                     f"'{self.get_name_in_module(obj)}' is {self.signed}, "
@@ -356,7 +356,7 @@ class WireNode(BaseNode):
             return
         for node in self.branch_driver.leaf_node_list:
             if self.width < node.width:
-                WARNING(
+                log_warning(
                     4,
                     f"{obj.file_path}: Width of"
                     f"'{self.get_name_in_module(obj)}' is {self.width}, "
@@ -365,7 +365,7 @@ class WireNode(BaseNode):
                 )
 
             if self.signed != node.signed:
-                WARNING(
+                log_warning(
                     5,
                     f"{obj.file_path}: the sign of "
                     f"'{self.get_name_in_module(obj)}' is {self.signed}, "
@@ -638,7 +638,7 @@ class ContainerNode(RegNode):
     @property
     def width(self) -> int:
         tmp_width = sum([node.width for node in self.node_list])
-        WARNING(
+        log_warning(
             99,
             (
                 "The width of a container:"
@@ -701,7 +701,7 @@ class ContainerNode(RegNode):
                 return True
             if not driver_node.is_container:
                 # 检查是否是container
-                ADD_ERROR(4, self, driver_node)
+                add_error(4, self, driver_node)
                 return False
             else:
                 other_node_name_list = tuple(
@@ -711,7 +711,7 @@ class ContainerNode(RegNode):
                     )
                 )
                 if self_node_name_list != other_node_name_list:
-                    ADD_ERROR(14, self, driver_node)
+                    add_error(14, self, driver_node)
                     return False
         return True
 
@@ -1122,7 +1122,7 @@ def no_op_check(self: "OperatorNode", obj):
 def bin_op_check(self: "OperatorNode", obj):
     for node in self.assign_list:
         if self.signed != node.signed:
-            WARNING(
+            log_warning(
                 9,
                 f"{obj.file_path}: "
                 "found the mismatch of sign in operation:\n"
@@ -1134,7 +1134,7 @@ def bin_op_check(self: "OperatorNode", obj):
 
 def bit_wise_check(self: "OperatorNode", obj):
     if self.assign_list[0].width != self.assign_list[1].width:
-        WARNING(
+        log_warning(
             5,
             f"{obj.file_path}: "
             "The widths of operands in bit wise operation:\n "
@@ -1143,7 +1143,7 @@ def bit_wise_check(self: "OperatorNode", obj):
         )
     for node in self.assign_list:
         if self.signed != node.signed:
-            WARNING(
+            log_warning(
                 9,
                 f"{obj.file_path}: "
                 "found the mismatch of the signs in operation: \n"
@@ -1174,7 +1174,7 @@ def slice_check(self: "OperatorNode", obj):
 
 def bit_mux_check(self: "OperatorNode", obj):
     if 2 ** self.assign_list[1].width < self.assign_list[0].width:
-        WARNING(
+        log_warning(
             6,
             f"{obj.file_path}: "
             "the width of the select signal:\n "
@@ -1187,7 +1187,7 @@ def bit_mux_check(self: "OperatorNode", obj):
 
 def shift_check(self: "OperatorNode", obj):
     if self.assign_list[1].signed:
-        WARNING(
+        log_warning(
             99,
             f"{obj.file_path}: "
             "found a signed shift amount:\n"

@@ -12,7 +12,7 @@ from ..backend.node import ContainerNode, InterfaceNode
 from ..backend.obj import Obj
 from ..comm.comm import get_member
 from ..comm.exception import PyChipDefError, PyChipSystemError
-from ..comm.log import ADD_ERROR, ADD_WARNING
+from ..comm.log import add_error, add_warning
 from .base_cell import BaseCell
 from .cell import Num, RealCell
 from .interface import Interface
@@ -216,10 +216,10 @@ class BaseModule(metaclass=ModuleMeta):
             if (tmp_var is not None) and (not tmp_var.__node__.is_number()):
                 cell_node = tmp_var.__node__
                 if cell_node.get_parent_module() is not None:
-                    ADD_ERROR(12, cell_node)
+                    add_error(12, cell_node)
                 if cell_node.is_operator():
                     # bypass所有操作符节点
-                    ADD_WARNING(3, cell_node)
+                    add_warning(3, cell_node)
                     continue
                 elif (
                     cell_node.is_vector()
