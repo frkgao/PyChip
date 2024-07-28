@@ -6,6 +6,8 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 __version__ = "0.1.0"
 
 
+from typing import Literal
+
 from .comm.log import log_config
 from .frontend.base_module import (
     BBParameter,
@@ -38,6 +40,44 @@ from .frontend.tools import get_sverilog, get_verilog
 from .frontend.top import Top
 from .frontend.vector import mixed_vector, vector
 from .frontend.wrapper import Wrapper
+
+
+def config(
+    config: Literal["level", "log_file", "capacity", "design_file"], value
+):
+    """Configure the parameters of PyChip
+
+        Args:
+
+
+        - config (Literal["level", "log_file", "capacity", "design_file"]):
+
+        - "level":
+
+            * value (Literal["ERROR", "WARNING", "INFO", "DEBUG"]):\
+                The minimal error level of the logger. \
+                    Defaults to "INFO". legal value:\
+
+        - "log_file": set the file path of the log.
+
+            * value (str|None): Defaults to `None(disabling file log)`.
+
+        - "capacity": set the capacity of the queue for logging.
+
+            * value (int): Defaults to `2048`
+
+        - "design_file": enable design file (.json) parsing and generating
+
+            * value (bool): Defaults to False
+    """
+    if config == "design_file":
+        if type(value) is not bool:
+            raise TypeError("the design_file must be a bool")
+        else:
+            Top._json_enable = value
+    else:
+        log_config(config, value)
+
 
 __all__ = (
     "Reg",
@@ -77,5 +117,4 @@ __all__ = (
     "All",
     "get_sverilog",
     "get_verilog",
-    "log_config",
 )

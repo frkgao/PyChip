@@ -7,7 +7,9 @@ import json
 from datetime import datetime
 from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
-from typing import Optional
+from typing import ClassVar, Optional
+
+from pychip.comm.exception import PyChipSystemError
 
 from .. import __version__
 from ..comm.comm import (
@@ -27,12 +29,13 @@ from .tools import _init_hierarchy, design_clear
 
 
 class Top:
-    def __init__(self, history_clean=False):
-        """initialize the PyChip Top execution environment
+    _json_enable: ClassVar[bool] = False
 
-        Args:
+    def __init__(self, top_module: BaseModule):
+        """Get the Top of the design
 
-            - history_clean (bool, optional): clean the RTL generated before
+            * top_module (BaseModule):\
+                The top module of the Design
         """
 
         # step 0: print logo
@@ -74,10 +77,24 @@ class Top:
         # step 3: init file path and log env information
         self.__top_parsed = False
         self.__old_file_list: Optional[FileList] = None
-        self.__history_clean = history_clean
         self.__found_change: Optional[bool] = None
         self.__rtl_type: Optional[Generator] = None
-        self.__file_init()
+
+        self.__file_list: FileList = []
+        self.__bb_file_list: FileList = []
+
+        self.__tmpdir_path = get_tmp_dir_path()
+        self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
+        self.__setup_design_file()
+
+        self.__top_obj_init(top_module)
+        PLogger.print_log()
+        if PLogger.err_cnt > 0:
+            PLogger.log_statistic_clr()
+            raise PyChipSystemError(
+                "Exit because of error found in your design"
+            )
+        self.__top_parsed = True
 
     """
     Private methods
@@ -95,15 +112,15 @@ class Top:
                     self.__old_file_list = old_design["file_list"]
                     if not isinstance(self.__old_file_list, list):
                         raise TypeError(
-                            "Found type mismatch at 'file_list' in "
-                            f"{self.__design_file!s}"
+                            f"'file_list' in {self.__design_file!s}"
+                            "is not list, please check!"
                         )
                     if not all(
                         map(lambda x: isinstance(x, str), self.__old_file_list)
                     ):
                         raise TypeError(
-                            "Found illegal data in 'file_list' in "
-                            f"{self.__design_file!s}"
+                            f"value of 'file_list' in {self.__design_file!s}"
+                            "must be str"
                         )
                 else:
                     raise Exception("Cannot find file list of old design")
@@ -111,8 +128,6 @@ class Top:
             log_info(0, "Design file not found!")
             return
 
-        if not self.__history_clean:
-            return
         for f in self.__old_file_list:
             if (fpath := Path(f)).exists():
                 if (file_suffix := fpath.suffix) in (".sv", ".v"):
@@ -127,12 +142,9 @@ class Top:
             else:
                 log_info(0, f"Warning! RTL_CLR(): Cannot not find file [{f}]")
 
-    def __file_init(self):
-        self.__file_list: FileList = []
-        self.__bb_file_list: FileList = []
-
-        self.__tmpdir_path = get_tmp_dir_path()
-        self.__design_file = self.__tmpdir_path.joinpath(DESIGN_FILE)
+    def __setup_design_file(self):
+        if not Top._json_enable:
+            return
 
         if self.__tmpdir_path.exists():
             self.__old_filelist_parse()
@@ -171,21 +183,19 @@ class Top:
         )
         self.__design["file_list"] = self.__file_list
         self.__design["bbox_list"] = self.__bb_file_list
-        with self.__design_file.open("w") as f:
-            json.dump(self.__design, f, indent=4)
+
+        if Top._json_enable:
+            with self.__design_file.open("w") as f:
+                json.dump(self.__design, f, indent=4)
 
     """
     Public methods
     """
 
-    def rtl_gen(
-        self, top_module: BaseModule, rtl_type: Generator = "sv"
-    ) -> "Top":
+    def rtl_gen(self, rtl_type: Generator = "sv") -> "Top":
         """Generate the file of Modules in Design
 
         Args:
-            * top_module (BaseModule):\
-                The top module of the Design needed to be generated
 
             * rtl_type (Generator, optional): the format of output file.
                 - `"sv"`: generate file in format of `SystemVerilog`
@@ -193,15 +203,8 @@ class Top:
                 - Defaults to `"sv"`.
         """
 
-        self.__top_obj_init(top_module)
-        PLogger.print_log()
-        if PLogger.err_cnt > 0:
-            PLogger.log_statistic_clr()
-            log_info(0, "Parse process exit because of above Errors! \n")
-            return self
         io_handler_set("file")  # redirect IO
         self.__file_gen(rtl_type)
-        self.__top_parsed = True
         self.__rtl_type = rtl_type
         PLogger.print_log()
         PLogger.log_statistic()

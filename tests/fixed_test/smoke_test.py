@@ -3,6 +3,8 @@ from pychip import *
 
 import pytest
 
+import pychip
+
 
 verilog_string = r"""// target_file::Adder.v
 module Adder(
@@ -795,6 +797,7 @@ def test_verilog():
     assert get_verilog(deepcopy(dut)) == verilog_string
 
 if __name__ == "__main__":
-    top = Top(history_clean=True).rtl_gen(ALU(),rtl_type="v")
+    pychip.config("design_file",True)
+    top = Top().rtl_gen(ALU(),rtl_type="v")
 #     # print(get_verilog(ALU()))
 #     print(get_sverilog(ALU()))

@@ -472,31 +472,6 @@ LogConfig = Literal[
 
 
 def log_config(config: LogConfig, value):
-    """initialize the PyChip Top execution environment
-
-        Args:
-        - config (Literal["level", "log_file", "capacity"]):
-
-            "level": The minimal error level of the \
-                information that need to be logged. Defaults to `INFO`.
-
-                legal value:
-                    "ERROR"
-
-                    "WARNING"
-
-                    "INFO"
-
-                    "DEBUG"
-
-            - log_file (str, optional): \
-                set the file path of the log. \
-                    Defaults to `None(disabling file log)`.
-
-            - capacity (int, optional): \
-                the capacity of the queue for logging. Defaults to `2048`
-    """
-
     if config == "level":
         if value not in get_args(LogLevel):
             raise ValueError(

@@ -9,9 +9,7 @@ import types
 from pathlib import Path
 from typing import Optional
 
-from . import __version__
-from .comm.comm import DESIGN_FILE
-from .comm.log import log_config
+from . import __version__, config
 
 
 class CLI:
@@ -59,10 +57,10 @@ class CLI:
         )
 
         parser.add_argument(
-            "--history_clr",
+            "--design_file",
             action="store_true",
             default=False,
-            help="find and clean the history files ",
+            help="enable design file (json) parsing and generating",
         )
 
         parser.add_argument(
@@ -72,17 +70,11 @@ class CLI:
 
         return parser
 
-    def config_logger(self):
-        log_config("level", self.options.log_lvl)
-        log_config("capacity", self.options.log_cap)
-        log_config("log_file", self.options.log)
-
-    def history_clear(self):
-        # TODO, 将.pychip 文件放到执行模块的目录下
-        # 每次清理只清理执行模块对应的目录
-        tmp_dir = self.top_file.parent.joinpath(".pychip")
-        design_file = tmp_dir.joinpath(DESIGN_FILE)
-        print(design_file)
+    def config(self):
+        config("level", self.options.log_lvl)
+        config("capacity", self.options.log_cap)
+        config("log_file", self.options.log)
+        config("design_file", self.options.design_file)
 
     def parse(self) -> tuple[bool, Optional[str]]:
         options, _ = self.parser.parse_known_args(sys.argv[1:])
@@ -132,9 +124,7 @@ class CLI:
         return code
 
     def run(self):
-        self.config_logger()
-        if self.options.history_clr:
-            self.history_clear()
+        self.config()
 
         # set the env for user code
         sys.path.insert(0, str(self.top_file))

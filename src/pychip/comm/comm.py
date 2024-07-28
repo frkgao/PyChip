@@ -3,6 +3,7 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
+import sys
 from functools import wraps
 from pathlib import Path
 from typing import Literal, Optional
@@ -142,7 +143,8 @@ def get_curdir() -> Path:
 
 
 def get_tmp_dir_path() -> Path:
-    return get_curdir().joinpath(".py_chip")
+    file_dir = Path(sys.argv[0]).resolve().parent
+    return file_dir.joinpath(".py_chip")
 
 
 def make_tmp_dir(target_dir: Path) -> None:
