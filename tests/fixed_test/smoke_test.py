@@ -798,6 +798,6 @@ def test_verilog():
 
 if __name__ == "__main__":
     pychip.config("design_file",True)
-    top = Top().rtl_gen(ALU(),rtl_type="v")
+    top = Top(ALU()).rtl_gen(rtl_type="v")
 #     # print(get_verilog(ALU()))
 #     print(get_sverilog(ALU()))

@@ -15,4 +15,4 @@ class Adder(Module):
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(Adder())
+    top = Top(Adder()).rtl_gen()

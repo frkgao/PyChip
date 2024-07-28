@@ -5,8 +5,7 @@ from .utils.cmp_str import cmp_str
 from .utils.rtl2str import rtl_files2str
 
 def top_cmp(top_module,rtl_type="sv",verilog_string="",sverilog_string=""):
-    top = Top()
-    top = top.rtl_gen(top_module,rtl_type=rtl_type)
+    top = Top(top_module).rtl_gen(rtl_type=rtl_type)
     final_content = rtl_files2str(top.file_list)
     golden_string = verilog_string if rtl_type == "v" else sverilog_string
     return cmp_str(golden_string,final_content,"golden","rtl_gen")
@@ -18,7 +17,7 @@ def get_top():
     """
     def _make_top(top,rtl_type):
         print("\n==============\nStart generate top\n=================\n")
-        return Top().rtl_gen(top,rtl_type)
+        return Top(top).rtl_gen(rtl_type)
 
     return _make_top
 

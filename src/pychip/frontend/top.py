@@ -152,13 +152,11 @@ class Top:
             make_tmp_dir(self.__tmpdir_path)
 
     def __top_obj_init(self, top_module: BaseModule):
-        # 初始化顶层信息
         self.__top_obj = top_module.__obj__
         self.__top_obj.set_obj_name(top_name := top_module.__class__.__name__)
         self.__top_obj.top_module = True
         _init_hierarchy(self.__top_obj)
         self.__top_file_dir, _ = get_file_info(self.__top_obj.file_path)
-        # 初始化所有模块层次
         self.__design["design_name"] = top_name
 
     def __file_gen(self, rtl_type: Generator):

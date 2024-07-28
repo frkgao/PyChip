@@ -1084,4 +1084,4 @@ def test_verilog():
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(SpecialConstModule())
+    top = Top(SpecialConstModule()).rtl_gen()

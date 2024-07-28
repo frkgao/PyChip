@@ -71,4 +71,4 @@ class SyncFifo(Module):
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(SyncFifo())
+    top = Top(SyncFifo()).rtl_gen()

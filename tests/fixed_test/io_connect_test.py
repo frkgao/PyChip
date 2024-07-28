@@ -974,6 +974,6 @@ def test_verilog():
     assert get_verilog(deepcopy(dut)) == verilog_string
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(dut)
+    top = Top(dut).rtl_gen()
     # print(get_verilog(dut))
     # print(get_sverilog(dut))

@@ -123,4 +123,4 @@ def test_type_covert_err():
         get_verilog(TypeConvertM12())
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(TypeConvertM12())
+    top = Top(TypeConvertM12()).rtl_gen()

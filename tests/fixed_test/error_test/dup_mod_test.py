@@ -49,5 +49,5 @@ def test_dup_mod():
         get_sverilog(DupModTop())
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(DupModTop())
+    top = Top(DupModTop()).rtl_gen()
 

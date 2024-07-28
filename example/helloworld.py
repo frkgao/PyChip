@@ -7,4 +7,4 @@ class HelloWorld(Module):
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(HelloWorld())
+    top = Top(HelloWorld()).rtl_gen()

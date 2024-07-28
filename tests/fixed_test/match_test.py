@@ -108,4 +108,4 @@ def test_verilog():
     assert get_verilog(deepcopy(dut)) == verilog_string
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(MatchTModule())
+    top = Top(MatchTModule()).rtl_gen()

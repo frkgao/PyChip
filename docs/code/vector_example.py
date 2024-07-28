@@ -66,4 +66,4 @@ class MyModule(Module):
 
 
 if __name__ == "__main__":
-    top = Top().rtl_gen(MyModule())
+    top = Top(MyModule()).rtl_gen()

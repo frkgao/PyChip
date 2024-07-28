@@ -49,9 +49,9 @@ class HierTop(Module):
         self.u_c.a @= self.u_d.a
         self.u_d.b @= self.u_c.b
 
-def test_hierarchy():
-    top = Top().rtl_gen(obj := HierTop())
-    rtl_str = rtl_files2str(top.file_list)
+def test_hierarchy(get_top):
+    top = get_top(obj:=HierTop(),"sv")
+    rtl_str = rtl_files2str(top.file_list) # 删除生成的RTL
     assert obj.u_c.u_b.u_a.__obj__.get_full_path_str() == "HierTop.u_c.u_b.u_a"
     assert obj.u_c.u_b.__obj__.get_full_path_str() == "HierTop.u_c.u_b"
     assert obj.u_c.__obj__.get_full_path_str() == "HierTop.u_c"
