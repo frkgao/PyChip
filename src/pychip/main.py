@@ -127,7 +127,7 @@ class CLI:
         self.config()
 
         # set the env for user code
-        sys.path.insert(0, str(self.top_file))
+        sys.path.insert(0, str(self.top_file.parent))
         usr_argv = [str(self.top_file)]
         usr_argv.extend(self.usr_cmd)
         sys.argv = usr_argv

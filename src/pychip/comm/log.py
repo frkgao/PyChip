@@ -486,7 +486,7 @@ def log_config(config: LogConfig, value):
             raise TypeError("the log file must be a string of file path")
         elif PLogger.file_handler is None:
             file_path = Path(value).resolve()
-            if not file_path.is_dir():
+            if file_path.is_dir():
                 raise ValueError(
                     f"cannot use the directory path: {file_path} for log file"
                 )
