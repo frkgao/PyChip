@@ -67,7 +67,16 @@ class CLI:
             "top",
             help="specify the python file implementing the top design",
         )
-
+        parser.add_argument(
+            "--optimize",
+            type=int,
+            choices=[0, 1, 2],
+            default=1,
+            help=(
+                "specifies the optimization level of the compiler, "
+                "same as argument of optimize for compile()"
+            ),
+        )
         return parser
 
     def config(self):
@@ -119,7 +128,12 @@ class CLI:
         with self.top_file.open() as f:
             code_string = f.read()
 
-        code = compile(code_string, str(self.top_file), "exec")
+        code = compile(
+            code_string,
+            str(self.top_file),
+            "exec",
+            optimize=self.options.optimize,
+        )
 
         return code
 

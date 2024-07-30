@@ -158,8 +158,12 @@ class BaseModule(metaclass=ModuleMeta):
     def __post__(self, kwargs):
         self.__obj__.args_no = self.__get_args_no(kwargs)
         self.__obj__.module_no_list = self.__get_module_no_list()
-        self.__init_son_obj()  # 初始化所有子模块
-        self.__init_all_cell()  # 初始化并遍历内部所有Cell
+
+        for item in vars(self):
+            if self.__search_submodule(item) or self.__search_cell(item):
+                continue
+
+        self.__obj__._scan_all_tmp_cell()
         for obj_son in self.__obj__.son_obj_list:
             """
             所有子模块初始化完成后才能执行相关操作
@@ -184,7 +188,7 @@ class BaseModule(metaclass=ModuleMeta):
     def set_default_rst(self, reset: RealCell) -> None:
         self.__obj__.default_rst = reset.__node__
 
-    def __init_a_module(self, obj: Obj, name: str):
+    def __add_submodule(self, obj: Obj, name: str):
         if not self.__obj__.is_wrapper and obj.is_wrapper:
             raise Exception(
                 "Cannot instantiation the wrapper in a normal module"
@@ -193,51 +197,50 @@ class BaseModule(metaclass=ModuleMeta):
         obj.obj_found_flag = True  # 该模块已经被索引到
         self.__obj__.son_obj_list.append(obj)
 
-    def __init_son_obj(self):
+    def __search_submodule(self, item) -> bool:
         """
         获取当前对象中类型为BaseModule的成员,初始化并将其obj加入son_obj_list
         """
 
-        for item in vars(self):
-            if (tmp_var := get_member(self, item, BaseModule)) is not None:
-                self.__init_a_module(tmp_var.__obj__, item)
-            elif (tmp_var := get_member(self, item, ModuleVector)) is not None:
-                for i in range(len(tmp_var)):
-                    self.__init_a_module(
-                        tmp_var[i].__obj__, item + "_" + str(i)
-                    )
+        if (tmp_var := get_member(self, item, BaseModule)) is not None:
+            self.__add_submodule(tmp_var.__obj__, item)
+            return True
+        elif (tmp_var := get_member(self, item, ModuleVector)) is not None:
+            for i in range(len(tmp_var)):
+                self.__add_submodule(tmp_var[i].__obj__, item + "_" + str(i))
+            return True
+        return False
 
-    def __init_all_cell(self):
+    def __search_cell(self, item) -> bool:
         """
         扫描Module中所有Cell类型的属性,对其进行初始化
         """
-        for item in vars(self):
-            tmp_var = get_member(self, item, BaseCell)
-            if (tmp_var is not None) and (not tmp_var.__node__.is_number()):
-                cell_node = tmp_var.__node__
-                if cell_node.get_parent_module() is not None:
-                    add_error(12, cell_node)
-                if cell_node.is_operator():
-                    # bypass所有操作符节点
-                    add_warning(3, cell_node)
-                    continue
-                elif (
-                    cell_node.is_vector()
-                    and cell_node.interface_nodes is not None
-                ):
-                    # 对于包含interface的MixedVector做特殊处理,
-                    # 将其中的interface加入obj的io_list中
-                    cell_node.cell_name = item
-                    cell_node.parent_module = self.__obj__
-                    for interface in cell_node.interface_nodes:
-                        self.__obj__.cell_node_list_append(interface.__node__)
-                    # 跳过cell_node_list_append(cell_node)
-                    continue
-
+        tmp_var = get_member(self, item, BaseCell)
+        if (tmp_var is not None) and (not tmp_var.__node__.is_number()):
+            cell_node = tmp_var.__node__
+            if cell_node.get_parent_module() is not None:
+                add_error(12, cell_node)
+                return True
+            if cell_node.is_operator():
+                # bypass所有操作符节点
+                add_warning(3, cell_node)
+                return True
+            elif (
+                cell_node.is_vector() and cell_node.interface_nodes is not None
+            ):
+                # 对于包含interface的MixedVector做特殊处理,
+                # 将其中的interface加入obj的io_list中
                 cell_node.cell_name = item
                 cell_node.parent_module = self.__obj__
-                self.__obj__.cell_node_list_append(cell_node)
-        self.__obj__._scan_all_tmp_cell()
+                for interface in cell_node.interface_nodes:
+                    self.__obj__.cell_node_list_append(interface.__node__)
+                # 跳过cell_node_list_append(cell_node)
+                return True
+            cell_node.cell_name = item
+            cell_node.parent_module = self.__obj__
+            self.__obj__.cell_node_list_append(cell_node)
+            return True
+        return False
 
     def __connect_clk_rst(self):
         """
@@ -457,7 +460,7 @@ class BlackBox(BaseModule):
             )
         else:
             """
-            设置黑盒属性
+            set attributes for BBox
             """
             self.__obj__.file_path = self.__bb_path
             self.__obj__.son_obj_list.clear()
@@ -465,7 +468,7 @@ class BlackBox(BaseModule):
             self.__obj__.is_bbox = True
             self.__obj__.module_no = 0
 
-        self.__init_all_parameter()
+        self.__search_parameter()
         for node in self.__obj__.input_list:
             node.width_check_done = True
 
@@ -473,9 +476,11 @@ class BlackBox(BaseModule):
         """
         Set the file path of Black Box
 
-            file_path path : the ABSOLUTE path of the black-box module
+        Args:
 
-            is_filelist : True if 'path' is the filelist path
+            file_path (str) : the ABSOLUTE path of the black-box module
+
+            is_filelist (bool) : `True` if `file_path` is a filelist path
         """
         if not Path(file_path).is_file():
             raise ValueError(
@@ -488,7 +493,7 @@ class BlackBox(BaseModule):
         else:
             self.__bb_path = file_path
 
-    def __init_all_parameter(self):
+    def __search_parameter(self):
         """
         扫描Module中所有Parameter的属性,并对其进行初始化
         """
