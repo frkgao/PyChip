@@ -128,14 +128,12 @@ class CLI:
         with self.top_file.open() as f:
             code_string = f.read()
 
-        code = compile(
+        return compile(
             code_string,
             str(self.top_file),
             "exec",
             optimize=self.options.optimize,
         )
-
-        return code
 
     def run(self):
         self.config()

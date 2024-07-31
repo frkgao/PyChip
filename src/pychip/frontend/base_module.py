@@ -110,6 +110,8 @@ class ModuleMeta(ABCMeta):
 
 
 class BaseModule(metaclass=ModuleMeta):
+    """The Abstract Base Class of Modules"""
+
     __args_dic: ClassVar[dict] = {}
 
     __module_no_dic: ClassVar[dict] = {}
@@ -147,7 +149,6 @@ class BaseModule(metaclass=ModuleMeta):
 
     @abstractmethod
     def __init__(self):
-        """The Abstract Base Class of Modules"""
         pass
 
     def __pre__(self, filepath, clk=None, rst=None):

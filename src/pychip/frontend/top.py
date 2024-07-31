@@ -9,8 +9,6 @@ from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 from typing import ClassVar, Optional
 
-from pychip.comm.exception import PyChipSystemError
-
 from .. import __version__
 from ..comm.comm import (
     DESIGN_FILE,
@@ -19,6 +17,7 @@ from ..comm.comm import (
     get_tmp_dir_path,
     make_tmp_dir,
 )
+from ..comm.exception import PyChipSystemError
 from ..comm.log import PLogger, log_info
 from ..comm.open_io import io_handler_set
 from ..comm.types import DesignInfo, FileList, HierarchyDict
@@ -70,9 +69,9 @@ class Top:
 
         ## step 2: setup logger
         PLogger.log_statistic_clr()
-        PLogger.pyc_logger.info(logo)
-        PLogger.pyc_logger.info(f"Start Time: {curr_time}")
-        PLogger.pyc_logger.info(f"Current work dir: {self.__curdir!s}")
+        PLogger.logger.info(logo)
+        PLogger.logger.info(f"Start Time: {curr_time}")
+        PLogger.logger.info(f"Current work dir: {self.__curdir!s}")
 
         # step 3: init file path and log env information
         self.__top_parsed = False
@@ -226,7 +225,7 @@ class Top:
                         "new_design_files",
                     )
                 )
-                PLogger.pyc_logger.info(
+                PLogger.logger.info(
                     f"Found file changes in your design:\n{cmp_result}"
                 )
         design_clear()

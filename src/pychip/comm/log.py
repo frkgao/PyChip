@@ -63,19 +63,19 @@ class PLogger:
     log_list: ClassVar[list[Log]] = []
     log_list_capacity = 2048  # log 最大存储数量
 
-    pyc_logger = getLogger("PyChip")
-    pyc_logger.setLevel(INFO)
+    logger = getLogger("PyChip")
+    logger.setLevel(INFO)
 
     formatter = Formatter("[%(name)s] %(levelname)s-%(message)s")
 
     cnt_handler = CountHandler()
     cnt_handler.setLevel(INFO)
-    pyc_logger.addHandler(cnt_handler)
+    logger.addHandler(cnt_handler)
 
     st_handler = StreamHandler()
     st_handler.setLevel(INFO)
     st_handler.setFormatter(formatter)
-    pyc_logger.addHandler(st_handler)
+    logger.addHandler(st_handler)
 
     file_handler: Optional[FileHandler] = None
 
@@ -89,7 +89,7 @@ class PLogger:
     @classmethod
     def reset_logger(cls):
         # 初始化logger
-        cls.pyc_logger.setLevel(INFO)
+        cls.logger.setLevel(INFO)
         cls.formatter = Formatter("[%(name)s] %(levelname)s-%(message)s")
         cls.st_handler.setLevel(INFO)
         cls.st_handler.setFormatter(cls.formatter)
@@ -99,7 +99,7 @@ class PLogger:
     @classmethod
     def set_level(cls, level: int):
         cls.logger_level = level
-        cls.pyc_logger.setLevel(level)
+        cls.logger.setLevel(level)
         cls.cnt_handler.setLevel(level)
         cls.st_handler.setLevel(level)
         if cls.file_handler is not None:
@@ -110,12 +110,12 @@ class PLogger:
         cls.file_handler = FileHandler(filename=file_path, mode="w")
         cls.file_handler.setLevel(cls.logger_level)
         cls.file_handler.setFormatter(cls.formatter)
-        cls.pyc_logger.addHandler(cls.file_handler)
+        cls.logger.addHandler(cls.file_handler)
 
     @classmethod
     def disable_filehandler(cls):
         if cls.file_handler is not None:
-            cls.pyc_logger.removeHandler(cls.file_handler)
+            cls.logger.removeHandler(cls.file_handler)
             cls.file_handler = None
 
     @classmethod
@@ -144,7 +144,7 @@ class PLogger:
         func = cls.__dict__[log_func_name].__get__(None, cls)
         log_msg = f"{log.no:0>3}: {func(*log.args)}"
         if log_msg is not None:
-            cls.pyc_logger.log(log.level.value, log_msg)
+            cls.logger.log(log.level.value, log_msg)
 
     @classmethod
     def chk_proc(cls, log: Log):
@@ -152,13 +152,13 @@ class PLogger:
         func = cls.__dict__[log_func_name].__get__(None, cls)
         fail, msg = func(*log.args)
         if fail:
-            cls.pyc_logger.error(f"Checker-{log.no:0>3} Fail: {msg}")
+            cls.logger.error(f"Checker-{log.no:0>3} Fail: {msg}")
             cls.err_cnt += 1
 
     @classmethod
     def log(cls, level: int, no: int, msg):
         log_msg = f"{no:0>3}: {msg}"
-        cls.pyc_logger.log(level, log_msg)
+        cls.logger.log(level, log_msg)
         return 1
 
     @classmethod
@@ -171,7 +171,7 @@ class PLogger:
             f"ERROR  : {cls.cnt_handler.err_cnt}\n"
         )
 
-        cls.pyc_logger.info(result_str)
+        cls.logger.info(result_str)
         cls.log_statistic_clr()
 
     @classmethod
