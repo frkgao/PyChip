@@ -4,7 +4,7 @@ For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
 from collections.abc import Iterable, Sequence
-from copy import deepcopy
+from copy import copy, deepcopy
 from typing import Any, Callable, Literal, Optional, Union, cast
 
 from ..comm.comm import (
@@ -781,9 +781,14 @@ class ContainerNode(RegNode):
 
     def gen_virtual_container(self, node):
         new_container = ContainerNode()
-        new_container._node_list = [
-            node,
-        ] * len(self.node_list)
+        if node is None:
+            new_container._node_list = [
+                None for _ in range(len(self.node_list))
+            ]
+        else:
+            new_container._node_list = node.get_singleton_node_list(
+                len(self.node_list)
+            )
         new_container.cell_name = "Virtual Bundle"
         new_container.cell_init_completed = True
         return new_container
@@ -1473,7 +1478,7 @@ class OperatorNode(BaseNode):
     def width_sign_check(self, obj):
         OP_FUNC_TUPLE[self.op_id][3](self, obj)
 
-    def get_name_in_module(self, obj):
+    def get_name_in_module(self, obj) -> str:
         """
         作为表达式中的右值,直接返回在模块中的名字;
         生成RTL时使用
@@ -1504,8 +1509,22 @@ class OperatorNode(BaseNode):
 
 
 class UnPackNode(OperatorNode):
+    __slots__ = "position"
+
+    def __init__(self, op_type: str) -> None:
+        super().__init__(op_type)
+        self.position: int = 0
+
     def is_singleton(self) -> bool:
         return True
+
+    def get_singleton_node_list(self, len: int):
+        return [copy(self) for _ in range(len)]
+
+    def get_name_in_module(self, obj) -> str:
+        # 特殊处理, 无法用name_cache
+
+        return ""
 
 
 class NumNode(BaseNode):
@@ -1583,6 +1602,9 @@ class ResetZero(NumNode):
     def is_singleton(self) -> bool:
         return True
 
+    def get_singleton_node_list(self, len: int):
+        return [self for _ in range(len)]
+
 
 _ResetZeroNode = ResetZero()
 
@@ -1602,6 +1624,9 @@ class _UnknownNode(NumNode):
 
     def is_singleton(self) -> bool:
         return True
+
+    def get_singleton_node_list(self, len: int):
+        return [self for _ in range(len)]
 
 
 UnknownNode = _UnknownNode()

@@ -269,7 +269,8 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
                     f"{node.get_name_in_container(self.__node__)}"
                     "in Bundle when take unpack operation"
                 )
-        op_node.assign_list = (self.__node__, cell.__node__)
+        op_node.assign_list = (cell.__node__,)
+        op_node.op_info = (self.__node__,)
         return op_node
 
 
