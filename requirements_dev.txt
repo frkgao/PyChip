@@ -1,5 +1,5 @@
 ruff>=0.5.5
 pre-commit>=3.7.1
 build>=1.2.1
-setuptools>=71.1.0
+setuptools>=72.1.0
 pytest>=8.3.2

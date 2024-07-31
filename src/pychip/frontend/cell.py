@@ -169,12 +169,20 @@ class RealCell(Cell):
 
         Example::
 
-            a = wire(10).as_signed() -> logic signed [9:0] a # (in verilog)
+            a = Wire(10).as_signed() -> logic signed [9:0] a # (in verilog)
         """
         self.__node__.signed = True
         return self
 
     def unpack(self, cell: Cell) -> Cell:
+        """unpack the signal
+
+        Example::
+
+            a = Wire(10)    -> logic       [9:0] a ;
+            b = Wire(10)    -> logic       [9:0] b ;
+            a = a.unpack(b) -> a <= b;
+        """
         return cell
 
 

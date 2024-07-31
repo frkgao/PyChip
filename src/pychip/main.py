@@ -34,12 +34,12 @@ class CLI:
             "--version",
             action="version",
             version=__version__,
-            help="show version of PyChip",
+            help="show version of PyChip and exit",
         )
 
         parser.add_argument(
             "--log",
-            help="enable and set the log file path for logger",
+            help="enable file log and set the file path for logging",
         )
 
         parser.add_argument(
@@ -65,7 +65,7 @@ class CLI:
 
         parser.add_argument(
             "top",
-            help="specify the python file implementing the top design",
+            help="specifies the python file instantiating the top module",
         )
         parser.add_argument(
             "--optimize",
@@ -73,8 +73,8 @@ class CLI:
             choices=[0, 1, 2],
             default=1,
             help=(
-                "specifies the optimization level of the compiler, "
-                "same as argument of optimize for compile()"
+                "set the optimization level of the compiler, "
+                "same as 'optimize' of the function compile() in python"
             ),
         )
         return parser
@@ -87,11 +87,11 @@ class CLI:
 
     def parse(self) -> tuple[bool, Optional[str]]:
         options, _ = self.parser.parse_known_args(sys.argv[1:])
-        top_file = options.top
+        top_path = options.top
         # the position where the top_file first appear
         # is the end of pychip options, the rest arguments
         # are used by user's code
-        idx = sys.argv.index(top_file)
+        idx = sys.argv.index(top_path)
         self.options = self.parser.parse_args(sys.argv[1 : idx + 1])
         self.usr_cmd = sys.argv[idx + 1 :]
 
