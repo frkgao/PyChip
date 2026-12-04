@@ -5,7 +5,7 @@ build-backend = "uv_build"
 [project]
 name = "pychip"
 version = "0.1.0"
-authors = [{ name = "Xuchao Gao", email = "xuchao_gao@outlook.com" }]
+authors = [{ name = "Frank Gao", email = "frankgao986@icloud.com" }]
 description = "A Python-based Hardware Description Language"
 readme = "README.md"
 keywords = ["HDL", "DSL", "ASIC", "FPGA", "SoC"]
@@ -27,7 +27,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/gaoxuchao/PyChip"
+Homepage = "https://github.com/frkgao/PyChip"
 
 [project.scripts]
 pychip = "pychip.main:main"

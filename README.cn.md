@@ -1,6 +1,6 @@
 # PyChip
 
-[![build](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/build.yml)  [![ruff_lint](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/gaoxuchao/PyChip/actions/workflows/lint.yml)  [![PyPI - Version](https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue)](https://pypi.org/project/pychip) [![py_version](https://badgen.net/static/python/3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12/blue)](https://www.python.org/downloads/)  [![license](https://badgen.net/badge/license/LGPL-3.0/purple)](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)
+[![build](https://github.com/frkgao/PyChip/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/frkgao/PyChip/actions/workflows/build.yml)  [![ruff_lint](https://github.com/frkgao/PyChip/actions/workflows/lint.yml/badge.svg?branch=main)](https://github.com/frkgao/PyChip/actions/workflows/lint.yml)  [![PyPI - Version](https://img.shields.io/pypi/v/pychip?style=flat-square&color=blue)](https://pypi.org/project/pychip) [![py_version](https://badgen.net/static/python/3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12/blue)](https://www.python.org/downloads/)  [![license](https://badgen.net/badge/license/LGPL-3.0/purple)](https://github.com/frkgao/PyChip/blob/main/LICENSE)
 
 * 简体中文 | [English](README.md)
 
@@ -28,22 +28,42 @@ pip install pychip
 
 ### 通过wheel文件安装
 
-在无互联网连接的环境中，可通过 [releases](https://github.com/gaoxuchao/PyChip/releases) 中的 `.whl` 文件进行本地安装
+在无互联网连接的环境中，可通过 [releases](https://github.com/frkgao/PyChip/releases) 中的 `.whl` 文件进行本地安装
 
 ```
 pip install pychip_version.xxx_py3-none-any.whl
 ```
 
-### 从源码开发
+## 开发 PyChip
 
-安装 uv 后，在仓库根目录运行以下命令。构建生成的源码包和 wheel 位于 `dist/`。
+**零第三方依赖是对用户安装的要求。** 在已有 Python 3.9 或更高版本的环境里，用户只需安装 PyChip 本身，就能编写电路并生成 RTL。请将 `pyproject.toml` 中的 `[project].dependencies` 留空或省略。
+
+开发、测试和打包环境可以使用第三方工具。项目使用 pytest 运行测试、Ruff 检查代码、uv_build 构建发行包。新增开发或测试依赖时，使用 `uv add --dev <包名>`，并一起提交 `pyproject.toml` 和 `uv.lock`。
+
+### 运行第一个设计
+
+安装 uv 后，在仓库根目录执行以下命令。`uv sync --locked` 会按锁文件创建 `.venv`，以可编辑模式安装 PyChip。修改源码后，下一次 `uv run` 就会使用修改后的代码。
 
 ```sh
 uv sync --locked
+uv run pychip example/adder.py
+```
+
+打开生成的 `example/Adder.sv`，可以看到 Python 设计中的 `self.o @= self.i_a + self.i_b` 生成了 `assign o = i_a + i_b;`。
+
+### 修改代码并验证 RTL
+
+修改 HDL 接口（如 `Module`、`Input` 和 `Wire`）从 `src/pychip/frontend/` 入手；表达式和节点在 `src/pychip/backend/`，设计检查和 Verilog 输出在 `src/pychip/generator/`。修改生成行为时，可参考 [smoke_test.py](tests/fixed_test/smoke_test.py)，用一个小电路比较实际生成的 Verilog 和 SystemVerilog 与预期文本。
+
+迭代时先跑相关用例，提交前再跑 Ruff 和完整测试：
+
+```sh
+uv run pytest -q tests/fixed_test/smoke_test.py
 uv run ruff check
 uv run pytest -q tests
-uv build
 ```
+
+验证打包时运行 `uv build`，源码包和 wheel 会写入 `dist/`。CI 会在 Python 3.9、3.10、3.11 和 3.12 上分别安装构建出来的 wheel 并运行测试。
 
 ## 开始设计电路
 
@@ -179,10 +199,10 @@ PyChip将会遵循[SemVer](https://semver.org/lang/zh-CN/)版本控制方案，�
 
 ## 问题和建议
 
-* 如果你在使用的过程中遇到的问题或者有新的功能建议，请通过[Issue](https://github.com/gaoxuchao/PyChip/issues)和我们沟通。PyChip目前正处于前期开发阶段，欢迎大家来查漏补缺。
+* 如果你在使用的过程中遇到的问题或者有新的功能建议，请通过[Issue](https://github.com/frkgao/PyChip/issues)和我们沟通。PyChip目前正处于前期开发阶段，欢迎大家来查漏补缺。
 
 ## 许可证
 
-Copyright 2024 Xuchao Gao.
+Copyright 2024 Frank Gao.
 
-本项目基于[LGPL-3.0](https://github.com/gaoxuchao/PyChip/blob/main/LICENSE)中的条款进行分发
+本项目基于[LGPL-3.0](https://github.com/frkgao/PyChip/blob/main/LICENSE)中的条款进行分发
