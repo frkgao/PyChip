@@ -1,5 +1,0 @@
-ruff>=0.6.8
-pre-commit>=3.8.0
-build>=1.2.1
-setuptools>=75.1.0
-pytest>=8.3.3

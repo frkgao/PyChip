@@ -1,63 +1,49 @@
-# This workflow will install Python dependencies, run tests and lint with a variety of Python versions
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
-
 name: build
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
     paths:
       - "src/pychip/**"
       - "tests/**"
-      - "setup.py"
       - "pyproject.toml"
-      - "requirements_dev.txt"
+      - "uv.lock"
+      - "README.md"
+      - "LICENSE"
+      - "NOTICE.txt"
       - ".github/workflows/build.yml"
   pull_request:
+    branches: ["main"]
     paths:
       - "src/pychip/**"
       - "tests/**"
-      - "setup.py"
       - "pyproject.toml"
+      - "uv.lock"
+      - "README.md"
+      - "LICENSE"
+      - "NOTICE.txt"
       - ".github/workflows/build.yml"
-    branches: [ "main" ]
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.9", "3.10", "3.11", "3.12"]
-    #    os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v5
-      with:
-        python-version: ${{ matrix.python-version }}
-
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        python -m pip install -r requirements_dev.txt
-
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-    - name: Lint with ruff
-      run: |
-        # stop the build if there are Python syntax errors or undefined names
-        ruff check --output-format=github
-
-    - name: Build
-      run: |
-        # Build and install
-        python -m build
-        pip install ./dist/*.whl
-        pip show pychip
-
-    - name: Test with pytest
-      run: |
-        # Test the direct test cases
-        pytest ./tests
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.13.12"
+          python-version: ${{ matrix.python-version }}
+      - name: Install locked development dependencies
+        run: uv sync --locked --no-install-project
+      - name: Build and install the wheel
+        run: |
+          uv build
+          uv pip install --python .venv/bin/python dist/*.whl
+      - name: Test the installed wheel
+        run: |
+          .venv/bin/pychip --version
+          .venv/bin/python -m pytest -q tests

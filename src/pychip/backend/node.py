@@ -24,16 +24,16 @@ from .obj import Obj
 
 class WireNode(BaseNode):
     __slots__ = (
+        "auto",
         "branch_driver",
-        "io_type",
+        "branch_exist",
         "cell_name",
+        "container_idx",
+        "dependent_id",
+        "full_path_in_module",
+        "io_type",
         "parent_container",
         "parent_module",
-        "full_path_in_module",
-        "dependent_id",
-        "container_idx",
-        "branch_exist",
-        "auto",
     )
 
     def __init__(self) -> None:
@@ -439,11 +439,11 @@ class WireNode(BaseNode):
 
 class RegNode(WireNode):
     __slots__ = (
+        "clk_posedge",
         "default_clk",
         "default_rst",
-        "clk_posedge",
-        "reset_flag",
         "reset_active_edge",
+        "reset_flag",
         "reset_value",
     )
 
@@ -496,12 +496,12 @@ class RegNode(WireNode):
 
 class ContainerNode(RegNode):
     __slots__ = (
-        "_node_list",
         "__flatten_list",
-        "wire_list",
-        "reg_list",
-        "reg_init_list",
+        "_node_list",
         "independent_list",
+        "reg_init_list",
+        "reg_list",
+        "wire_list",
     )
 
     def __init__(self) -> None:
@@ -809,11 +809,11 @@ IntfNodeKey = tuple[int, int]
 
 class InterfaceNode(ContainerNode):
     __slots__ = (
-        "interface_id",
         "flipped",
+        "interface_id",
+        "interface_name",
         "origin",
         "pair",
-        "interface_name",
         "sub_id",
     )
 
@@ -1455,7 +1455,7 @@ OP_FUNC_TUPLE: tuple[
 
 
 class OperatorNode(BaseNode):
-    __slots__ = ("op_id", "op_info", "_name_cache")
+    __slots__ = ("_name_cache", "op_id", "op_info")
 
     def __init__(self, op_type: str) -> None:
         super().__init__()
@@ -1528,7 +1528,7 @@ class UnPackNode(OperatorNode):
 
 
 class NumNode(BaseNode):
-    __slots__ = ("value", "base", "name_cache", "min_width")
+    __slots__ = ("base", "min_width", "name_cache", "value")
 
     def __init__(self) -> None:
         super().__init__()

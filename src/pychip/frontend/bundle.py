@@ -98,7 +98,7 @@ class Bundle(BaseCell, Generic[T], metaclass=BundleMeta):
     The Base Class of Bundles
     """
 
-    __slots__ = ("__vec", "__init_cnt", "__current_idx")
+    __slots__ = ("__current_idx", "__init_cnt", "__vec")
 
     @abstractmethod
     def __init__(self):

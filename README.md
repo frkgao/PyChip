@@ -34,6 +34,17 @@ You may need the [released](https://github.com/gaoxuchao/PyChip/releases) `.whl`
 pip install pychip_version.xxx_py3-none-any.whl
 ```
 
+### Develop from a checkout
+
+With uv installed, run these commands from the repository root. The build writes a source archive and a wheel to `dist/`.
+
+```sh
+uv sync --locked
+uv run ruff check
+uv run pytest -q tests
+uv build
+```
+
 ## Basic Usage
 
 Take a simple FIR for example, you could generate a filter with the arbitrary coefficients just by some simple and intuitive Python code.

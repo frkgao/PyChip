@@ -9,7 +9,7 @@ from difflib import SequenceMatcher, unified_diff
 from pathlib import Path
 from typing import ClassVar, Optional
 
-from .. import __version__
+from .._version import __version__
 from ..comm.comm import (
     DESIGN_FILE,
     get_curdir,

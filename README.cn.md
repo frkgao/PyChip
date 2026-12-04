@@ -34,6 +34,17 @@ pip install pychip
 pip install pychip_version.xxx_py3-none-any.whl
 ```
 
+### 从源码开发
+
+安装 uv 后，在仓库根目录运行以下命令。构建生成的源码包和 wheel 位于 `dist/`。
+
+```sh
+uv sync --locked
+uv run ruff check
+uv run pytest -q tests
+uv build
+```
+
 ## 开始设计电路
 
 以一个简单的n阶FIR滤波器为例，用简单直观的Python代码生成任意系数的滤波器

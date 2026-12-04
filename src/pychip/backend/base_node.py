@@ -32,14 +32,14 @@ class IOType(Enum):
 
 class BaseNode:
     __slots__ = (
-        "node_type",
-        "assign_list",
-        "signed",
         "_width",
+        "assign_list",
         "cell_init_completed",
+        "loaders",
+        "node_type",
+        "signed",
         "width_check_done",
         "width_gen_done",
-        "loaders",
     )
 
     def __init__(self) -> None:

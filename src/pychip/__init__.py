@@ -3,11 +3,9 @@ Licensed under LGPL v3.0: https://www.gnu.org/licenses/lgpl-3.0.html
 For details: https://github.com/gaoxuchao/PyChip/blob/main/NOTICE.txt
 """
 
-__version__ = "0.1.0"
-
-
 from typing import Literal
 
+from ._version import __version__ as __version__
 from .comm.log import log_config
 from .frontend.base_module import (
     BBParameter,
@@ -80,41 +78,41 @@ def config(
 
 
 __all__ = (
-    "Reg",
-    "RegInit",
-    "Wire",
+    "AND",
+    "NOT",
+    "OR",
+    "UNKNOWN",
+    "ZERO",
+    "All",
+    "Any",
+    "BBParameter",
     "Bin",
+    "BlackBox",
+    "Bundle",
+    "Case",
     "Dec",
     "Hex",
     "If",
-    "AND",
-    "OR",
-    "NOT",
-    "concat",
-    "Case",
-    "Is",
-    "Input",
-    "Output",
     "InOut",
-    "vector",
-    "mixed_vector",
-    "RawModule",
-    "Module",
-    "BlackBox",
-    "BBParameter",
-    "Top",
-    "m_group",
+    "Input",
     "Interface",
-    "Bundle",
+    "Is",
+    "Module",
+    "Output",
+    "RawModule",
+    "Reg",
+    "RegInit",
+    "Top",
+    "Wire",
+    "Wrapper",
+    "concat",
+    "get_sverilog",
+    "get_verilog",
     "logic",
-    "ZERO",
-    "UNKNOWN",
+    "m_group",
+    "mixed_vector",
     "repeat",
     "signed",
     "unsigned",
-    "Wrapper",
-    "Any",
-    "All",
-    "get_sverilog",
-    "get_verilog",
+    "vector",
 )
